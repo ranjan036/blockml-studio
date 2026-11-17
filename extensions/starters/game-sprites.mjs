@@ -99,6 +99,16 @@ export const CLOUD_COSTUMES = [
 ];
 export const cloudSprite3 = () => sprite3('Cloud', CLOUD_COSTUMES, [60, 40], { x: 150, y: 20, rotationStyle: "don't rotate" });
 
+// A gold Coin for the Minion game to collect. Costumes spin it: "coin", "turn 1", "edge",
+// "turn 2", so "next costume" in a loop makes it spin. Same 50x50 canvas, centred.
+const coinSvg = (w) => `<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50">
+<ellipse cx="25" cy="25" rx="${Math.max(22 * w, 3)}" ry="22" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+<ellipse cx="25" cy="25" rx="${Math.max(16 * w, 1)}" ry="16" fill="#fcd34d" stroke="#b45309" stroke-width="2"/>
+${w > 0.5 ? `<g transform="translate(25 25) scale(${w} 1)"><path d="M-3 -9 H3 V9 H-3 Z M-6 -6 L-3 -9" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></g>
+<path d="M${25 - 11 * w} 13 Q${25 - 6 * w} 8 25 7" fill="none" stroke="#fffbeb" stroke-width="3" stroke-linecap="round"/>` : ''}</svg>`;
+export const COIN_COSTUMES = [['coin', coinSvg(1)], ['turn 1', coinSvg(0.6)], ['edge', coinSvg(0.2)], ['turn 2', coinSvg(0.6)]];
+export const coinSprite3 = () => sprite3('Coin', COIN_COSTUMES, [25, 25], { x: -120, y: -20, size: 60, rotationStyle: "don't rotate" });
+
 /** Library files: [file name, contents]; sprites go to static/sprites/, backdrops to static/backdrops/. */
 export const LIBRARY_SPRITES = [
   ['dino.sprite3', dinoSprite3()], ['dino.svg', dinoSvg(25, 33)],
@@ -106,5 +116,6 @@ export const LIBRARY_SPRITES = [
   ['minion.sprite3', minionSprite3()], ['minion.svg', MINION_PARACHUTE],
   ['minion-falling.svg', MINION_FALLING],
   ['cloud.sprite3', cloudSprite3()], ['cloud.svg', CLOUD_COSTUMES[0][1]],
+  ['coin.sprite3', coinSprite3()], ['coin.svg', COIN_COSTUMES[0][1]],
 ];
 export const LIBRARY_BACKDROPS = [['dino-desert.svg', DESERT_SVG], ['minion-sky.svg', MINION_SKY_SVG]];

@@ -1226,3 +1226,5 @@ proportional steering, and Scratch lists → C++ arrays.
   (ENABLE_SERVICE_WORKER=1): new editor on the first load; with the site down or hanging the
   editor still opens (0.7 s / 4.6 s). The first deploy of this fix still needs the old slow
   path once, since browsers run the old worker until the new one takes over.
+- 2026-11-17 (later): **Coin** in the sprite library for the Minion game: costumes `coin`,
+  `turn 1`, `edge`, `turn 2` (`next costume` in a loop spins it), starts at size 60.

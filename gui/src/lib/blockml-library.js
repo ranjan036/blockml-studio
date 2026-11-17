@@ -29,6 +29,12 @@ export const BLOCKML_SPRITES = [
         tags: ['outdoors', 'sky', 'cloud', 'weather', 'game'],
         rawURL: 'sprites/cloud.svg',
         blockmlSprite3: 'sprites/cloud.sprite3'
+    },
+    {
+        name: 'Coin',
+        tags: ['coin', 'money', 'gold', 'collect', 'game'],
+        rawURL: 'sprites/coin.svg',
+        blockmlSprite3: 'sprites/coin.sprite3'
     }
 ];
 
