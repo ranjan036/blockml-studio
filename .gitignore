@@ -7,3 +7,6 @@ debug.html
 
 # The key that encrypts the teacher-only data (api/_teacher/*.enc); also set as TEACHER_DATA_KEY in Vercel.
 .teacher-data-key
+
+# Student booklets (PDF) made by extensions/starters/build-booklets.mjs: local files only, not on the website.
+/booklets/
