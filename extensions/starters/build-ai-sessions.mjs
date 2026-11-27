@@ -1,5 +1,5 @@
 // Builds the projects and lesson cards for the pure-AI sessions (AI 1–20, sessions
-// 18–37 of the CODE AI Core Curriculum) into ../gui/static/lessons/ai/<session>/
+// 18–37 of the CODE AI Core Curriculum, plus bonus game AI 21) into ../gui/static/lessons/ai/<session>/
 // (published at /lessons/ai/). Sessions already covered by a starter project link
 // to it (/starters/); AI 19 and 20 are discussions.
 //
@@ -14,7 +14,9 @@ import {
   flag, forever, ifThen, ifElse, waitUntil, set, change, say, sayFor, costume, goTo, random, eq, lt, gt, and, not, sub, add, join2,
   round, repeatUntil, wait, hide, show, timer, resetTimer, whenKey, broadcast, whenReceive, startSound, sounds, think, current,
   pointIn, addTo, insertAt, deleteOf, itemNumberOf, listContains, showList, hideList, letterOf, img, keyPressed, setSize,
+  touching, changeX, changeY, setY, xPosition, yPosition, cloneOf, whenClone, deleteClone, div,
 } from './blocks.mjs';
+import { MINION_COSTUMES, CLOUD_COSTUMES, COIN_COSTUMES, MINION_SKY_SVG } from './game-sprites.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
 const OUT = path.join('..', 'gui', 'static', 'lessons', 'ai');
@@ -922,6 +924,128 @@ card({
     'Showcase: each group presents one “AI mistake” they found and how they would fix or guard against it.',
   ],
   offline: ['A discussion session; printed examples of the AI mistakes work well.'],
+});
+
+// ---- AI 21: Save the Minion (bonus game) — hand tracking -----------------------------------
+// The Minion falls from the sky. Your wrist steers it (hand x → Minion x, smoothed), an open
+// hand opens the parachute (slow fall, the wind pushes it), a fist closes it (fast fall).
+// Land on the red-and-white target with the parachute open to save it. Grab coins on the
+// way; a storm cloud zaps the parachute shut for a second. Uses the art from the editor's libraries.
+{
+  const p = new Project();
+  p.useExtension('blockmlHands', BASE + 'hands.js');
+  const hand = {
+    camera: (state = 'on') => ({ op: 'blockmlHands_setCamera', fields: { STATE: state } }),
+    transparency: (n) => ({ op: 'blockmlHands_setTransparency', inputs: { VALUE: n } }),
+    overlay: (mode) => ({ op: 'blockmlHands_setOverlay', fields: { MODE: mode } }),
+    count: () => op('blockmlHands_numberOfHands'),
+    x: () => op('blockmlHands_handPoint', { INDEX: 1 }, { AXIS: 'x', POINT: 'wrist' }),
+    shows: (gesture) => bool('blockmlHands_handIs', { INDEX: 1 }, { GESTURE: gesture }),
+  };
+  const abs = (x) => op('operator_mathop', { NUM: x }, { OPERATOR: 'abs' });
+  ['saved', 'lives', 'coins', 'fall speed', 'wind', 'zapped'].forEach((name) => p.variable(name, 0));
+  ['saved', 'lives', 'coins'].forEach((name, i) => p.showVariable(name, { x: 5, y: 5 + i * 27 }));
+  p.addStage([p.costume('Minion Sky', MINION_SKY_SVG, [240, 180])]);
+  const [minionCostumes, cloudCostumes, coinCostumes] = [MINION_COSTUMES, CLOUD_COSTUMES, COIN_COSTUMES];
+
+  p.addSprite('Minion', minionCostumes.map(([n, svg]) => p.costume(n, svg, [50, 105])), [
+    [
+      flag,
+      hand.camera('on'),
+      hand.transparency(70),
+      hand.overlay('points'),
+      set('saved', 0), set('lives', 3), set('coins', 0),
+      goTo(0, 80), costume('parachute'),
+      say('Show me your hand! Open hand = parachute, fist = fall fast.'),
+      waitUntil(gt(hand.count(), 0)),
+      repeatUntil(eq(v('lives'), 0),
+        // A new jump: from the top, at a random place, with a random wind.
+        goTo(random(-180, 180), 170), costume('falling'), say(''),
+        set('wind', random(-2, 2)), set('zapped', 0),
+        broadcast('jump'),
+        repeatUntil(lt(yPosition(), -125),
+          // No hand seen: the AI can't help, so the Minion and its parachute stay as they are.
+          ifThen(gt(hand.count(), 0),
+            // Steer: move a fifth of the way to your wrist each frame, so it glides, not jumps.
+            changeX(div(sub(hand.x(), xPosition()), 5)),
+            // After a storm-cloud zap ("zapped" counts down), the parachute won't open for a second.
+            ifThen(and(hand.shows('open'), eq(v('zapped'), 0)), costume('parachute')),
+            ifThen(hand.shows('fist'), costume('falling'))),
+          ifElse(eq(op('looks_costumenumbername', {}, { NUMBER_NAME: 'name' }), 'parachute'),
+            [set('fall speed', 1.5), changeX(v('wind'))],
+            [set('fall speed', 5)]),
+          changeY(sub(0, v('fall speed'))),
+          ifThen(gt(v('zapped'), 0), change('zapped', -1)),
+          ifThen(touching('Cloud'), ifThen(eq(op('looks_costumenumbername', {}, { NUMBER_NAME: 'name' }), 'parachute'),
+            costume('falling'), set('zapped', 30), startSound('crash'))),
+        ),
+        setY(-125),
+        broadcast('landed'),
+        // Saved = parachute open AND on the target (the target is at x = 0).
+        ifElse(and(eq(op('looks_costumenumbername', {}, { NUMBER_NAME: 'name' }), 'parachute'), lt(abs(xPosition()), 45)),
+          [change('saved', 1), startSound('win'), sayFor('Saved! Thank you!', 1.5)],
+          [change('lives', -1), startSound('thud'),
+            ifElse(eq(op('looks_costumenumbername', {}, { NUMBER_NAME: 'name' }), 'parachute'),
+              [sayFor('Missed the target!', 1.5)],
+              [sayFor('Ouch! Open the parachute next time.', 1.5)])]),
+      ),
+      say(joinAll('Game over! You saved ', v('saved'), ' minions and got ', v('coins'), ' coins.')),
+      broadcast('game over'),
+    ],
+  ], { x: 0, y: 80, size: 80, rotationStyle: "don't rotate", sounds: sounds(p, 'win', 'thud', 'crash') });
+
+  // Coins: a few spinning coins float up past the Minion on every jump.
+  p.addSprite('Coin', coinCostumes.map(([n, svg]) => p.costume(n, svg, [25, 25])), [
+    [flag, hide],
+    [whenReceive('jump'), repeat(3, cloneOf(), wait(1.2))],
+    [
+      whenClone,
+      goTo(random(-200, 200), -190), show,
+      repeatUntil(gt(yPosition(), 190),
+        changeY(2), { op: 'looks_nextcostume' },
+        ifThen(touching('Minion'), change('coins', 1), startSound('catch'), deleteClone)),
+      deleteClone,
+    ],
+    [whenReceive('landed'), deleteClone],
+    [whenReceive('game over'), deleteClone],
+  ], { x: -120, y: -20, size: 60, visible: false, rotationStyle: "don't rotate", sounds: sounds(p, 'catch') });
+
+  // One storm cloud drifts across the sky; it zaps an open parachute shut.
+  p.addSprite('Cloud', cloudCostumes.map(([n, svg]) => p.costume(n, svg, [60, 40])), [
+    [flag, costume('storm cloud'), hide],
+    [whenReceive('jump'), goTo(-300, random(-40, 60)), show,
+      repeatUntil(gt(xPosition(), 300), changeX(2.5))],
+    [whenReceive('game over'), hide],
+  ], { x: 150, y: 20, visible: false, rotationStyle: "don't rotate" });
+  write('ai21-save-the-minion', 'project.sb3', p);
+}
+card({
+  number: 21, session: 'Bonus game', slug: 'ai21-save-the-minion', kicker: 'AI 21 · Bonus game · Level 2: Customize', title: 'Save the Minion',
+  objective: 'I can control a game with my hand: the hand AI finds my wrist and my hand shape, and my code turns them into moves.',
+  ai: ['hand tracking', '21 hand key points', 'gestures (open hand, fist)', 'when the AI sees no hand'],
+  coding: ['repeat until', 'smooth movement (a fifth of the way)', 'costume as state', 'clones', 'broadcast'],
+  projects: PROJECT('🪂 Open Save the Minion'),
+  materials: ['Laptop with a webcam', 'Good light on your hand, and space to move it left and right'],
+  say: '“The hand AI finds 21 points on your hand many times a second. It doesn\'t know anything about minions: it only tells our code where your wrist is and whether your hand is open or a fist. Our code decides what that means.”',
+  steps: [
+    'Open the project, allow the camera and show your hand. Move it left and right: the Minion follows your <b>wrist</b>.',
+    'Open hand = parachute (slow, the wind pushes it). Fist = parachute closed (fast). Land on the red-and-white target <b>with the parachute open</b> to save the Minion. Grab coins; avoid the storm cloud.',
+    'Find <code>change x by ((x of wrist − x position) / 5)</code>: the Minion moves a fifth of the way to your hand each frame. Change 5 to 1, then to 20. What feels best, and why?',
+    'Find the <code>if (number of hands) > 0</code> block: what does the game do when the AI cannot see your hand? Is that fair to the player?',
+    'The costume is the game\'s memory: <code>costume name = parachute</code> decides how fast it falls and whether it is saved.',
+  ],
+  failTests: ['Move your hand out of the camera, or very fast.', 'Hold your hand sideways: does it still see "open"?', 'Two hands at once: which one steers?', 'Dim the lights.'],
+  misconceptions: [
+    ['The AI is playing the game.', 'The AI only reports points and a hand shape; every rule (falling, saving, coins) is our code.'],
+    ['The camera picture is sent somewhere to be checked.', 'The hand AI runs on this laptop; no picture leaves it.'],
+  ],
+  challenges: [
+    'Make the target move, or smaller, after every 3 saved minions.',
+    'Use <code>thumbs up</code> to start a new game, or <code>victory</code> for a speed boost.',
+    'Steer with your nose instead (<code>x of nose of body</code>): which is easier to play?',
+  ],
+  app: ['Export at blockml.codeai.ltd → Export Scratch Games to App; the app asks for the camera.'],
+  offline: ['No internet needed after the first visit.'],
 });
 
 fs.writeFileSync(path.join(OUT, 'index.html'), aiIndexPage(cards));

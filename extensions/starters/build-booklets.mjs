@@ -60,7 +60,7 @@ function courses() {
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',
-      blurb: 'Twenty AI sessions: one project each (AI 19 and 20 are discussions).', lessons: ai },
+      blurb: 'Twenty AI sessions: one project each (AI 19 and 20 are discussions), plus bonus game AI 21.', lessons: ai },
     { file: 'CODE-AI-Fundamental-Robotics-Student-Booklet.pdf', name: 'Fundamental Robotics', kicker: 'CODE AI Core Curriculum · Sessions 42–51',
       blurb: 'Arduino Uno blocks, a virtual board for home practice, and the Arduino C++ behind every program.', lessons: robotics, before: beforeYouStart(roboticsIndex) },
     { file: 'CODE-AI-Intermediate-Robotics-Student-Booklet.pdf', name: 'Intermediate Robotics', kicker: 'CODE AI Robotics Curriculum · 9 months, 36 weekly sessions',

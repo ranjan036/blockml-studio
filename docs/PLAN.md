@@ -1228,3 +1228,19 @@ proportional steering, and Scratch lists → C++ arrays.
   path once, since browsers run the old worker until the new one takes over.
 - 2026-11-17 (later): **Coin** in the sprite library for the Minion game: costumes `coin`,
   `turn 1`, `edge`, `turn 2` (`next costume` in a loop spins it), starts at size 60.
+
+### 15.29 AI 21: Save the Minion, a bonus hand-tracking game (2026-11-27)
+
+- New card **AI 21 · Bonus game** at `/lessons/ai/ai21-save-the-minion/` (builder
+  `extensions/starters/build-ai-sessions.mjs`; art from `game-sprites.mjs`: Minion, Coin,
+  Sky Cloud, Minion Sky). Not in the syllabus: a bonus after AI 1–20.
+- Play: the Minion falls from a random place; it moves a fifth of the way to your **wrist**
+  each frame; **open hand** = parachute (slow fall, random wind), **fist** = closed (fast).
+  Land on the target (|x| < 45) with the parachute open to save it; else lose one of 3 lives.
+  Coins (clones) float up to collect; the storm cloud zaps an open parachute shut for 30
+  frames. No hand seen = no steering, parachute unchanged.
+- The card's heading shows "Bonus game" instead of "Session N" (`session` may be text now);
+  AI index, lessons index and booklet blurb mention AI 21.
+- Tested in the real editor (headless Chrome, hand blocks scripted): waits for a hand, open
+  hand on target saves, follows the wrist to x = 150, fist lands in ~3.5 s with "Ouch",
+  coins counted, game over after 3 lives. Not yet tried with a real webcam and hand.

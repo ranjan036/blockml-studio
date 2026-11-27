@@ -103,7 +103,7 @@ export function indexPage(cards) {
 <p class="objective">Each game has a basic version, an AI version and a fix-the-bug version, with a lesson card.</p></div></header>
 <main>${cards.map((c) => `<section><div class="kicker" style="color:var(--navy)">${esc(c.kicker)}</div>
 <h2><a href="${c.slug}/" style="color:inherit">${esc(c.title)}</a></h2><p class="small">${esc(c.objective)}</p></section>`).join('\n')}
-<section><div class="kicker" style="color:var(--navy)">Sessions 18–37</div><h2><a href="ai/" style="color:inherit">AI sessions (AI 1–20)</a></h2><p class="small">One project and a lesson card for each pure-AI session.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Sessions 18–37</div><h2><a href="ai/" style="color:inherit">AI sessions (AI 1–21)</a></h2><p class="small">One project and a lesson card for each pure-AI session, plus a bonus game.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Sessions 42–51</div><h2><a href="robotics/" style="color:inherit">Fundamental Robotics (Arduino)</a></h2><p class="small">Seven Arduino projects and the showcase, with a virtual board for home practice and the C++ behind every program.</p></section>
 <section><div class="kicker" style="color:var(--navy)">9 months · after the Foundation course</div><h2><a href="advanced/" style="color:inherit">Intermediate Robotics</a></h2><p class="small">The CODE AI Robotics Curriculum: ten real-world robots and your own invention, 36 weekly sessions plus the Bridge Module, in blocks and real Arduino C++.</p></section>
 <section><h2>Printables</h2><p class="small"><a href="printables/vocabulary">AI Vocabulary Cards</a> (Example, Label, Train, Predict, Confidence) · For the Codes &amp; Cards blocks: <a href="printables/cards">recognition cards</a> · <a href="printables/tags">AprilTags</a> · <a href="printables/qr">QR codes</a></p></section>
@@ -174,7 +174,7 @@ ${card.projects.length ? `<p class="small">Opens in BlockML Studio. Save with Fi
 <div><h2>Coding</h2>${(card.coding || []).map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</div>
 </section>
 ${section('You need', card.materials && list(card.materials))}
-<section><h2>Session ${card.session}</h2>${card.say ? `<p class="say">${card.say}</p>` : ''}${steps(card.steps)}</section>
+<section><h2>${typeof card.session === 'number' ? `Session ${card.session}` : esc(card.session)}</h2>${card.say ? `<p class="say">${card.say}</p>` : ''}${steps(card.steps)}</section>
 ${section('Test it: make the AI fail', card.failTests && card.failTests.length && list(card.failTests))}
 ${card.misconceptions && card.misconceptions.length ? `<section><h2>Common misconceptions</h2><table><tr><th>Students may think…</th><th>Help them see…</th></tr>
 ${card.misconceptions.map(([m, h]) => `<tr><td>“${esc(m)}”</td><td>${esc(h)}</td></tr>`).join('')}</table></section>` : ''}
@@ -189,7 +189,7 @@ ${section('No internet, no camera?', card.offline && card.offline.length && list
 export function aiIndexPage(cards) {
   return `${HEAD('AI sessions')}<body>
 <header><div class="wrap"><div class="kicker">BlockML Studio · CODE AI Core Curriculum · Sessions 18–37</div><h1>AI sessions</h1>
-<p class="objective">Twenty pure-AI sessions: one project and a lesson card each (AI 19 and 20 are discussions).</p></div></header>
+<p class="objective">Twenty pure-AI sessions: one project and a lesson card each (AI 19 and 20 are discussions), plus bonus game AI 21.</p></div></header>
 <main>${cards.map((c) => `<section><div class="kicker" style="color:var(--navy)">${esc(c.kicker)}</div>
 <h2><a href="${c.slug}/" style="color:inherit">AI ${c.number}: ${esc(c.title)}</a></h2><p class="small">${esc(c.objective)}</p></section>`).join('\n')}
 <p class="small"><a href="../">All lessons</a> · <a href="../../editor">Open BlockML Studio</a></p></main></body></html>`;
@@ -228,7 +228,7 @@ ${card.extraButtons || ''}
 <div><h2>Wiring</h2>${card.wiring.length ? `<table><tr><th>Part</th><th>Leg / wire</th><th>Uno</th></tr>${card.wiring.map(([part, leg, pin]) => `<tr><td>${esc(part)}</td><td>${esc(leg)}</td><td><b>${esc(pin)}</b></td></tr>`).join('')}</table>` : '<p>Teams choose.</p>'}
 <p class="small">Unplug USB before changing wires. Every LED gets a 220 Ω resistor.</p></div>
 </section>
-<section><h2>Session ${card.session}</h2>${card.say ? `<p class="say">${card.say}</p>` : ''}${steps(card.steps)}</section>
+<section><h2>${typeof card.session === 'number' ? `Session ${card.session}` : esc(card.session)}</h2>${card.say ? `<p class="say">${card.say}</p>` : ''}${steps(card.steps)}</section>
 ${card.cpp ? `<section><h2>Blocks → Arduino C++</h2><p>Press <b>Show Arduino C++</b> (in the Arduino blocks, or the <b>C++</b> button on the board panel) to see the same program written for the Arduino IDE. It should look like this:</p><pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:13px">${esc(card.cpp)}</pre><p class="small">Paste it into the Arduino IDE and press Upload to run it without Studio. That replaces the CODE AI program on the board: press <b>Prepare board</b> in Studio before using blocks again.</p></section>` : ''}
 ${card.extraSections || ''}
 ${card.bug ? `<section><h2>🐞 Fix the bug</h2><p>${card.bug.symptom}</p>${list(card.bug.hints)}
