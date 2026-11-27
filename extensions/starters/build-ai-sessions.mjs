@@ -14,7 +14,7 @@ import {
   flag, forever, ifThen, ifElse, waitUntil, set, change, say, sayFor, costume, goTo, random, eq, lt, gt, and, not, sub, add, join2,
   round, repeatUntil, wait, hide, show, timer, resetTimer, whenKey, broadcast, whenReceive, startSound, sounds, think, current,
   pointIn, addTo, insertAt, deleteOf, itemNumberOf, listContains, showList, hideList, letterOf, img, keyPressed, setSize,
-  touching, changeX, changeY, setY, xPosition, yPosition, cloneOf, whenClone, deleteClone, div,
+  touching, changeX, changeY, setY, xPosition, yPosition, cloneOf, whenClone, deleteClone, div, or, glide,
 } from './blocks.mjs';
 import { MINION_COSTUMES, CLOUD_COSTUMES, COIN_COSTUMES, MINION_SKY_SVG } from './game-sprites.mjs';
 
@@ -927,21 +927,62 @@ card({
 });
 
 // ---- AI 21: Save the Minion (bonus game) — hand tracking -----------------------------------
-// The Minion falls from the sky. Your wrist steers it (hand x → Minion x, smoothed), an open
+// Two versions. Basic (basic.sb3): the Minion falls with no parachute; move your hand UP to
+// open it and save the Minion. Level 2 (project.sb3): see below.
+const minionHand = {
+  camera: (state = 'on') => ({ op: 'blockmlHands_setCamera', fields: { STATE: state } }),
+  transparency: (n) => ({ op: 'blockmlHands_setTransparency', inputs: { VALUE: n } }),
+  overlay: (mode) => ({ op: 'blockmlHands_setOverlay', fields: { MODE: mode } }),
+  count: () => op('blockmlHands_numberOfHands'),
+  x: () => op('blockmlHands_handPoint', { INDEX: 1 }, { AXIS: 'x', POINT: 'wrist' }),
+  y: () => op('blockmlHands_handPoint', { INDEX: 1 }, { AXIS: 'y', POINT: 'wrist' }),
+  shows: (gesture) => bool('blockmlHands_handIs', { INDEX: 1 }, { GESTURE: gesture }),
+};
+{
+  const p = new Project();
+  p.useExtension('blockmlHands', BASE + 'hands.js');
+  const hand = minionHand;
+  ['saved', 'lives', 'lowest', 'rescued', 'how far up'].forEach((name) => p.variable(name, 0));
+  ['saved', 'lives', 'how far up'].forEach((name, i) => p.showVariable(name, { x: 5, y: 5 + i * 27 }));
+  p.addStage([p.costume('Minion Sky', MINION_SKY_SVG, [240, 180])]);
+  p.addSprite('Minion', MINION_COSTUMES.map(([n, svg]) => p.costume(n, svg, [50, 105])), [[
+    flag,
+    hand.camera('on'),
+    hand.transparency(70),
+    hand.overlay('points'),
+    set('saved', 0), set('lives', 3), set('how far up', 60),
+    goTo(0, 80), costume('parachute'),
+    say('Show me your hand! When I fall, move your hand UP to save me.'),
+    waitUntil(gt(hand.count(), 0)),
+    repeatUntil(eq(v('lives'), 0),
+      goTo(random(-180, 180), 170), costume('falling'), say(''),
+      set('rescued', 'no'),
+      // "lowest" remembers the lowest your wrist has been during this fall (999 = not seen yet).
+      ifElse(gt(hand.count(), 0), [set('lowest', hand.y())], [set('lowest', 999)]),
+      repeatUntil(or(lt(yPosition(), -125), eq(v('rescued'), 'yes')),
+        ifThen(gt(hand.count(), 0),
+          ifThen(lt(hand.y(), v('lowest')), set('lowest', hand.y())),
+          // Your hand went UP far enough from its lowest point: save the Minion!
+          ifThen(gt(sub(hand.y(), v('lowest')), v('how far up')), set('rescued', 'yes'))),
+        changeY(-3)),
+      ifElse(eq(v('rescued'), 'yes'),
+        [costume('parachute'), startSound('win'), change('saved', 1), say('Thank you!'), glide(2, xPosition(), -125), say('')],
+        [setY(-125), change('lives', -1), startSound('thud'), sayFor('Ouch! Move your hand up sooner.', 1.5)]),
+      wait(0.5),
+    ),
+    say(joinAll('Game over! You saved ', v('saved'), ' minions.')),
+  ]], { x: 0, y: 80, size: 80, rotationStyle: "don't rotate", sounds: sounds(p, 'win', 'thud') });
+  write('ai21-save-the-minion', 'basic.sb3', p);
+}
+
+// Level 2 (project.sb3): your wrist steers the Minion (hand x → Minion x, smoothed), an open
 // hand opens the parachute (slow fall, the wind pushes it), a fist closes it (fast fall).
 // Land on the red-and-white target with the parachute open to save it. Grab coins on the
 // way; a storm cloud zaps the parachute shut for a second. Uses the art from the editor's libraries.
 {
   const p = new Project();
   p.useExtension('blockmlHands', BASE + 'hands.js');
-  const hand = {
-    camera: (state = 'on') => ({ op: 'blockmlHands_setCamera', fields: { STATE: state } }),
-    transparency: (n) => ({ op: 'blockmlHands_setTransparency', inputs: { VALUE: n } }),
-    overlay: (mode) => ({ op: 'blockmlHands_setOverlay', fields: { MODE: mode } }),
-    count: () => op('blockmlHands_numberOfHands'),
-    x: () => op('blockmlHands_handPoint', { INDEX: 1 }, { AXIS: 'x', POINT: 'wrist' }),
-    shows: (gesture) => bool('blockmlHands_handIs', { INDEX: 1 }, { GESTURE: gesture }),
-  };
+  const hand = minionHand;
   const abs = (x) => op('operator_mathop', { NUM: x }, { OPERATOR: 'abs' });
   ['saved', 'lives', 'coins', 'fall speed', 'wind', 'zapped'].forEach((name) => p.variable(name, 0));
   ['saved', 'lives', 'coins'].forEach((name, i) => p.showVariable(name, { x: 5, y: 5 + i * 27 }));
@@ -1020,21 +1061,23 @@ card({
   write('ai21-save-the-minion', 'project.sb3', p);
 }
 card({
-  number: 21, session: 'Bonus game', slug: 'ai21-save-the-minion', kicker: 'AI 21 · Bonus game · Level 2: Customize', title: 'Save the Minion',
+  number: 21, session: 'Bonus game', slug: 'ai21-save-the-minion', kicker: 'AI 21 · Bonus game · Basic + Level 2', title: 'Save the Minion',
   objective: 'I can control a game with my hand: the hand AI finds my wrist and my hand shape, and my code turns them into moves.',
-  ai: ['hand tracking', '21 hand key points', 'gestures (open hand, fist)', 'when the AI sees no hand'],
-  coding: ['repeat until', 'smooth movement (a fifth of the way)', 'costume as state', 'clones', 'broadcast'],
-  projects: PROJECT('🪂 Open Save the Minion'),
+  ai: ['hand tracking', '21 hand key points', 'hand movement (up)', 'gestures (open hand, fist)', 'when the AI sees no hand'],
+  coding: ['repeat until', 'remembering the lowest value', 'smooth movement (a fifth of the way)', 'costume as state', 'clones', 'broadcast'],
+  projects: [{ file: 'basic.sb3', label: '🪂 Basic: lift your hand' }, { file: 'project.sb3', label: 'Level 2: steer and land' }],
   materials: ['Laptop with a webcam', 'Good light on your hand, and space to move it left and right'],
   say: '“The hand AI finds 21 points on your hand many times a second. It doesn\'t know anything about minions: it only tells our code where your wrist is and whether your hand is open or a fist. Our code decides what that means.”',
   steps: [
-    'Open the project, allow the camera and show your hand. Move it left and right: the Minion follows your <b>wrist</b>.',
+    '<b>Basic.</b> Open <b>Basic: lift your hand</b>, allow the camera and show your hand low down. The Minion falls with no parachute: move your hand <b>up</b> quickly to open the parachute and save it.',
+    'Find <code>lowest</code>: the game remembers the lowest your wrist has been during the fall. When your wrist is <code>how far up</code> (60) above that, the Minion is saved. Try 20 and 150: too easy? too hard?',
+    '<b>Level 2.</b> Open <b>Level 2: steer and land</b>. Move your hand left and right: the Minion follows your <b>wrist</b>.',
     'Open hand = parachute (slow, the wind pushes it). Fist = parachute closed (fast). Land on the red-and-white target <b>with the parachute open</b> to save the Minion. Grab coins; avoid the storm cloud.',
     'Find <code>change x by ((x of wrist − x position) / 5)</code>: the Minion moves a fifth of the way to your hand each frame. Change 5 to 1, then to 20. What feels best, and why?',
     'Find the <code>if (number of hands) > 0</code> block: what does the game do when the AI cannot see your hand? Is that fair to the player?',
     'The costume is the game\'s memory: <code>costume name = parachute</code> decides how fast it falls and whether it is saved.',
   ],
-  failTests: ['Move your hand out of the camera, or very fast.', 'Hold your hand sideways: does it still see "open"?', 'Two hands at once: which one steers?', 'Dim the lights.'],
+  failTests: ['Basic: start with your hand high up: can you still save the Minion?', 'Move your hand out of the camera, or very fast.', 'Hold your hand sideways: does it still see "open"?', 'Two hands at once: which one steers?', 'Dim the lights.'],
   misconceptions: [
     ['The AI is playing the game.', 'The AI only reports points and a hand shape; every rule (falling, saving, coins) is our code.'],
     ['The camera picture is sent somewhere to be checked.', 'The hand AI runs on this laptop; no picture leaves it.'],

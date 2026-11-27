@@ -1244,3 +1244,29 @@ proportional steering, and Scratch lists → C++ arrays.
 - Tested in the real editor (headless Chrome, hand blocks scripted): waits for a hand, open
   hand on target saves, follows the wrist to x = 150, fist lands in ~3.5 s with "Ouch",
   coins counted, game over after 3 lives. Not yet tried with a real webcam and hand.
+- 2026-11-27 (later): **Basic version** added as the card's first project (`basic.sb3`, button
+  "Basic: lift your hand"); the game above is now **Level 2** (`project.sb3`, same URL as
+  before). Basic: the Minion falls with no parachute (3 steps a frame); the game remembers the
+  lowest your wrist has been during the fall (`lowest`), and when it is `how far up` (60,
+  shown on stage) above that, the parachute opens and the Minion glides down saved. A hand
+  that is already up, or a small wobble, doesn't count. Downloads are now named
+  `ai21-save-the-minion-basic.sb3` and `ai21-save-the-minion.sb3`. Tested in the real editor
+  with scripted hand blocks (falls, hand up saves, still hand and a 30-step wobble don't,
+  game over after 3); Level 2 test re-run, passing.
+
+### 15.30 Game 4 Dino Jump: the AI version jumps with a hand movement (2026-11-27)
+
+- The user's choice: the AI version no longer uses body tracking (jump in front of the camera,
+  nose above the calibrated standing height). It now uses **hand tracking**: move your hand
+  **up** and the dino jumps. Same idea as Save the Minion basic: the game remembers the lowest
+  the wrist has been since the last jump (`lowest`, 999 = no hand); a jump needs the wrist
+  `how far up` (50, shown on stage) above it, and resets `lowest` to where the hand is, so a
+  hand held up high or a small wobble doesn't jump; move down, then up again. Space still works.
+  No calibration step or `c` key any more. Basic and fix-the-bug versions unchanged.
+- Card text (Session 9, AI tags, fail tests, misconceptions, challenges, app/offline) rewritten
+  for hands. Game 6 (lean to steer) is now the first pose-detection game: its kicker, AI tags
+  and teacher script no longer say "reused from Dino Jump". Squat counter button stays.
+- The syllabus pairs Game 4 with pose detection; this is a deliberate change.
+- Tested in the real editor (scripted hand blocks): waits for a hand; still hand, hand held
+  high and a 30-step wobble don't jump; up 60 jumps; down-then-up jumps again; automatic
+  hand flicks score 6 in 15 s.

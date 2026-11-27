@@ -460,51 +460,55 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
 
 // ---- Game 4: Dino Jump, Jump When You Jump (sessions 8–9) ---------------------
 // Basic: gravity simulation (a y-speed variable), conditions, "and", "repeat
-// until". AI (Level 1, Use): pose detection — the dino jumps when your nose
-// rises above where it was when you stood still.
+// until". AI (Level 1, Use): hand tracking — the dino jumps when you move your hand up
+// (your wrist rises "how far up" above the lowest it has been since the last jump).
 {
   const game = 'game4-dino-jump';
   const GROUND = -95;
   // The art is shared with the editor's sprite and backdrop libraries (game-sprites.mjs).
   const desert = DESERT_SVG, dinoLegs = dinoSvg, cactus = CACTUS_SVG;
 
-  // withPose: jump for real. onGroundCheck: false plants the bug (jumping in mid-air).
-  const project = ({ withPose = false, onGroundCheck = true } = {}) => {
+  // withHand: jump with a hand movement. onGroundCheck: false plants the bug (jumping in mid-air).
+  const project = ({ withHand = false, onGroundCheck = true } = {}) => {
     const p = new Project();
-    if (withPose) p.useExtension('blockmlHands', BASE + 'hands.js');
+    if (withHand) p.useExtension('blockmlHands', BASE + 'hands.js');
     p.addStage([p.costume('desert', desert, [240, 180])]);
     const onGround = eq(yPosition(), GROUND);
+    const handSeen = () => gt(op('blockmlHands_numberOfHands'), 0);
+    const wristY = () => op('blockmlHands_handPoint', { INDEX: 1 }, { AXIS: 'y', POINT: 'wrist' });
+    // After a jump, look for the next "up" from where the hand is now (999 = no hand seen).
+    const resetLowest = () => ifElse(handSeen(), [set('lowest', wristY())], [set('lowest', 999)]);
     let jumpPressed = keyPressed('space');
-    if (withPose) {
-      // Your nose is higher than when you stood still: you jumped!
-      jumpPressed = or(keyPressed('space'), and(pose.visible(), gt(pose.point('y', 'nose'), add(v('standing'), 35))));
+    if (withHand) {
+      // Your hand moved up: the wrist is "how far up" above the lowest it has been. Jump!
+      jumpPressed = or(keyPressed('space'), and(handSeen(), gt(sub(wristY(), v('lowest')), v('how far up'))));
     }
     const dinoScripts = [[
       flag,
       goTo(-160, GROUND),
       set('y speed', 0),
-      ...(withPose ? [
-        pose.camera('on'),
-        pose.transparency(60),
-        say('Stand still so I can see you…'),
-        waitUntil(pose.visible()),
-        wait(2),
-        set('standing', pose.point('y', 'nose')),
-        sayFor('Now jump!', 1),
+      ...(withHand ? [
+        { op: 'blockmlHands_setCamera', fields: { STATE: 'on' } },
+        { op: 'blockmlHands_setTransparency', inputs: { VALUE: 60 } },
+        { op: 'blockmlHands_setOverlay', fields: { MODE: 'points' } },
+        set('how far up', 50),
+        say('Show me your hand…'),
+        waitUntil(handSeen()),
+        resetLowest(),
+        sayFor('Move your hand UP to jump!', 1.5),
       ] : []),
       broadcast('go'),
       forever(
+        // Remember the lowest your wrist has been since the last jump.
+        ...(withHand ? [ifThen(handSeen(), ifThen(lt(wristY(), v('lowest')), set('lowest', wristY())))] : []),
         // Jump only from the ground: that's what the "and" is for.
-        ifThen(onGroundCheck ? and(jumpPressed, onGround) : jumpPressed, set('y speed', 16), startSound('jump')),
+        ifThen(onGroundCheck ? and(jumpPressed, onGround) : jumpPressed, set('y speed', 16), startSound('jump'), ...(withHand ? [resetLowest()] : [])),
         // Gravity: pull the speed down a little every frame, then move by it.
         change('y speed', -1.2),
         changeY(v('y speed')),
         ifThen(lt(yPosition(), GROUND), setY(GROUND), set('y speed', 0)),
       ),
     ]];
-    if (withPose) {
-      dinoScripts.push([whenKey('c'), sayFor('Stand still…', 1.5), set('standing', pose.point('y', 'nose')), sayFor('Ready!', 0.5)]);
-    }
     // Running: swap between costume 1 and 2 while on the ground ((costume # mod 2) + 1).
     dinoScripts.push([
       whenReceive('go'),
@@ -529,10 +533,11 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
     ]], { x: 230, y: GROUND, sounds: sounds(p, 'crash') });
     p.targets.find((t) => t.name === 'Dino').scripts.push([whenReceive('higher'), changePitch(5)]);
     p.showVariable('score', { x: 5, y: 5 });
+    if (withHand) p.showVariable('how far up', { x: 5, y: 32 });
     return p;
   };
   write(game, 'basic.sb3', project());
-  write(game, 'ai.sb3', project({ withPose: true }));
+  write(game, 'ai.sb3', project({ withHand: true }));
   write(game, 'fix-the-bug.sb3', project({ onGroundCheck: false }));
 
   const card = {
@@ -540,11 +545,11 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
     number: 4,
     kicker: 'Game 4 · Sessions 8–9 · AI Level 1: Use',
     title: 'Dino Jump, Jump When You Jump',
-    objective: 'I can use gravity and conditions, and use pose detection to control my character with my own body.',
+    objective: 'I can use gravity and conditions, and use hand tracking to make my character jump when I move my hand up.',
     coding: ['gravity (a speed variable)', 'if', 'and / or', 'repeat until', 'coordinates', 'costume number', 'sound effects'],
-    ai: ['pose detection', 'key points on the body', 'calibration'],
+    ai: ['hand tracking', 'key points on the hand', 'movement = a change in position'],
     extraButtons: '<a class="btn light" data-project="../../starters/squat-counter.sb3" target="_blank" rel="noopener">🏋 Squat counter</a>',
-    materials: ['Laptop with a webcam', 'Clear, safe space to jump; the whole upper body in the camera'],
+    materials: ['Laptop with a webcam', 'Good light on your hand, and room to move it up and down'],
     sessions: [
       {
         title: 'Session 8: gravity and jumping',
@@ -558,25 +563,25 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
         ],
       },
       {
-        title: 'Session 9: jump when you jump',
-        say: '“This AI has watched many people move, so it finds 17 <b>key points</b> on a body: nose, shoulders, elbows, wrists, hips, knees, ankles. It does not see you like a photo — just those dots.”',
+        title: 'Session 9: jump with your hand',
+        say: '“This AI has looked at many, many hands, so it finds 21 <b>key points</b> on a hand: the wrist and every finger joint. It does not see your hand like a photo — just those dots. It doesn\'t know what a jump is: our code decides that.”',
         steps: [
-          'Open <b>AI version</b>, step back so your upper body is in view, and stand still: the game remembers your nose height (<code>standing</code>).',
-          'Jump! When <code>y of nose of body &gt; standing + 35</code>, the dino jumps too.',
-          'Press <b>c</b> to re-measure (calibrate) if you moved closer or further.',
-          'Change 35 to 15 and to 80: what goes wrong each time?',
+          'Open <b>AI version</b>, allow the camera and show your hand: dots appear on it. Move your hand <b>up</b>: the dino jumps.',
+          'Find <code>lowest</code>: every frame the game remembers the lowest your wrist has been. When <code>y of wrist − lowest &gt; how far up</code>, your hand moved up: jump! After a jump, <code>lowest</code> starts again from where your hand is, so you move down, then up again.',
+          'Hold your hand still up high: why doesn\'t the dino keep jumping? (A position is not a movement.)',
+          'Change <code>how far up</code> (50) to 10 and to 150: what goes wrong each time?',
         ],
       },
     ],
     failTests: [
-      'Small hop versus big jump. Squat and stand up. Stand on tiptoe.',
-      'Move sideways, or walk closer to the camera: does it think you jumped?',
-      'Only your head in the frame. Two people in the frame.',
+      'A tiny flick versus a big swing. A slow raise versus a fast one.',
+      'Move your hand closer to the camera, or out of view and back: does it think you moved up?',
+      'A fist, or the back of your hand. Two hands in the frame: which one counts?',
     ],
     misconceptions: [
-      ['It tracks my exact body like a photo.', 'It tracks 17 key points only. Everything else is our own code comparing numbers.'],
-      ['Every jump should register the same.', 'Jump size and where you stand change the numbers — that is why we calibrate.'],
-      ['The AI decides when to jump.', 'The AI only reports where your nose is. Our "if" decides what counts as a jump.'],
+      ['It tracks my exact hand like a photo.', 'It tracks 21 key points only. Everything else is our own code comparing numbers.'],
+      ['The AI sees movement.', 'The AI only reports where the wrist is right now. Movement is our code comparing now with before (lowest).'],
+      ['The AI decides when to jump.', 'The AI only reports where your wrist is. Our "if" decides what counts as a jump.'],
     ],
     bug: {
       symptom: 'In <b>Fix the bug</b>, holding space makes the dino fly up and away.',
@@ -586,16 +591,17 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
     challenges: [
       'Add a flying bird that you must NOT jump over (duck with the down arrow).',
       'Show the best score of the day in a second variable.',
-      'AI version: a double-high jump when both wrists are above your nose.',
-      'Open the <b>Squat counter</b> (button above): it uses the same nose-height calibration, plus a <code>state</code> variable so one squat counts once. Why does standing up use a different height than going down?',
+      'AI version: jump only with an open hand (<code>hand 1 shows open?</code>), so a fist can move without jumping.',
+      'AI version: a higher jump for a bigger hand movement (set <code>y speed</code> from how far your hand moved).',
+      'Open the <b>Squat counter</b> (button above): it uses body tracking (your nose height) and a <code>state</code> variable so one squat counts once. Compare it with our <code>lowest</code> idea.',
     ],
     app: [
       'Save, then open blockml.codeai.ltd → <b>Export Scratch Games to App</b> and add the project.',
-      'Space becomes an on-screen button. The AI version asks for the camera; prop the phone up far enough to see your body.',
+      'Space becomes an on-screen button. The AI version asks for the camera; prop the phone up so it can see your hand.',
     ],
     offline: [
       'No camera: play the basic game (space or the up arrow).',
-      'Everything runs on the laptop: after the first visit, pose detection needs no internet.',
+      'Everything runs on the laptop: after the first visit, hand tracking needs no internet.',
     ],
   };
   write(game, 'index.html', lessonPage(card));
@@ -825,7 +831,7 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
 // ---- Game 6: Car Racing, Lean to Steer (sessions 12–13) -----------------------
 // Basic: scrolling (lane lines that wrap around), speed control. AI (Level 1,
 // Use, continuous): steer by leaning — the car turns by how much your
-// shoulders tilt, every frame, instead of a single trigger like Dino Jump.
+// shoulders tilt, every frame, instead of a single trigger like Dino Jump's hand flick.
 {
   const game = 'game6-car-racing';
   const road = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
@@ -940,11 +946,11 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
   const card = {
     slug: game,
     number: 6,
-    kicker: 'Game 6 · Sessions 12–13 · AI Level 1: Use (reused, continuous)',
+    kicker: 'Game 6 · Sessions 12–13 · AI Level 1: Use (continuous)',
     title: 'Car Racing, Lean to Steer',
-    objective: 'I can use scrolling backgrounds and speed control, and reuse pose detection continuously instead of as a single trigger.',
+    objective: 'I can use scrolling backgrounds and speed control, and use pose detection continuously instead of as a single trigger.',
     coding: ['scrolling', 'speed control', 'clones', 'mod', 'abs', 'limits (keep between 2 and 14)', 'broadcast', 'maths with sensor values', 'colour touching colour', 'x position of another sprite', 'sound pitch and volume'],
-    ai: ['pose detection (reused from Dino Jump)', 'continuous tracking vs. single trigger'],
+    ai: ['pose detection', 'key points on the body', 'continuous tracking vs. single trigger'],
     materials: ['Laptop with a webcam', 'Sit or stand with both shoulders in view'],
     sessions: [
       {
@@ -960,7 +966,7 @@ ${good ? '<ellipse cx="15" cy="22" rx="4" ry="7" fill="#fca5a5"/>' : '<circle cx
       },
       {
         title: 'Session 13: lean to steer',
-        say: '“Same body-tracking AI as Dino Jump — but now we read it <b>every frame</b> and use the number directly, instead of waiting for one jump.”',
+        say: '“This AI finds 17 <b>key points</b> on a body: nose, shoulders, elbows, wrists, hips, knees, ankles. In Dino Jump we waited for one hand movement (a trigger); now we read the body <b>every frame</b> and use the number directly.”',
         steps: [
           'Open <b>AI version</b> and lean left and right: the car follows.',
           'Find <code>set lean to (y of left shoulder − y of right shoulder)</code> and <code>change x by (lean / 3)</code>. A small lean gives a small number, a big lean a big one: that is <b>continuous</b> control. Tick the <code>lean</code> variable to watch it.',

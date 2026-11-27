@@ -167,7 +167,7 @@ export function aiSessionPage(card) {
 ${card.projects.map((p, i) => open(p.file, p.label, i)).join('\n')}
 ${card.extraButtons || ''}
 </div>
-${card.projects.length ? `<p class="small">Opens in BlockML Studio. Save with File → Save to your computer. Or download: ${card.projects.map((p) => { const name = p.file.includes('/') ? p.file.split('/').pop() : `${card.slug}.sb3`; return `<a href="${p.file}" download="${name}">${esc(name)}</a>`; }).join(' · ')}</p>` : ''}
+${card.projects.length ? `<p class="small">Opens in BlockML Studio. Save with File → Save to your computer. Or download: ${card.projects.map((p) => { const name = p.file.includes('/') ? p.file.split('/').pop() : p.file === 'project.sb3' ? `${card.slug}.sb3` : `${card.slug}-${p.file}`; return `<a href="${p.file}" download="${name}">${esc(name)}</a>`; }).join(' · ')}</p>` : ''}
 </section>
 <section class="grid2">
 <div><h2>AI</h2>${card.ai.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</div>
