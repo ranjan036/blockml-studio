@@ -39,7 +39,7 @@
   },
   {
    "slug": "game6-car-racing",
-   "title": "Game 6 · Sessions 12–13 · AI Level 1: Use (reused, continuous) · Car Racing, Lean to Steer",
+   "title": "Game 6 · Sessions 12–13 · AI Level 1: Use (continuous) · Car Racing, Lean to Steer",
    "url": "/lessons/game6-car-racing/",
    "symptom": "In <b>Fix the bug</b>, the lane lines slowly bunch together and gaps appear in the road.",
    "answer": "Five lines 72 apart make a pattern 360 long, and the stage is 360 tall, so the line position must use <code>mod 360</code>. The bug uses <code>mod 300</code>, so lines come back too early, bunch together and leave gaps. Change 300 to 360."
