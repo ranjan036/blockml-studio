@@ -4,7 +4,7 @@
 import {
   CPU, avrInstruction, AVRTimer, timer0Config, timer1Config, timer2Config,
   AVRUSART, usart0Config, AVRIOPort, portBConfig, portCConfig, portDConfig,
-  AVRADC, adcConfig, AVRClock, clockConfig,
+  AVRADC, adcConfig, AVRClock, clockConfig, AVREEPROM, EEPROMMemoryBackend,
 } from 'avr8js';
 
 const FREQ = 16e6;
@@ -23,8 +23,11 @@ export function parseHex(text) {
 }
 
 export class SimUno {
-  /** `code`: the program as Intel HEX text, or as bytes. */
-  constructor(code) {
+  /**
+   * `code`: the program as Intel HEX text, or as bytes. `eeprom`: an EEPROMMemoryBackend
+   * kept from an earlier SimUno (the same board, switched off and on again).
+   */
+  constructor(code, { eeprom = null } = {}) {
     const program = new Uint16Array(0x4000);
     new Uint8Array(program.buffer).set(typeof code === 'string' ? parseHex(code) : code.subarray(0, 0x8000));
     this.cpu = new CPU(program);
@@ -33,6 +36,8 @@ export class SimUno {
     this.usart = new AVRUSART(this.cpu, usart0Config, FREQ);
     this.ports = { B: new AVRIOPort(this.cpu, portBConfig), C: new AVRIOPort(this.cpu, portCConfig), D: new AVRIOPort(this.cpu, portDConfig) };
     this.adc = new AVRADC(this.cpu, adcConfig);
+    this.eeprom = eeprom || new EEPROMMemoryBackend(1024); // a new chip reads 0xFF everywhere
+    new AVREEPROM(this.cpu, this.eeprom);
 
     this.serialOut = '';
     this.usart.onByteTransmit = (b) => { this.serialOut += String.fromCharCode(b); };

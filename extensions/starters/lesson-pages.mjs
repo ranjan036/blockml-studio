@@ -229,7 +229,7 @@ ${card.extraButtons || ''}
 <p class="small">Unplug USB before changing wires. Every LED gets a 220 Ω resistor.</p></div>
 </section>
 <section><h2>${typeof card.session === 'number' ? `Session ${card.session}` : esc(card.session)}</h2>${card.say ? `<p class="say">${card.say}</p>` : ''}${steps(card.steps)}</section>
-${card.cpp ? `<section><h2>Blocks → Arduino C++</h2><p>Press <b>Show Arduino C++</b> (in the Arduino blocks, or the <b>C++</b> button on the board panel) to see the same program written for the Arduino IDE. It should look like this:</p><pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:13px">${esc(card.cpp)}</pre><p class="small">Paste it into the Arduino IDE and press Upload to run it without Studio. That replaces the CODE AI program on the board: press <b>Prepare board</b> in Studio before using blocks again.</p></section>` : ''}
+${card.cpp ? `<section><h2>Blocks → Arduino C++</h2><p>Press <b>Show Arduino C++</b> (in the Arduino blocks, or the <b>C++</b> button on the board panel) to see the same program written for the Arduino IDE. It should look like this:</p><pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:13px">${esc(card.cpp)}</pre><p class="small">To run it without the computer, press <b>Save to board</b> (in the Arduino blocks or on the board panel): the board keeps the program and runs it whenever it gets power. Or paste the C++ into the Arduino IDE and press Upload. That replaces the CODE AI program on the board: press <b>Prepare board</b> in Studio before using blocks again.</p></section>` : ''}
 ${card.extraSections || ''}
 ${card.bug ? `<section><h2>🐞 Fix the bug</h2><p>${card.bug.symptom}</p>${list(card.bug.hints)}
 ${TEACHER_NOTE(card.slug)}</section>` : ''}
@@ -315,7 +315,7 @@ try { var saved = sessionStorage.getItem('teacherPw'); if (saved) ask(saved, tru
 export function studioText(s) {
   return String(s || '')
     .replace(/mBlock's 'Upload Mode' code view/g, 'Show Arduino C++ in BlockML Studio')
-    .replace(/Upload directly to the Arduino from mBlock and watch/g, 'Connect the Arduino in BlockML Studio (Connect Arduino board) and watch')
+    .replace(/Upload directly to the Arduino from mBlock and watch/g, 'Save it to the Arduino in BlockML Studio (Save to board) and watch')
     .replace(/a computer with mBlock installed \(free software, Arduino extension enabled\)/g, 'a computer with Chrome or Edge (BlockML Studio, Arduino blocks)')
     .replace(/mBlock's generated code/g, "BlockML Studio's generated code")
     .replace(/Upload and test/g, 'Run it and test')

@@ -51,13 +51,15 @@ export function webLink(port) {
 
 /**
  * Talks to the CODE AI firmware: one line out, one line back, matched by number.
- * `onLine` sees every line from the board (for the Serial Monitor), `onClose` when the
- * cable is pulled or the port closes.
+ * `onLine` sees the lines that are not answers (a saved program's Serial print),
+ * `onClose` when the cable is pulled or the port closes.
  */
 export class BoardClient {
-  constructor(port, { onClose } = {}) {
+  constructor(port, { onClose, onLine } = {}) {
     this.port = port;
     this.onClose = onClose;
+    this.onLine = onLine;
+    this.version = 0;
     this.pending = new Map();
     this.nextId = 1;
     this.text = '';
@@ -92,9 +94,8 @@ export class BoardClient {
   gotLine(line) {
     for (const w of this.lineWaiters.splice(0)) w(line);
     const m = /^(\d+) (.*)$/.exec(line);
-    if (!m) return;
-    const p = this.pending.get(Number(m[1]));
-    if (!p) return;
+    const p = m && this.pending.get(Number(m[1]));
+    if (!p) { this.onLine?.(line); return; }
     this.pending.delete(Number(m[1]));
     clearTimeout(p.timer);
     p.resolve(m[2]);
@@ -112,9 +113,9 @@ export class BoardClient {
       setTimeout(() => resolve(0), 3000);
     });
     const v = await ready;
-    if (v) return v;
+    if (v) return (this.version = v);
     try {
-      return version(await this.send('V', 600));
+      return (this.version = version(await this.send('V', 600)));
     } catch {
       return 0;
     }

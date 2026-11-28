@@ -202,7 +202,8 @@ export function highlight(code) {
 export class Panel {
   constructor(model, actions) {
     this.model = model;
-    this.actions = actions; // {connect, disconnect, prepare, showCode, inputChanged}
+    this.actions = actions; // {connect, disconnect, prepare, showCode, save, forget, inputChanged}
+    this.ownProgram = false; // the real board runs the program saved on it
     this.mode = 'virtual'; // 'virtual' | 'real' | 'problem'
     this.message = '';
     this.root = null;
@@ -229,6 +230,7 @@ export class Panel {
     const head = el('div', { class: 'bml-ard-head' },
       el('div', { class: 'bml-ard-title', text: 'Arduino' }),
       el('button', { text: 'C++', title: 'Show the Arduino C++ for these blocks', onclick: () => this.actions.showCode() }),
+      el('button', { text: 'Save', title: 'Save to board: the program goes into the Arduino and runs without the computer', onclick: () => this.actions.save() }),
       el('button', { text: '–', title: 'Make smaller', onclick: () => this.root.classList.toggle('min') }),
       el('button', { text: '×', title: 'Hide (an Arduino block shows it again)', onclick: () => this.hide() }));
     this.root = el('div', { class: 'bml-ard' }, head, el('div', { class: 'bml-ard-body' }, this.status, this.board, serialBox));
@@ -279,6 +281,8 @@ export class Panel {
     this.statusButtons.replaceChildren();
     if (real) {
       this.statusText.textContent = this.message || 'Arduino Uno connected by USB.';
+      if (this.ownProgram) this.statusButtons.append(el('button', { class: 'act light', text: 'Forget it', title: 'Remove the saved program from the board', onclick: () => this.actions.forget() }));
+      else this.statusButtons.append(el('button', { class: 'act', text: 'Save to board', title: 'The program goes into the Arduino and runs without the computer', onclick: () => this.actions.save() }));
       this.statusButtons.append(el('button', { class: 'act light', text: 'Disconnect', onclick: () => this.actions.disconnect() }));
     } else if (this.mode === 'problem') {
       this.statusText.textContent = this.message;
@@ -287,7 +291,9 @@ export class Panel {
       this.statusText.textContent = this.message || 'Virtual board: no Arduino connected. Try your program here.';
       this.statusButtons.append(el('button', { class: 'act', text: 'Connect board', onclick: () => this.actions.connect() }));
     }
-    this.boardTitle.textContent = real ? 'Arduino Uno (USB)' : 'Virtual Arduino Uno';
+    const own = real && this.ownProgram;
+    this.boardTitle.textContent = own ? 'Arduino Uno (USB): its saved program runs, these are your blocks' : real ? 'Arduino Uno (USB)' : 'Virtual Arduino Uno';
+    this.parts.style.opacity = own ? '0.45' : '';
     this.muteBtn.style.display = real ? 'none' : '';
     this.muteBtn.textContent = this.muted ? 'sound off' : 'sound on';
     this.muteBtn.className = 'bml-ard-switch' + (this.muted ? '' : ' on');
@@ -493,20 +499,36 @@ export class Panel {
       unsupported.length ? el('p', { style: 'color:#b45309', text: `Some blocks only work in Studio, not on an Arduino (shown as comments): ${unsupported.map((o) => o.replace(/^[a-z]+_/, '')).join(', ')}.` }) : null,
       pre,
       el('div', { class: 'row' }, el('button', { class: 'act', text: 'Copy', onclick: copy }), el('button', { class: 'act light', text: 'Download .ino', onclick: download }), copied),
-      el('p', { style: 'font-size:13px', text: 'To run it without Studio: paste it into the Arduino IDE, choose Arduino Uno and press Upload. That replaces the CODE AI program on the board, so press "Prepare board" in Studio before using blocks again.' }));
+      el('p', { style: 'font-size:13px', text: 'To run your program without the computer, press "Save to board" in the Arduino panel. Or paste this code into the Arduino IDE, choose Arduino Uno and press Upload: that replaces the CODE AI program on the board, so press "Prepare board" in Studio before using blocks again.' }));
   }
 
   progressWindow(title) {
     const bar = el('div');
     const words = el('p', { text: 'Starting…' });
     const back = this.modal(el('h3', { text: title }), words, el('div', { class: 'bml-ard-bar' }, bar));
+    const card = back.querySelector('.bml-ard-card');
     return {
       set(f, w) { bar.style.width = `${Math.round(f * 100)}%`; if (w) words.textContent = w; },
       done(text, ok) {
         words.textContent = text;
         words.style.color = ok ? '#0f766e' : '#b91c1c';
-        back.querySelector('.bml-ard-card').append(el('div', { class: 'row' }, el('button', { class: 'act', text: 'OK', onclick: () => back.remove() })));
+        card.append(el('div', { class: 'row' }, el('button', { class: 'act', text: 'OK', onclick: () => back.remove() })));
       },
+      /** A smaller line above the OK button. */
+      note(text) { card.insertBefore(el('p', { style: 'font-size:13px;color:#475569', text }), card.lastChild); },
     };
+  }
+
+  /** A message: paragraphs, an optional list (problems), optional buttons [[text, fn]]. */
+  infoWindow(title, paragraphs, { list = [], bad = false, buttons = [] } = {}) {
+    let back;
+    const close = () => back.remove();
+    back = this.modal(
+      el('h3', { text: title }),
+      ...paragraphs.map((t) => el('p', { text: t })),
+      list.length ? el('ul', { style: `margin:0 0 10px;padding-left:20px;${bad ? 'color:#b45309' : ''}` }, ...list.map((t) => el('li', { text: t, style: 'margin:4px 0' }))) : null,
+      el('div', { class: 'row' },
+        ...buttons.map(([text, fn]) => el('button', { class: 'act', text, onclick: () => { close(); fn(); } })),
+        el('button', { class: buttons.length ? 'act light' : 'act', text: 'OK', onclick: close })));
   }
 }

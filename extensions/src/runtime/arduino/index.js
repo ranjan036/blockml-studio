@@ -6,11 +6,15 @@ import { BoardClient, webLink } from './serial.js';
 import { parseHex, upload } from './stk500.js';
 import { VirtualCar } from './car.js';
 import { generate, pinNumber, isInputPart } from './cpp.js';
+import { compile, saveToBoard, clearBoard, MAX_CODE } from './bytecode.js';
 
-export { generate, pinNumber, parseHex };
+export { generate, pinNumber, parseHex, compile };
 
-// The CODE AI firmware this Studio needs (firmware/codeai-board: 2 added tone()).
+// The CODE AI firmware this Studio needs (firmware/codeai-board: 2 added tone(), 3 the
+// saved program). Live blocks work with 2; "Save to board" needs 3.
 const FIRMWARE_VERSION = 2;
+const SAVE_VERSION = 3;
+const OWN_PROGRAM = 'The board is running the program saved on it. The green flag gives the board back to your blocks.';
 
 export function createArduino(vm, { base }) {
   const model = new BoardModel();
@@ -25,12 +29,33 @@ export function createArduino(vm, { base }) {
     disconnect: () => disconnect('Disconnected. The virtual board is back.'),
     prepare: () => prepare(),
     showCode: () => showCode(),
+    save: () => saveProgram(),
+    forget: () => forgetProgram(),
     inputChanged: () => {},
   });
   const origHide = panel.hide.bind(panel);
   panel.hide = () => { hiddenByUser = true; origHide(); };
 
   const real = () => !!client && !client.closed;
+  let ownProgram = false; // the board runs its saved program (until Studio sends a block)
+  const setOwn = (on) => { ownProgram = on; panel.ownProgram = on; };
+
+  function boardLine(line) {
+    if (line === 'CODEAI running saved program') {
+      setOwn(true);
+      if (real()) panel.setMode('real', OWN_PROGRAM);
+      return;
+    }
+    if (/^CODEAI \d+ ready/.test(line)) return;
+    model.print(line.replace(/^CODEAI /, '')); // the saved program's Serial print
+    panel.update();
+  }
+  // Studio sends a block: the firmware stops the saved program first.
+  function takeOver() {
+    if (!ownProgram) return;
+    setOwn(false);
+    panel.setMode('real');
+  }
 
   // The virtual car (a "Car" sprite driven by motors A and B), for home practice.
   const car = new VirtualCar(vm, model, {
@@ -73,6 +98,7 @@ export function createArduino(vm, { base }) {
 
   async function openClient(p) {
     const c = new BoardClient(p, {
+      onLine: (line) => { if (client === c || !client) boardLine(line); },
       onClose: () => {
         if (client === c) {
           client = null;
@@ -87,6 +113,7 @@ export function createArduino(vm, { base }) {
 
   async function connect(p = null, quiet = false) {
     if (busy) return;
+    setOwn(false);
     if (!hasSerial) {
       panel.show();
       panel.setMode('virtual', 'Connecting a board needs Chrome or Edge on a computer. The virtual board works here.');
@@ -110,9 +137,13 @@ export function createArduino(vm, { base }) {
         return;
       }
       client = c;
-      // The board just restarted: set up the pins the project already set up.
-      for (const [pin, part] of model.parts) client.send(`P ${pin} ${modeFor(part)}`).catch(() => {});
-      panel.setMode('real');
+      // The board just restarted: set up the pins the project already set up (that stops
+      // a saved program; with nothing set up yet it keeps running until the green flag).
+      if (model.parts.size) {
+        takeOver();
+        for (const [pin, part] of model.parts) client.send(`P ${pin} ${modeFor(part)}`).catch(() => {});
+      }
+      panel.setMode('real', ownProgram ? OWN_PROGRAM : '');
     } catch (err) {
       if (err && err.name === 'NotFoundError') { panel.setMode(real() ? 'real' : 'virtual'); return; } // chooser closed
       console.warn('BlockML Studio: could not connect to the board', err);
@@ -161,15 +192,78 @@ export function createArduino(vm, { base }) {
     }
   }
 
-  function showCode() {
+  // The sprite with the Arduino blocks (the one being edited, if it has some).
+  function arduinoTarget() {
     const targets = vm.runtime.targets.filter((t) => t.isOriginal);
     const uses = (t) => Object.values(t.blocks._blocks).some((b) => b.opcode.startsWith('blockmlArduino_'));
     const target = (vm.editingTarget && uses(vm.editingTarget)) ? vm.editingTarget : targets.find(uses) || vm.editingTarget;
-    if (!target) return;
+    if (!target) return null;
     const stage = vm.runtime.getTargetForStage();
-    const variables = { ...(stage ? stage.variables : {}), ...target.variables };
-    const { code, unsupported } = generate(target.blocks._blocks, { variables });
+    return { target, variables: { ...(stage ? stage.variables : {}), ...target.variables } };
+  }
+
+  function showCode() {
+    const t = arduinoTarget();
+    if (!t) return;
+    const { code, unsupported } = generate(t.target.blocks._blocks, { variables: t.variables });
     panel.codeWindow(code, unsupported);
+  }
+
+  /** "Save to board": the green flag script goes into the board, which then runs it alone. */
+  async function saveProgram() {
+    if (busy) return;
+    const t = arduinoTarget();
+    if (!t) return;
+    const out = compile(t.target.blocks._blocks, { variables: t.variables });
+    if (!out.ok) {
+      panel.infoWindow('This program can\'t go on the board yet', [
+        'A board without the computer can do Arduino blocks, numbers, variables, lists, loops, "if" and My Blocks. Change these and try again:',
+      ], { list: out.problems, bad: true });
+      return;
+    }
+    if (!hasSerial) {
+      panel.infoWindow('Save to board', ['Saving to a board needs Chrome or Edge on a computer, with the Arduino on a USB cable.']);
+      return;
+    }
+    if (!real()) await connect();
+    if (!real()) return; // connect() said why
+    if (client.version < SAVE_VERSION) {
+      panel.infoWindow('Update the board first', [
+        'This board has an older CODE AI program that can\'t keep a program. Press "Prepare board" (a few seconds), then "Save to board" again.',
+      ], { buttons: [['Prepare board', () => prepare()]] });
+      return;
+    }
+    vm.runtime.stopAll(); // a running project would keep sending blocks to the board
+    busy = true;
+    const win = panel.progressWindow('Saving to the board');
+    const c = client;
+    try {
+      takeOver();
+      await saveToBoard((command, ms) => c.send(command, ms), out.image, (f) => win.set(f * 0.95, 'Saving…'));
+      setOwn(true);
+      panel.setMode('real', OWN_PROGRAM);
+      win.set(1);
+      win.done(`Saved (${out.size} of ${MAX_CODE} bytes), and the board is running it. Unplug the USB cable and give the board power from a battery or a power bank: the program starts by itself every time.`, true);
+      for (const n of out.notes) win.note(n);
+    } catch (err) {
+      console.warn('BlockML Studio: could not save to the board', err);
+      win.done(`It did not save: ${(err && err.message) || err} Check the USB cable and try again.`, false);
+    } finally {
+      busy = false;
+    }
+  }
+
+  /** Forgets the saved program: the board waits for Studio again when it starts. */
+  async function forgetProgram() {
+    if (!real() || busy) return;
+    try {
+      takeOver();
+      await clearBoard((command, ms) => client.send(command, ms));
+      model.print('The saved program is gone from the board.');
+    } catch (err) {
+      model.print(`Could not forget the saved program: ${(err && err.message) || err}`);
+    }
+    panel.update();
   }
 
   const modeFor = (part) => (part === 'input pull-up' ? 2 : isInputPart(part) ? 0 : 1);
@@ -177,10 +271,12 @@ export function createArduino(vm, { base }) {
   // Writes do not wait for the board unless many are waiting (so loops stay fast).
   function send(command) {
     if (!real()) return undefined;
+    takeOver();
     const p = client.send(command).catch((e) => console.warn('BlockML Studio: board', e.message));
     return client.busy > 8 ? p : undefined;
   }
   async function ask(command, key) {
+    takeOver();
     try {
       const v = await client.send(command);
       if (v.startsWith('err')) return 0;
@@ -214,6 +310,7 @@ export function createArduino(vm, { base }) {
     panel,
     connect: () => connect(),
     showCode,
+    saveToBoard: () => saveProgram(),
     showBoard() { hiddenByUser = false; panel.show(); },
     addCar: () => addCar().catch((e) => { model.print(String(e.message || e)); panel.update(); }),
     connected: real,

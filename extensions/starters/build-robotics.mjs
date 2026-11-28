@@ -307,6 +307,7 @@ const kitNote = `<section><h2>Before you start</h2><ul>
 <li><b>No board?</b> Every project runs on the virtual board in the Arduino panel — sliders and switches stand in for the sensors. Perfect for home practice.</li>
 <li><b>With a board:</b> Arduino Uno (original or a CH340 clone) on USB, in Chrome or Edge on a computer. The first time, press <b>Prepare board</b> (3 seconds). Phones can't connect to a board.</li>
 <li><b>Blocks → C++:</b> every program shows its Arduino C++ (<b>Show Arduino C++</b>), ready for the Arduino IDE.</li>
+<li><b>Save to board:</b> the program goes into the Arduino and runs without the computer, every time the board gets power (a USB power bank or a 9 V battery). The green flag gives the board back to your blocks.</li>
 <li>Safety: unplug USB before changing wires; every LED gets a 220 Ω resistor; flames only with the teacher.</li></ul></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(cards, kitNote));
 

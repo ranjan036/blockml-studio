@@ -1,10 +1,11 @@
 // CODE AI board firmware (GPL-3.0, part of BlockML Studio).
-// Lets the Arduino blocks in BlockML Studio drive an Arduino Uno live over USB.
+// Lets the Arduino blocks in BlockML Studio drive an Arduino Uno live over USB, and run a
+// program saved on the board (EEPROM) without the computer ("Save to board").
 // Studio installs it with "Prepare board"; it can also be uploaded from the Arduino IDE.
 //
 // Protocol: 115200 baud, one line per command, one line per answer.
 //   request  "<id> <cmd> <args...>\n"     answer "<id> <value>\n"
-//   V                  -> "CODEAI 2"            (which firmware is this?)
+//   V                  -> "CODEAI 3"            (which firmware is this?)
 //   P pin mode         -> "ok"   pinMode: 0 INPUT, 1 OUTPUT, 2 INPUT_PULLUP
 //   D pin value        -> "ok"   digitalWrite (0 or 1)
 //   W pin value        -> "ok"   analogWrite (0-255, PWM pins 3 5 6 9 10 11)
@@ -14,16 +15,23 @@
 //   U trig echo        -> cm     HC-SR04 distance, one decimal; 0 = no echo
 //   T pin hz           -> "ok"   tone() on a buzzer (31-20000 Hz); 0 = noTone() (one pin at a time)
 //   Z                  -> "ok"   all outputs LOW (the project stopped)
+// The saved program (version 3):
+//   E addr hex         -> "ok"   write bytes (hex pairs, up to 40) to the EEPROM at addr
+//   K                  -> "valid length crc"   what is saved (valid 1/0)
+//   Q                  -> "ok"   run the saved program now ("err none": nothing saved)
+//   X                  -> "ok"   forget the saved program
 // Pins 0 and 1 carry the USB serial, so they are refused ("err pin").
-// When it starts, the board says "CODEAI 2 ready".
+// When it starts, the board says "CODEAI 3 ready", and then "CODEAI running saved program"
+// if a program is saved. Any command from Studio stops that program (outputs off) first.
 #include <Servo.h>
+#include <EEPROM.h>
 
 const int SERVO_SLOTS = 4;
 Servo servos[SERVO_SLOTS];
 int servoPin[SERVO_SLOTS] = {-1, -1, -1, -1};
 bool isOutput[20];
 
-char line[40];
+char line[100];
 int len = 0;
 
 int servoFor(int pin) {
@@ -70,7 +78,325 @@ float distanceCm(int trig, int echo) {
 }
 
 bool validPin(long p) { return p >= 2 && p <= 19; }
+bool validPin(float p) { return p >= 2 && p <= 19; }
 
+// The parts, shared by the live commands and the saved program.
+void doPinMode(int pin, int mode) {
+  stopServo(pin);
+  pinMode(pin, mode == 1 ? OUTPUT : mode == 2 ? INPUT_PULLUP : INPUT);
+  isOutput[pin] = (mode == 1);
+}
+void doTone(int pin, long hz) {
+  makeOutput(pin);
+  if (hz <= 0) noTone(pin);
+  else tone(pin, (unsigned int)constrain(hz, 31, 20000));
+}
+bool doServo(int pin, long angle) {
+  int i = servoFor(pin);
+  if (i < 0) return false;
+  isOutput[pin] = false;
+  servos[i].write(constrain(angle, 0, 180));
+  return true;
+}
+int doDigitalRead(int pin) {
+  if (isOutput[pin]) { pinMode(pin, INPUT); isOutput[pin] = false; }
+  return digitalRead(pin);
+}
+void allOff() {
+  for (int p = 2; p < 20; p++) if (isOutput[p]) { noTone(p); digitalWrite(p, LOW); }
+}
+
+// ---------------------------------------------------------------------------------------
+// The saved program: bytecode made by Studio (src/runtime/arduino/bytecode.js) from the
+// "when green flag clicked" script. EEPROM: a 10-byte header, then the code.
+//   0-1 "CB", 2 format (1), 3-4 code length, 5-6 CRC-16 of the code, 7 variables, 8 lists
+// Studio writes the header last, so a half-saved program never runs.
+// Keep the operation numbers in step with OP in bytecode.js.
+enum {
+  OP_END, OP_PUSHB, OP_PUSHW, OP_PUSHF, OP_LOADV, OP_STOREV, OP_CHANGEV, OP_ARG,
+  OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_MOD, OP_LT, OP_GT, OP_EQ, OP_AND, OP_OR, OP_NOT,
+  OP_ROUND, OP_MATHOP, OP_RANDOM, OP_JMP, OP_JZ, OP_REPEAT, OP_WAIT, OP_CALL, OP_RET,
+  OP_STOPALL, OP_POP, OP_PINMODE, OP_DWRITE, OP_AWRITE, OP_SERVO, OP_TONE, OP_DREAD,
+  OP_AREAD, OP_DIST, OP_MILLIS, OP_MAP, OP_CONSTRAIN, OP_PRINTN, OP_PRINTS, OP_PRINTNL,
+  OP_LADD, OP_LCLEAR, OP_LDEL, OP_LINS, OP_LREP, OP_LITEM, OP_LLEN, OP_LHAS, OP_LFIND,
+  OP_PRINTB,
+};
+
+const int HEADER = 10;
+const int MAX_VARS = 40;
+const int MAX_LISTS = 4;
+const int LIST_SIZE = 20;
+const int STACK = 24;
+const int FRAMES = 8;
+
+float vars[MAX_VARS];
+float lists[MAX_LISTS][LIST_SIZE];
+uint8_t listLen[MAX_LISTS];
+float st[STACK];
+uint8_t sp = 0;
+struct Frame { uint16_t ret; uint8_t fp; };
+Frame frames[FRAMES];
+uint8_t depth = 0;
+uint8_t fp = 0;
+uint16_t pc = 0;
+uint16_t codeLen = 0;
+bool running = false;
+unsigned long waitEnd = 0;
+bool waiting = false;
+unsigned long startMs = 0;
+
+uint16_t crc16(int from, int n) {
+  uint16_t crc = 0xFFFF;
+  for (int i = 0; i < n; i++) {
+    crc ^= (uint16_t)EEPROM.read(from + i) << 8;
+    for (int b = 0; b < 8; b++) crc = (crc & 0x8000) ? (crc << 1) ^ 0x1021 : crc << 1;
+  }
+  return crc;
+}
+uint16_t savedLen() { return EEPROM.read(3) | (EEPROM.read(4) << 8); }
+bool programValid() {
+  if (EEPROM.read(0) != 'C' || EEPROM.read(1) != 'B' || EEPROM.read(2) != 1) return false;
+  uint16_t n = savedLen();
+  if (n == 0 || n > EEPROM.length() - HEADER) return false;
+  if (EEPROM.read(7) > MAX_VARS || EEPROM.read(8) > MAX_LISTS) return false;
+  return crc16(HEADER, n) == (uint16_t)(EEPROM.read(5) | (EEPROM.read(6) << 8));
+}
+
+void vmStart() {
+  codeLen = savedLen();
+  for (int i = 0; i < MAX_VARS; i++) vars[i] = 0;
+  for (int i = 0; i < MAX_LISTS; i++) listLen[i] = 0;
+  sp = 0; depth = 0; fp = 0; pc = 0; waiting = false;
+  randomSeed(analogRead(A5) ^ micros());
+  startMs = millis();
+  running = true;
+}
+
+void vmStop(bool outputsOff) {
+  running = false;
+  waiting = false;
+  if (outputsOff) allOff();
+}
+
+void vmError(const __FlashStringHelper *what) {
+  Serial.print(F("CODEAI program error: "));
+  Serial.println(what);
+  vmStop(true);
+}
+
+uint8_t fetch() { return pc < codeLen ? EEPROM.read(HEADER + pc++) : OP_END; }
+uint16_t fetch16() { uint16_t lo = fetch(); return lo | ((uint16_t)fetch() << 8); }
+
+void push(float v) {
+  if (sp >= STACK) { vmError(F("too deep")); return; }
+  st[sp++] = v;
+}
+float pop() { return sp > fp ? st[--sp] : 0; }
+
+void printNumber(float x) {
+  if (isnan(x)) { Serial.print(F("NaN")); return; }
+  if (isinf(x)) { Serial.print(x > 0 ? F("Infinity") : F("-Infinity")); return; }
+  if (fabs(x) < 2e9 && x == (float)(long)x) { Serial.print((long)x); return; }
+  char buf[20];
+  dtostrf(x, 0, 4, buf);
+  int n = strlen(buf);
+  while (n > 0 && buf[n - 1] == '0') buf[--n] = 0;
+  if (n > 0 && buf[n - 1] == '.') buf[--n] = 0;
+  Serial.print(buf);
+}
+
+// Scratch list positions start at 1; anything else is "no such item".
+int listIndex(int l, float i, int extra) {
+  long n = (long)floor(i);
+  return (n >= 1 && n <= listLen[l] + extra) ? (int)n - 1 : -1;
+}
+
+void listStep(uint8_t op) {
+  uint8_t l = fetch();
+  if (l >= MAX_LISTS) { vmError(F("list")); return; }
+  float a;
+  switch (op) {
+    case OP_LADD: a = pop(); if (listLen[l] < LIST_SIZE) lists[l][listLen[l]++] = a; return;
+    case OP_LCLEAR: listLen[l] = 0; return;
+    case OP_LDEL: {
+      int i = listIndex(l, pop(), 0);
+      if (i < 0) return;
+      for (int j = i; j < listLen[l] - 1; j++) lists[l][j] = lists[l][j + 1];
+      listLen[l]--;
+      return;
+    }
+    case OP_LINS: {
+      a = pop();
+      int i = listIndex(l, pop(), 1);
+      if (i < 0 || listLen[l] >= LIST_SIZE) return;
+      for (int j = listLen[l]; j > i; j--) lists[l][j] = lists[l][j - 1];
+      lists[l][i] = a;
+      listLen[l]++;
+      return;
+    }
+    case OP_LREP: { a = pop(); int i = listIndex(l, pop(), 0); if (i >= 0) lists[l][i] = a; return; }
+    case OP_LITEM: { int i = listIndex(l, pop(), 0); push(i >= 0 ? lists[l][i] : 0); return; }
+    case OP_LLEN: push(listLen[l]); return;
+    default: { // OP_LHAS, OP_LFIND
+      a = pop();
+      int at = 0;
+      for (int j = 0; j < listLen[l]; j++) if (lists[l][j] == a) { at = j + 1; break; }
+      push(op == OP_LHAS ? (at > 0) : at);
+      return;
+    }
+  }
+}
+
+// One step of the saved program. Returns quickly: loop() checks the USB serial between steps.
+void vmStep() {
+  if (waiting) {
+    if ((long)(millis() - waitEnd) < 0) return;
+    waiting = false;
+  }
+  uint8_t op = fetch();
+  float a, b, c;
+  switch (op) {
+    case OP_END: vmStop(false); return;              // the script ended: outputs stay as they are
+    case OP_PUSHB: push((int8_t)fetch()); return;
+    case OP_PUSHW: push((int16_t)fetch16()); return;
+    case OP_PUSHF: {
+      uint8_t raw[4];
+      for (int i = 0; i < 4; i++) raw[i] = fetch();
+      float f;
+      memcpy(&f, raw, 4);
+      push(f);
+      return;
+    }
+    case OP_LOADV: { uint8_t i = fetch(); push(i < MAX_VARS ? vars[i] : 0); return; }
+    case OP_STOREV: { uint8_t i = fetch(); a = pop(); if (i < MAX_VARS) vars[i] = a; return; }
+    case OP_CHANGEV: { uint8_t i = fetch(); a = pop(); if (i < MAX_VARS) vars[i] += a; return; }
+    case OP_ARG: { uint8_t i = fetch(); push(fp + i < sp ? st[fp + i] : 0); return; }
+    case OP_ADD: b = pop(); a = pop(); push(a + b); return;
+    case OP_SUB: b = pop(); a = pop(); push(a - b); return;
+    case OP_MUL: b = pop(); a = pop(); push(a * b); return;
+    case OP_DIV: b = pop(); a = pop(); push(a / b); return;
+    case OP_MOD: {
+      b = pop(); a = pop();
+      float r = fmod(a, b);
+      if (r != 0 && (r < 0) != (b < 0)) r += b;    // Scratch: the answer has the divisor's sign
+      push(r);
+      return;
+    }
+    case OP_LT: b = pop(); a = pop(); push(a < b); return;
+    case OP_GT: b = pop(); a = pop(); push(a > b); return;
+    case OP_EQ: b = pop(); a = pop(); push(a == b); return;
+    case OP_AND: b = pop(); a = pop(); push(a != 0 && b != 0); return;
+    case OP_OR: b = pop(); a = pop(); push(a != 0 || b != 0); return;
+    case OP_NOT: push(pop() == 0); return;
+    case OP_ROUND: push(floor(pop() + 0.5)); return;
+    case OP_MATHOP: {
+      uint8_t k = fetch();
+      a = pop();
+      const float R = PI / 180;
+      switch (k) {
+        case 0: a = fabs(a); break;
+        case 1: a = floor(a); break;
+        case 2: a = ceil(a); break;
+        case 3: a = sqrt(a); break;
+        case 4: a = sin(a * R); break;
+        case 5: a = cos(a * R); break;
+        case 6: a = tan(a * R); break;
+        case 7: a = asin(a) / R; break;
+        case 8: a = acos(a) / R; break;
+        case 9: a = atan(a) / R; break;
+        case 10: a = log(a); break;
+        case 11: a = log10(a); break;
+        case 12: a = exp(a); break;
+        case 13: a = pow(10, a); break;
+      }
+      push(a);
+      return;
+    }
+    case OP_RANDOM: {
+      b = pop(); a = pop();
+      if (a > b) { float t = a; a = b; b = t; }
+      if (a == floor(a) && b == floor(b)) push(random((long)a, (long)b + 1));
+      else push(a + (b - a) * (random(0, 1000001) / 1000000.0));
+      return;
+    }
+    case OP_JMP: pc = fetch16(); return;
+    case OP_JZ: { uint16_t to = fetch16(); if (pop() == 0) pc = to; return; }
+    case OP_REPEAT: {                                // the counter is on the stack
+      uint16_t to = fetch16();
+      if (sp <= fp) { pc = to; return; }
+      if (st[sp - 1] < 1) { sp--; pc = to; return; }
+      st[sp - 1] -= 1;
+      return;
+    }
+    case OP_WAIT: {
+      a = pop();
+      waitEnd = millis() + (a > 0 ? (unsigned long)(a * 1000 + 0.5) : 0);
+      waiting = true;
+      return;
+    }
+    case OP_CALL: {
+      uint16_t to = fetch16();
+      uint8_t n = fetch();
+      if (depth >= FRAMES) { vmError(F("too many My Blocks inside each other")); return; }
+      frames[depth].ret = pc;
+      frames[depth].fp = fp;
+      depth++;
+      fp = sp >= n ? sp - n : 0;
+      pc = to;
+      return;
+    }
+    case OP_RET:
+      if (depth == 0) { vmStop(false); return; }
+      sp = fp;
+      depth--;
+      pc = frames[depth].ret;
+      fp = frames[depth].fp;
+      return;
+    case OP_STOPALL: vmStop(true); return;
+    case OP_POP: pop(); return;
+    case OP_PINMODE: b = pop(); a = pop(); if (validPin(a)) doPinMode((int)a, (int)b); return;
+    case OP_DWRITE:
+      b = pop(); a = pop();
+      if (validPin(a)) { makeOutput((int)a); digitalWrite((int)a, b != 0 ? HIGH : LOW); }
+      return;
+    case OP_AWRITE:
+      b = pop(); a = pop();
+      if (validPin(a)) { makeOutput((int)a); analogWrite((int)a, constrain((int)floor(b + 0.5), 0, 255)); }
+      return;
+    case OP_SERVO: b = pop(); a = pop(); if (validPin(a)) doServo((int)a, (long)floor(b + 0.5)); return;
+    case OP_TONE: b = pop(); a = pop(); if (validPin(a)) doTone((int)a, (long)floor(b + 0.5)); return;
+    case OP_DREAD: a = pop(); push(validPin(a) ? doDigitalRead((int)a) : 0); return;
+    case OP_AREAD: {
+      int p = (int)pop();
+      if (p >= 0 && p <= 5) p += 14;                 // "analog read pin 0" = A0, as in C++
+      push(p >= 14 && p <= 19 ? analogRead(p - 14) : 0);
+      return;
+    }
+    case OP_DIST: b = pop(); a = pop(); push(validPin(a) && validPin(b) ? distanceCm((int)a, (int)b) : 0); return;
+    case OP_MILLIS: push((float)(millis() - startMs)); return;
+    case OP_MAP: {
+      long hi2 = (long)pop(), lo2 = (long)pop(), hi1 = (long)pop(), lo1 = (long)pop(), x = (long)pop();
+      push(hi1 == lo1 ? lo2 : (x - lo1) * (hi2 - lo2) / (hi1 - lo1) + lo2);
+      return;
+    }
+    case OP_CONSTRAIN: c = pop(); b = pop(); a = pop(); push(min(c, max(b, a))); return;
+    case OP_PRINTN: printNumber(pop()); return;
+    case OP_PRINTB: Serial.print(pop() != 0 ? F("true") : F("false")); return;
+    case OP_PRINTS: { uint8_t n = fetch(); for (int i = 0; i < n; i++) Serial.write(fetch()); return; }
+    case OP_PRINTNL: Serial.println(); return;
+  }
+  if (op >= OP_LADD && op <= OP_LFIND) { listStep(op); return; }
+  vmError(F("unknown step (save the program again)"));
+}
+
+int hexDigit(char c) {
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  return -1;
+}
+
+// ---------------------------------------------------------------------------------------
 void handle(char *s) {
   char *rest;
   long id = strtol(s, &rest, 10);
@@ -78,25 +404,59 @@ void handle(char *s) {
   char cmd = *rest;
   if (cmd) rest++;
   long a = strtol(rest, &rest, 10);
-  long b = strtol(rest, &rest, 10);
   Serial.print(id);
   Serial.print(' ');
   switch (cmd) {
     case 'V':
-      Serial.println(F("CODEAI 2"));
+      Serial.println(F("CODEAI 3"));
       return;
     case 'Z':
-      for (int p = 2; p < 20; p++) if (isOutput[p]) { noTone(p); digitalWrite(p, LOW); }
+      allOff();
+      Serial.println(F("ok"));
+      return;
+    case 'E': {
+      while (*rest == ' ') rest++;
+      int n = 0;
+      for (;;) {
+        int hi = hexDigit(rest[0]);
+        if (hi < 0) break;
+        int lo = hexDigit(rest[1]);
+        if (lo < 0) break;
+        if (a + n < 0 || a + n >= (long)EEPROM.length()) { Serial.println(F("err address")); return; }
+        EEPROM.update(a + n, (hi << 4) | lo);
+        n++;
+        rest += 2;
+      }
+      Serial.println(F("ok"));
+      return;
+    }
+    case 'K': {
+      uint16_t n = savedLen();
+      if (n > EEPROM.length() - HEADER) n = 0;
+      Serial.print(programValid() ? 1 : 0);
+      Serial.print(' ');
+      Serial.print(n);
+      Serial.print(' ');
+      Serial.println(crc16(HEADER, n));
+      return;
+    }
+    case 'Q':
+      if (!programValid()) { Serial.println(F("err none")); return; }
+      Serial.println(F("ok"));
+      vmStart();
+      return;
+    case 'X':
+      EEPROM.update(0, 0xFF);
+      EEPROM.update(1, 0xFF);
       Serial.println(F("ok"));
       return;
   }
+  long b = strtol(rest, &rest, 10);
   if (!validPin(a)) { Serial.println(F("err pin")); return; }
   int pin = (int)a;
   switch (cmd) {
     case 'P':
-      stopServo(pin);
-      pinMode(pin, b == 1 ? OUTPUT : b == 2 ? INPUT_PULLUP : INPUT);
-      isOutput[pin] = (b == 1);
+      doPinMode(pin, (int)b);
       Serial.println(F("ok"));
       break;
     case 'D':
@@ -109,26 +469,19 @@ void handle(char *s) {
       analogWrite(pin, constrain(b, 0, 255));
       Serial.println(F("ok"));
       break;
-    case 'S': {
-      int i = servoFor(pin);
-      if (i < 0) { Serial.println(F("err servos")); break; }
-      isOutput[pin] = false;
-      servos[i].write(constrain(b, 0, 180));
+    case 'S':
+      if (!doServo(pin, b)) { Serial.println(F("err servos")); break; }
       Serial.println(F("ok"));
       break;
-    }
     case 'R':
-      if (isOutput[pin]) { pinMode(pin, INPUT); isOutput[pin] = false; }
-      Serial.println(digitalRead(pin));
+      Serial.println(doDigitalRead(pin));
       break;
     case 'A':
       if (pin < 14) { Serial.println(F("err pin")); break; }
       Serial.println(analogRead(pin - 14));
       break;
     case 'T':
-      makeOutput(pin);
-      if (b <= 0) noTone(pin);
-      else tone(pin, (unsigned int)constrain(b, 31, 20000));
+      doTone(pin, b);
       Serial.println(F("ok"));
       break;
     case 'U':
@@ -142,16 +495,25 @@ void handle(char *s) {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println(F("CODEAI 2 ready"));
+  Serial.println(F("CODEAI 3 ready"));
+  if (programValid()) {
+    Serial.println(F("CODEAI running saved program"));
+    vmStart();
+  }
 }
 
 void loop() {
-  while (Serial.available()) {
-    char c = Serial.read();
-    if (c == '\n' || c == '\r') {
-      if (len > 0) { line[len] = 0; handle(line); len = 0; }
-    } else if (len < (int)sizeof(line) - 1) {
-      line[len++] = c;
+  if (Serial.available()) {
+    if (running) vmStop(true); // Studio takes over: the saved program stops, outputs off
+    while (Serial.available()) {
+      char c = Serial.read();
+      if (c == '\n' || c == '\r') {
+        if (len > 0) { line[len] = 0; handle(line); len = 0; }
+      } else if (len < (int)sizeof(line) - 1) {
+        line[len++] = c;
+      }
     }
+  } else if (running) {
+    vmStep();
   }
 }

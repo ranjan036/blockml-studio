@@ -3,7 +3,9 @@
 //  2. "Connect board" with a blank board → "Prepare board" installs the firmware over a
 //     fake Web Serial port into a simulated Uno (test/sim/fake-serial.mjs);
 //  3. the same project on that "real" board: the simulated servo pulses and LED pins;
-//  4. "Show Arduino C++".
+//  3c. "Save to board": the board runs the program alone, also after a restart; the green
+//     flag takes the board back; "Forget it" removes the saved program;
+//  4. "Show Arduino C++". (ONLY=save runs parts 0-4 only.)
 // Needs a built editor in gui/build with the extensions and lessons copied in, built with
 // STARTER_BASE=http://localhost:<port>/extensions/. Run: node test/browser/arduino-e2e.mjs
 import http from 'node:http';
@@ -97,8 +99,9 @@ try {
     if (!c) return false; const r = c.querySelector('input[type=range]'); if (!r) return false; r.value = ${value}; r.dispatchEvent(new Event('input')); return true;`;
   // Waits until the card is on the panel, then moves its slider.
   const setSlider = (title, value) => until(`the ${title} slider`, slider(title, value), 8000);
-  if (!process.env.ONLY || process.env.ONLY === 'phase2') {
-  if (!process.env.ONLY) {
+  const SAVE_ONLY = process.env.ONLY === 'save';
+  if (!process.env.ONLY || process.env.ONLY === 'phase2' || SAVE_ONLY) {
+  if (!process.env.ONLY || SAVE_ONLY) {
   // 0. A new project: the Arduino sprite is in the sprite library, and adding the Arduino
   //    extension adds it; pin 13 lights its "L".
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/editor` });
@@ -216,12 +219,54 @@ try {
   await js('vm.stopAll(); return true;');
   await sleep(300);
 
+  // 3c. Save to board.
+  const statusButton = (text) => `const b = [...document.querySelectorAll('.bml-ard-status button')].find(b => b.textContent === ${JSON.stringify(text)}); if (!b) return false; b.click(); return true;`;
+  await until('the Save to board button', statusButton('Save to board'), 8000);
+  const saved = await until('saved', `const m = document.querySelector('.bml-ard-modal'); return m && /Saved|did not save|can't|Update/i.test(m.innerText) && m.querySelector('button') && m.innerText`, 30000);
+  check('Save to board: saved and running', /Saved \(\d+ of 1014 bytes\)/.test(saved), saved.replace(/\s+/g, ' ').slice(0, 160));
+  check('Save to board: says the stage blocks are skipped', /stage/.test(saved));
+  await shot('arduino-saved.png');
+  await js(`document.querySelectorAll('.bml-ard-modal').forEach(m => m.remove()); return true;`);
+  check('panel: the board runs its saved program', /running the program saved on it/.test(await js(panelText)));
+  check('no Studio scripts running', (await js('return vm.runtime.threads.length')) === 0);
+  await js('__sim.cm = 9; return true;');
+  await sleep(1500);
+  let ps = await pulse();
+  check('saved program: car at 9 cm → gate opens (Studio does nothing)', Math.abs(ps - 1472) < 25, `${ps?.toFixed(0)} µs`);
+  // Reset the board (as when it gets power from a battery): it starts the program by itself.
+  await js('__sim.cm = 100; __sim.port.restart(); return true;');
+  await sleep(2500);
+  ps = await pulse();
+  check('after a restart: the saved program runs again (gate shut, red LED on)', Math.abs(ps - 544) < 25 && (await lv(10)) === true, `${ps?.toFixed(0)} µs`);
+  await js('__sim.cm = 9; return true;');
+  await sleep(1500);
+  ps = await pulse();
+  check('after a restart: car at 9 cm → gate opens', Math.abs(ps - 1472) < 25, `${ps?.toFixed(0)} µs`);
+  await until('panel says so after the restart', `return /running the program saved on it/.test(document.querySelector('.bml-ard').innerText)`, 5000);
+  check('panel: "running the program saved on it" after the restart', true);
+  // The green flag takes the board back.
+  await js('__sim.cm = 100; vm.greenFlag(); return true;');
+  await sleep(1500);
+  check('green flag: Studio drives the board again', !/running the program saved on it/.test(await js(panelText)) && (await lv(10)) === true);
+  await js('vm.stopAll(); return true;');
+  await sleep(300);
+  // Save again, then forget it: after a restart the board waits for Studio.
+  await until('the Save to board button', statusButton('Save to board'), 8000);
+  await until('saved again', `const m = document.querySelector('.bml-ard-modal'); return m && /Saved/.test(m.innerText) && m.querySelector('button')`, 30000);
+  await js(`document.querySelectorAll('.bml-ard-modal').forEach(m => m.remove()); return true;`);
+  await until('the Forget it button', statusButton('Forget it'), 5000);
+  await until('forgotten', `return document.querySelector('.bml-ard-serial pre').innerText.includes('saved program is gone')`, 8000);
+  await js('__sim.cm = 9; __sim.port.restart(); return true;');
+  await sleep(2500);
+  check('Forget it: after a restart nothing runs (gate not driven)', (await lv(10)) === false && (await js('return __sim.uno.history[9].length')) === 0);
+
   // 4. Show Arduino C++.
   await js(`[...document.querySelectorAll('.bml-ard-head button')].find(b => b.textContent === 'C++').click(); return true;`);
   const code = await until('C++ window', `const m = document.querySelector('.bml-ard-modal pre'); return m && m.innerText`);
   check('Show Arduino C++: setup() and loop() with the servo and sensor', code.includes('servo9.write(90);') && code.includes('readDistanceCm(7, 6)') && code.includes('void loop()'));
   await shot('arduino-cpp.png');
 
+  if (!SAVE_ONLY) {
   // 5. Every robotics lesson project on the virtual board (a fresh page: no board).
   const parts = `return [...document.querySelectorAll('.bml-ard-part')].map(e => e.innerText.replace(/\\s+/g, ' ')).join(' / ')`;
   const lessons = [
@@ -297,9 +342,11 @@ try {
     }
     await js('vm.stopAll(); return true;');
   }
+  } // !SAVE_ONLY
 
   }
 
+  if (!SAVE_ONLY) {
   // 7. Phase 2: the virtual car (Park Assist) and Projects 6–7.
   const open = async (slug) => {
     const url = `http://localhost:${PORT}/lessons/advanced/${slug}/project.sb3`;
@@ -352,6 +399,7 @@ try {
   await until('lid closes after 3 s', `return /servo 0°/.test([...document.querySelectorAll('.bml-ard-part')].map(e => e.innerText.replace(/\\s+/g, ' ')).join(' / '))`, 6000);
   check('Clean City: the lid closes again after 3 s while the air monitor keeps running', true);
   await js('vm.stopAll(); return true;');
+  } // !SAVE_ONLY
   }
 
   // 8. Phase 3: the Mars Rover's line sensors read the track on the stage. (SKIP_ROVER=1 skips it.)

@@ -16,9 +16,9 @@ describe('CODE AI board firmware', () => {
   beforeAll(() => { uno = boot(); });
 
   it('says hello when it starts, and which firmware it is', () => {
-    expect(uno.serialOut).toContain('CODEAI 2 ready');
+    expect(uno.serialOut).toContain('CODEAI 3 ready');
     uno.serialOut = '';
-    expect(uno.ask('1 V')).toBe('1 CODEAI 2');
+    expect(uno.ask('1 V')).toBe('1 CODEAI 3');
   });
 
   it('turns an LED on and off (Robotics 1: Blink)', () => {
@@ -124,6 +124,6 @@ describe('CODE AI board firmware', () => {
   it('refuses the USB pins and unknown commands', () => {
     expect(uno.ask('25 D 1 1')).toBe('25 err pin');
     expect(uno.ask('26 A 3')).toBe('26 err pin');
-    expect(uno.ask('27 Q 3')).toBe('27 err command');
+    expect(uno.ask('27 J 3')).toBe('27 err command');
   });
 });

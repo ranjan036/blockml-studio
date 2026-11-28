@@ -3,7 +3,8 @@
 // STK500 like Optiboot, so "Prepare board" can install the firmware into it.
 // The board starts blank (no CODE AI firmware). window.__sim controls the parts:
 //   __sim.cm (HC-SR04 on Trig 7 / Echo 6), __sim.flame(bool) (pin 2), __sim.light(0-1023) (A0),
-//   __sim.uno (the running SimUno), __sim.flashes (how many times the board was programmed).
+//   __sim.uno (the running SimUno), __sim.flashes (how many times the board was programmed),
+//   __sim.eeprom (kept across restarts, like the real chip), __sim.port.restart() (reset).
 import { SimUno } from './uno.mjs';
 
 const BLANK = new Uint8Array(0x8000).fill(0xff); // erased flash: the CPU does nothing useful
@@ -14,6 +15,7 @@ const sim = {
   flash: BLANK.slice(),
   flashes: 0,
   uno: null,
+  eeprom: null,
   flame(on) { this.flameOn = on; this.uno?.setInput(2, !on); },
   light(v) { this.lightLevel = v; this.uno?.setAnalog(14, v); },
 };
@@ -67,7 +69,8 @@ class FakePort extends EventTarget {
 
   startProgram() {
     this.boot = null;
-    const uno = new SimUno(sim.flash);
+    const uno = new SimUno(sim.flash, { eeprom: sim.eeprom });
+    sim.eeprom = uno.eeprom;
     uno.addUltrasonic(7, 6, () => sim.cm);
     uno.setInput(2, !sim.flameOn);
     uno.setAnalog(14, sim.lightLevel);

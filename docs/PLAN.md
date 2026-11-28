@@ -1270,3 +1270,47 @@ proportional steering, and Scratch lists → C++ arrays.
 - Tested in the real editor (scripted hand blocks): waits for a hand; still hand, hand held
   high and a 30-step wobble don't jump; up 60 jumps; down-then-up jumps again; automatic
   hand flicks score 6 in 15 s.
+
+### 15.31 Save to board: robot programs run without the computer (2026-11-28)
+
+Before, Arduino blocks ran only while the board was on the USB cable (Studio sends every
+block live); the only way to run alone was Show Arduino C++ → Arduino IDE → Upload.
+The user chose "option 1": the board keeps a program itself (no compiler, no internet,
+no account), not real C++ uploads (would need a compiler on a server or a big download).
+
+- **Firmware 3** (`firmware/codeai-board`, 17.6 KB flash, 1 KB RAM free): a small
+  interpreter (`vmStep`) runs a program kept in the Uno's **EEPROM (1 KB: 10-byte header +
+  1014 bytes of code)**. At power-on a valid program (magic "CB", format 1, CRC-16) starts by
+  itself and the board prints `CODEAI running saved program`. **Any serial command stops
+  it** (outputs off) and the board is live again, so the green flag takes the board back.
+  New commands: `E addr hex` (write), `K` (what is saved), `Q` (run it), `X` (forget it).
+  Live blocks still work with firmware 2; saving needs 3 (Studio says "Prepare board").
+- **Compiler** `src/runtime/arduino/bytecode.js` (opcodes in step with the firmware's enum):
+  the one green flag script with Arduino blocks → stack bytecode (floats). Supports every
+  Arduino block, wait, repeat/forever/if/else/until/while/wait until, stop, variables (start
+  with their Studio values), up to 4 lists of 20 numbers, operators and math, My Blocks with
+  inputs, Serial print of text/numbers/join. Stage blocks (say, move, sounds…) are skipped
+  with a note; other hats stay in Studio (note). Refused with the reason: blocks that need
+  the computer (keys, sprites, AI, timer…), text in variables or sums, two green flag
+  scripts with Arduino blocks, programs over 1014 bytes. All 51 lesson programs fit (largest
+  Week 33, 362 bytes).
+- **Studio**: "Save to board (runs without computer)" button in the blocks, "Save" in the
+  panel head, "Save to board" in the panel when connected. Saving stops the project, writes
+  32-byte chunks, the header last (a pulled cable leaves no program, not a broken one),
+  checks with K, starts it with Q. The panel then says the board runs its saved program,
+  shows its Serial print in the Serial Monitor, dims the part cards, and offers "Forget it".
+- Lesson pages: the robotics index and every C++ section mention Save to board; the
+  curriculum's "Upload directly to the Arduino from mBlock" now reads "Save it to the
+  Arduino in BlockML Studio (Save to board)". BlockML's app exporter message for Arduino
+  projects points to Save to board.
+- Tests: `test/save-to-board.test.js` (the real firmware in avr8js with an EEPROM that
+  survives a restart: blink timing, LDR street light, ultrasonic barrier, Serial print and
+  Scratch maths, My Blocks, lists, motors, start values, Studio takeover, Q/X, a damaged
+  byte, a second save; refusals; every lesson project saved and run 300 ms without a program
+  error); browser e2e `ONLY=save SKIP_ROVER=1` (35/35: save the parking barrier, it runs
+  alone, also after a reset, green flag takes over, Forget it); `scripts/board-test.mjs COM5`
+  for the real board (saves a blink + ticks, restart, takeover, forget).
+
+**Waiting on the user (kit):** Prepare board (firmware 3), Save to board with R1 Blink and
+R6 parking barrier, unplug, power from a power bank / 9 V battery: it runs; plug back in,
+Connect board: the panel says the saved program runs; green flag takes over.
