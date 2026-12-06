@@ -230,6 +230,63 @@ describe('save to board: what the board alone cannot do', () => {
   });
 });
 
+describe('Obstacle Alarm (Robotics 5b): LED pin 5, buzzer pin 6, HC-SR04 Trig 7 / Echo 8', () => {
+  const dir = new URL('../../gui/static/lessons/robotics/r5b-obstacle-alarm/', import.meta.url);
+  const fromSb3 = (file) => {
+    const json = JSON.parse(strFromU8(unzipSync(fs.readFileSync(new URL(file, dir)))['project.json']));
+    const variables = {};
+    for (const t of json.targets) for (const [id, [vname, value]] of Object.entries(t.variables || {})) variables[id] = { name: vname, value };
+    const sprite = json.targets.find((t) => Object.values(t.blocks).some((b) => b.opcode?.startsWith('blockmlArduino_')));
+    return { blocks: blocksFromSb3(sprite.blocks), variables };
+  };
+  // A buzzer playing a tone toggles its pin: count the rises in the last stretch of time.
+  const buzzing = (uno, from) => rises(uno, 6, from) > 5 || uno.levels[6];
+  const walk = async (file) => {
+    const { blocks, variables } = fromSb3(file);
+    const { uno } = await savedBoard(blocks, { variables });
+    let cm = 50;
+    uno.addUltrasonic(7, 8, () => cm);
+    const at = (d, ms) => { cm = d; const t = uno.micros(); uno.run(ms); return { led: uno.levels[5], buzz: buzzing(uno, t + 100000) }; };
+    return { far: at(50, 400), near: at(10, 400), edge: at(22, 400), away: at(50, 400), nothing: at(0, 400), nearAgain: at(10, 400), gone: at(0, 400) };
+  };
+
+  it.skipIf(!fs.existsSync(dir))('project.sb3: on below 20 cm, still on at 22, off above 25 and with no echo', async () => {
+    const r = await walk('project.sb3');
+    expect(r.far).toEqual({ led: false, buzz: false });
+    expect(r.near).toEqual({ led: true, buzz: true });
+    expect(r.edge).toEqual({ led: true, buzz: true }); // 20–25 cm: keeps what it was doing
+    expect(r.away).toEqual({ led: false, buzz: false });
+    expect(r.nothing).toEqual({ led: false, buzz: false });
+    expect(r.nearAgain).toEqual({ led: true, buzz: true });
+    expect(r.gone).toEqual({ led: false, buzz: false }); // no echo switches it off
+  }, 60000);
+
+  it.skipIf(!fs.existsSync(dir))('fix-the-bug.sb3: the LED goes off but the tone keeps playing after digital write LOW', async () => {
+    const r = await walk('fix-the-bug.sb3');
+    expect(r.near).toEqual({ led: true, buzz: true });
+    expect(r.away).toEqual({ led: false, buzz: true });
+  }, 60000);
+
+  it('without "distance > 0", no echo (0 cm) switches the alarm on', async () => {
+    const { uno } = await savedBoard(program((b) => [
+      b.setup('5', 'red LED'), b.setup('6', 'buzzer'),
+      b.forever([
+        b.set('distance', b.dist('7', '8')),
+        b.ifElse(b.op('operator_lt', b.variable('distance'), b.num(20)), [b.write('5', 'HIGH'), b.write('6', 'HIGH')], []),
+        b.ifElse(b.op('operator_gt', b.variable('distance'), b.num(25)), [b.write('5', 'LOW'), b.write('6', 'LOW')], []),
+        b.wait(0.1),
+      ]),
+    ]));
+    let cm = 50;
+    uno.addUltrasonic(7, 8, () => cm);
+    uno.run(400);
+    expect(uno.levels[6]).toBe(false);
+    cm = 0; // nothing in front of the sensor
+    uno.run(400);
+    expect(uno.levels[6]).toBe(true);
+  }, 60000);
+});
+
 describe('save to board: the lesson projects', () => {
   const dirs = ['../../gui/static/lessons/robotics/', '../../gui/static/lessons/advanced/'];
   const files = [];

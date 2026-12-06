@@ -11,7 +11,7 @@ import path from 'node:path';
 import { v } from './sb3.mjs';
 import { roboticsPage, roboticsIndexPage, teacherPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
-import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, eq, lt, gt, and, join2, repeatUntil } from './blocks.mjs';
+import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, eq, lt, gt, and, or, join2, repeatUntil } from './blocks.mjs';
 import { boardSvg, arduinoSprite3 } from './arduino-sprite.mjs';
 import { ard, repeat, arduinoProject, cppFor as cppForProject } from './arduino-blocks.mjs';
 
@@ -200,6 +200,48 @@ const cards = [];
     },
     challenges: ['Light the red LED when something is closer than 15 cm.', 'A parking beeper: the closer the object, the shorter the wait between beeps.', 'Measure your classroom\'s door width and compare with a tape measure.'],
     troubleshoot: ['Always 0: no echo came back — check Trig and Echo are not swapped, and that something is within ~2 m.', 'Jumpy numbers: point the sensor straight at a hard, flat object.', 'Below 2 cm the sensor cannot measure.'],
+  });
+}
+
+// ---- Robotics 5b: Obstacle Alarm (bonus after session 47) ----------------------------
+// A real classroom bug (2026-12): the LED went off but the buzzer kept buzzing. Two causes
+// on real kits: a buzzer switched on with "play tone" is not stopped by "digital write LOW"
+// (tone() keeps toggling the pin), and "no echo" reads 0, which is less than 20.
+{
+  const alarm = (toneBug) => {
+    const near = and(gt(v('distance'), 0), lt(v('distance'), 20));
+    const clear = or(gt(v('distance'), 25), eq(v('distance'), 0));
+    return [flag, ard.setup(5, 'red LED'), ard.setup(6, 'buzzer'),
+      forever(
+        set('distance', ard.distance(7, 8)),
+        ard.print(join2('Distance: ', join2(v('distance'), ' cm'))),
+        ifThen(near, ard.write(5, 'HIGH'), toneBug ? ard.tone(6, 1000) : ard.write(6, 'HIGH')),
+        ifThen(clear, ard.write(5, 'LOW'), ard.write(6, 'LOW')),
+        wait(0.1))];
+  };
+  const p = project([alarm(false)], { variables: ['distance'] });
+  write('r5b-obstacle-alarm', 'project.sb3', p);
+  write('r5b-obstacle-alarm', 'fix-the-bug.sb3', project([alarm(true)], { variables: ['distance'] }));
+  cards.push({
+    number: 5.5, session: 'Bonus · after Session 47', slug: 'r5b-obstacle-alarm', kicker: 'Robotics 5b · Bonus after Session 47', title: 'Obstacle Alarm',
+    objective: 'Something comes closer than 20 cm: the red light comes on and the buzzer sounds. It goes away: both switch off.',
+    about: 'The distance sensor from Robotics 5 now <b>decides</b> something. Below 20 cm the red LED and the buzzer switch on; above 25 cm they switch off. Between 20 and 25 cm nothing changes, on purpose, so the alarm doesn\'t flicker on and off when an object sits right at the edge.',
+    learn: ['Two <b>if</b> blocks: one switches ON, one switches OFF', 'The gap between 20 and 25 cm (hysteresis): no flickering at the edge', '<b>No echo = 0 cm</b>: check <b>distance &gt; 0</b>, or “nothing there” looks like “very close”', 'Active buzzer: <b>digital write HIGH / LOW</b>, like an LED', '<b>play tone</b> must be stopped with <b>stop tone</b>: <code>digitalWrite(LOW)</code> does not stop <code>tone()</code>', 'One pin, one job: pin 6 can\'t be the buzzer and the sensor\'s Echo at the same time'],
+    applied: 'Reverse-parking sensors, robot bumpers, security alarms.',
+    realLife: 'A car\'s parking sensor that beeps when you reverse too close to a wall.',
+    funFact: 'Your home thermostat uses the same trick as the 20/25 gap: it heats until a bit above the set temperature and waits until a bit below, so the boiler doesn\'t click on and off every few seconds.',
+    kit: ['Arduino Uno + USB cable', 'Breadboard', 'HC-SR04 ultrasonic sensor', 'Red LED + 220 Ω resistor', 'Active buzzer (sticker or sealed bottom)', 'Jumper wires', 'A book to use as the “obstacle”'],
+    wiring: [['HC-SR04', 'VCC / GND', '5V / GND'], ['HC-SR04', 'Trig', 'pin 7'], ['HC-SR04', 'Echo', 'pin 8 (not 6!)'], ['Red LED', '+ → 220 Ω →', 'pin 5'], ['Buzzer', '+ (long leg)', 'pin 6'], ['LED and buzzer', '−', 'GND']],
+    say: 'Draw the number line 0–50 cm on the board. Colour 0–20 red (alarm ON), 25–50 green (alarm OFF), and leave 20–25 white: “in the white part, keep doing what you were doing”. Where does 0 (no echo) go?',
+    steps: [common.first + ' Slide the distance from 50 down to 10 cm: the LED and buzzer switch on below 20. Slide back up: they stay on until 25, then switch off.', 'Tick <b>nothing in front</b> on the virtual board: the distance reads 0. Is the alarm off? Find the block that makes sure.', 'In Robotics 5 the Echo wire was on pin 6. Here pin 6 is the buzzer, so <b>move Echo to pin 8</b>. Then wire the LED (pin 5) and buzzer (pin 6). USB unplugged.', common.connect, 'Watch the distance on the Serial Monitor. Walk a book towards the sensor and away again: at what distances does it switch on and off?', common.cpp + ' Find <code>&amp;&amp;</code> (and) and <code>||</code> (or) in the two <code>if</code>s.', 'Exit question: what would happen with only one if block, “if distance &lt; 20 then ON else OFF”, when the book sits at exactly 20 cm?'],
+    cpp: cppFor(p),
+    bug: {
+      symptom: 'The red LED switches off when the book moves away, but the buzzer keeps sounding.',
+      hints: ['Compare how the LED is switched on with how the buzzer is switched on.', 'Which block stops a <b>play tone</b>?'],
+      answer: 'The buzzer is switched on with <b>play tone 1000 Hz on pin 6</b> but switched off with <b>digital write pin 6 to LOW</b>. A tone keeps playing until <b>stop tone on pin 6</b> (C++: <code>noTone(6)</code>). For an active buzzer, simply use <b>digital write pin 6 to HIGH</b> to switch it on, like the LED.',
+    },
+    challenges: ['Make the buzzer beep on and off (not one long sound) while something is close.', 'Add a green LED that is on when the way is clear.', 'Three zones: green above 40 cm, yellow 20–40 cm, red and buzzer below 20 cm.', 'Parking beeper: the closer the object, the faster the beeps (wait = distance ÷ 100 seconds).'],
+    troubleshoot: ['Buzzer keeps sounding when nothing is near: (1) are you switching it on with <b>play tone</b>? Turn it off with <b>stop tone</b>, or use digital write HIGH/LOW. (2) Does the sensor read 0 (no echo)? Check <b>distance &gt; 0</b> in the ON if, and switch OFF when distance = 0. (3) Is Echo on the same pin as the buzzer? Give every part its own pin.', 'LED on but no sound: the buzzer is passive (no sticker, open bottom). Use <b>play tone 1000 Hz</b> and <b>stop tone</b> instead.', 'Alarm switches on at random: the sensor sees the table. Tilt it up a little and point it at a hard, flat object.'],
   });
 }
 

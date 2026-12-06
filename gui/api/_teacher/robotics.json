@@ -38,6 +38,13 @@
    "answer": "<b>set distance to (distance in cm…)</b> is above the forever loop, so it measures once at the start. Move it inside the loop."
   },
   {
+   "slug": "r5b-obstacle-alarm",
+   "title": "Robotics 5b · Bonus after Session 47 · Obstacle Alarm",
+   "url": "/lessons/robotics/r5b-obstacle-alarm/",
+   "symptom": "The red LED switches off when the book moves away, but the buzzer keeps sounding.",
+   "answer": "The buzzer is switched on with <b>play tone 1000 Hz on pin 6</b> but switched off with <b>digital write pin 6 to LOW</b>. A tone keeps playing until <b>stop tone on pin 6</b> (C++: <code>noTone(6)</code>). For an active buzzer, simply use <b>digital write pin 6 to HIGH</b> to switch it on, like the LED."
+  },
+  {
    "slug": "r6-parking-barrier",
    "title": "Robotics 6 · Sessions 48–49 · Flagship synthesis · Automatic Parking Barrier",
    "url": "/lessons/robotics/r6-parking-barrier/",
