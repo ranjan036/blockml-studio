@@ -1350,3 +1350,34 @@ from Fundamental Robotics.
 
 **Waiting on the user:** kit test of the 7 board lessons; real camera/mic test of the 3 AI +
 robot lessons; Stage 1A unplugged opening lesson and the booklet not built yet.
+
+### 15.33 Stage 1B robotics: sensing, the first robot car, AI + robot (2026-12-19)
+
+Stage 1B (Class 6) robotics strand, 14 lessons: 10 new + R3, R5, R5b, R6 reused, at
+`/lessons/stage-1b/` (builder `extensions/starters/build-stage1b.mjs`, after build-stage1a;
+linked from `/lessons/`). Teacher answers group `stage-1b` (10, order 2.6).
+
+- **Sensing:** Plant-Thirst Alarm (soil sensor A0 < 300 → red LED + chirp, else green),
+  Smart Dustbin (HC-SR04 7/8 opens a servo lid on 3, waits for the hand to go, counts uses,
+  full after 10, button on 2 empties).
+- **Robots that move** (car wiring = Intermediate Week 16-17: motor A left EN 11 IN 6/7,
+  motor B right EN 3 IN 5/4, HC-SR04 9/10, line sensor A0; no tone() on the car because
+  Timer2 also drives PWM 3 and 11): Motor & Driver (knob → map → speed, button reverses),
+  Build the Car (square; turn wait 0.3 s = 90° on the virtual car), Robot Dance (move My
+  Blocks with a seconds input), Keyboard Remote Control (arrow keys, no key = stop; laptop
+  only), Line Follower (one sensor, edge following), Obstacle-Avoiding Car (distance > 0 and
+  < 20 → stop, back, turn; saved to the board).
+- **AI + robot** (laptop only): Hand-Sign Driver (fingers 1/2/3 → forward/left/right, fist
+  or no hand → stop), AI Apple Sorter Arm (Game 2's good/bad/nothing classifier, > 80% bad →
+  servo 9 pushes it off).
+- **C++ fix:** a My Block input is `float` when any call passes it a decimal (it was always
+  `int`, so `forwardForSeconds(0.5)` waited 0 ms on a real board). Test in arduino-cpp.
+- Tests: arduino-cpp (7 board lessons, Uno compile), save-to-board (all Stage 1B projects,
+  110–314 bytes), teacher-api (4 groups); browser `test/browser/stage1b-e2e.mjs` 33/33 (the
+  virtual car drives a square back to its start, follows the oval, avoids the wall and rock,
+  stops on "no hand"; each planted bug shows its symptom).
+- Gotcha for tests: Arduino motor blocks each take a frame in Studio, so a spin turn on the
+  virtual car overshoots a little; car tests allow ~10°.
+
+**Waiting on the user:** a real 2WD car test (turn timing, stall speed, line sensor height);
+camera test of Hand-Sign Driver and the sorter arm.

@@ -1,0 +1,76 @@
+{
+ "name": "Stage 1B robotics (Level 1)",
+ "order": 2.6,
+ "items": [
+  {
+   "slug": "plant-alarm",
+   "title": "Stage 1B · Sensing · Plant-Thirst Alarm",
+   "url": "/lessons/stage-1b/plant-alarm/",
+   "symptom": "The plant cries “Water me!” when the soil is wet, and is happy when it is dry.",
+   "answer": "The if says <b>soil &gt; 300</b>, but dry soil gives a <b>low</b> number. It should be <b>soil &lt; 300</b>."
+  },
+  {
+   "slug": "smart-dustbin",
+   "title": "Stage 1B · Sensing · Smart Dustbin",
+   "url": "/lessons/stage-1b/smart-dustbin/",
+   "symptom": "If you keep your hand over the bin, it counts 5 or 6 uses instead of one, and the lid flaps.",
+   "answer": "The <b>repeat until</b> distance &gt; 25 (or 0) is missing: the bin closes after 2 seconds even with a hand there, sees the hand again, and counts again. Wait until the hand has gone, then close."
+  },
+  {
+   "slug": "motor-driver",
+   "title": "Stage 1B · Robots that move · Motor & Driver",
+   "url": "/lessons/stage-1b/motor-driver/",
+   "symptom": "Even with the knob turned all the way, the motor only hums and turns very slowly.",
+   "answer": "The map goes to <b>0–100</b>, so full knob = speed 100 out of 255 (about 40%), close to the stall speed. Map to <b>0–255</b>."
+  },
+  {
+   "slug": "robot-car",
+   "title": "Stage 1B · Robots that move · Build the Car: Drive a Square",
+   "url": "/lessons/stage-1b/robot-car/",
+   "symptom": "The car drives in a long straight line and never turns.",
+   "answer": "In the turn, both motors go <b>forward</b> 120, so the car just drives straight on. For a left spin turn, the left motor (A) goes <b>backward</b> and the right motor (B) forward."
+  },
+  {
+   "slug": "robot-dance",
+   "title": "Stage 1B · Robots that move · Robot Dance",
+   "url": "/lessons/stage-1b/robot-dance/",
+   "symptom": "At the end of the dance the car does not stop: it spins away and crashes.",
+   "answer": "<b>stop motors</b> is missing at the end. Motors keep doing the last thing they were told (spin right) for ever. Always stop them at the end."
+  },
+  {
+   "slug": "remote-control",
+   "title": "Stage 1B · Robots that move · Keyboard Remote Control",
+   "url": "/lessons/stage-1b/remote-control/",
+   "symptom": "When you let go of the keys, the car keeps driving and crashes into the wall.",
+   "answer": "The last <b>else</b> is empty, so when no key is pressed nothing changes and the motors keep their last order. Put <b>stop motors</b> there: a safe default."
+  },
+  {
+   "slug": "line-follower",
+   "title": "Stage 1B · Robots that move · Line Follower",
+   "url": "/lessons/stage-1b/line-follower/",
+   "symptom": "The car leaves the line and drives round and round in a small circle.",
+   "answer": "The else part was copied from the if part and never changed: on white it also turns right, so it can never come back. On white the <b>right</b> wheel (motor B) should be fast: motor A 30, motor B 150."
+  },
+  {
+   "slug": "obstacle-car",
+   "title": "Stage 1B · Robots that move · Obstacle-Avoiding Car",
+   "url": "/lessons/stage-1b/obstacle-car/",
+   "symptom": "In an open space with nothing in front, the car keeps stopping, backing up and turning, again and again.",
+   "answer": "With no echo the sensor gives <b>0</b>, and 0 &lt; 20, so the car thinks there is a wall. Check <b>distance &gt; 0 and distance &lt; 20</b>."
+  },
+  {
+   "slug": "hand-sign-driver",
+   "title": "Stage 1B · AI + robot · Hand-Sign Driver",
+   "url": "/lessons/stage-1b/hand-sign-driver/",
+   "symptom": "When your hand leaves the camera, the car keeps driving in the last direction.",
+   "answer": "The “no hand” part only says “No hand” and leaves the motors as they were. Add <b>stop motors</b> there: when in doubt, stop."
+  },
+  {
+   "slug": "sorter-arm",
+   "title": "Stage 1B · AI + robot · AI Apple Sorter Arm",
+   "url": "/lessons/stage-1b/sorter-arm/",
+   "symptom": "The arm pushes the GOOD apples off the belt and keeps the bad ones.",
+   "answer": "The first if checks for <b>Good apple</b>, so good apples get pushed. It should check <b>Bad apple</b> (and the green light for Good apple)."
+  }
+ ]
+}

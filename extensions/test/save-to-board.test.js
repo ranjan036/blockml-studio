@@ -288,7 +288,7 @@ describe('Obstacle Alarm (Robotics 5b): LED pin 5, buzzer pin 6, HC-SR04 Trig 7 
 });
 
 describe('save to board: the lesson projects', () => {
-  const dirs = ['../../gui/static/lessons/robotics/', '../../gui/static/lessons/stage-1a/', '../../gui/static/lessons/advanced/'];
+  const dirs = ['../../gui/static/lessons/robotics/', '../../gui/static/lessons/stage-1a/', '../../gui/static/lessons/stage-1b/', '../../gui/static/lessons/advanced/'];
   const files = [];
   for (const d of dirs) {
     const root = new URL(d, import.meta.url);

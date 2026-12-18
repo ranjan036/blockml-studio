@@ -138,6 +138,17 @@ describe('advanced curriculum blocks to C++', () => {
     expect(code).toContain('void flash(int led) {');
   });
 
+  it('a My Block input given a decimal is a float, so "forward for 0.5 seconds" is not 0 s (Stage 1B dance)', () => {
+    const { code } = generate(program((b) => {
+      b.define('forward for %s seconds', ['seconds'], [b.write('8', 'HIGH')]);
+      b.define('blink %s times', ['times'], [b.write('8', 'HIGH')]);
+      return [b.forever([b.call('forward for %s seconds', ['seconds'], [0.5]), b.call('blink %s times', ['times'], [3])])];
+    }));
+    expect(code).toContain('void forwardForSeconds(float seconds) {');
+    expect(code).toContain('forwardForSeconds(0.5);');
+    expect(code).toContain('void blinkTimes(int times) {');
+  });
+
   it('tones, millis timing (unsigned long), map and random with randomSeed (Week 4 reaction game)', () => {
     const { code, unsupported } = generate(program((b) => [
       b.setup('2', 'button'), b.setup('8', 'LED'),
@@ -200,7 +211,8 @@ describe('robotics lesson projects', async () => {
   // Fundamental Robotics (sessions 42–51) and Intermediate Robotics (the 36-week course).
   // Stage 1A: the lessons that run on the board alone (the AI and weather ones need the laptop).
   for (const [course, pattern, count] of [['robotics', /^(r\d|s51)/, 9], ['advanced', /^(bridge|week)-/, 39],
-    ['stage-1a', /^(push-button|colour-mixer|buzzer-piano|knob-dimmer|waving-robot|animatronic-face|railway-crossing)$/, 7]]) {
+    ['stage-1a', /^(push-button|colour-mixer|buzzer-piano|knob-dimmer|waving-robot|animatronic-face|railway-crossing)$/, 7],
+    ['stage-1b', /^(plant-alarm|smart-dustbin|motor-driver|robot-car|robot-dance|line-follower|obstacle-car)$/, 7]]) {
     const dir = new URL(`../../gui/static/lessons/${course}/`, import.meta.url);
     const slugs = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => pattern.test(d)) : [];
     it(`${course}: all lesson pages are built`, () => expect(slugs.length).toBe(count));

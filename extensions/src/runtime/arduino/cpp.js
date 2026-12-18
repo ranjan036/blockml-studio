@@ -73,6 +73,8 @@ export function generate(blocks, { variables = {} } = {}) {
   const analogUsed = new Set();
   const called = new Set(); // My Blocks used, by proccode
   let params = new Map(); // inside a My Block: argument name → C name
+  let floatParams = new Set(); // inside a My Block: its float arguments (C names)
+  const floatArgs = new Map(); // proccode → indexes of the inputs some call passes a decimal ("wait 0.5") to
 
   const parseList = (v) => (Array.isArray(v) ? v : (() => { try { return JSON.parse(v || '[]'); } catch { return []; } })());
   const funcName = (proccode) => {
@@ -189,7 +191,7 @@ export function generate(blocks, { variables = {} } = {}) {
       }
       case 'argument_reporter_string_number': case 'argument_reporter_boolean': {
         const name = params.get(f('VALUE'));
-        if (name) return { code: name };
+        if (name) return { code: name, float: floatParams.has(name) };
         notes.push(b.opcode);
         return { code: `0 /* "${f('VALUE')}" only exists inside its My Block */` };
       }
@@ -316,7 +318,13 @@ export function generate(blocks, { variables = {} } = {}) {
         if (!d) { notes.push('procedures_call'); return [`${p}// "${proccode}" has no definition`]; }
         called.add(proccode);
         const ids = parseList(b.mutation.argumentids);
-        const args = ids.map((id) => value(b, id).code);
+        const values = ids.map((id) => value(b, id));
+        values.forEach((x, i) => {
+          if (!x.float) return;
+          if (!floatArgs.has(proccode)) floatArgs.set(proccode, new Set());
+          floatArgs.get(proccode).add(i);
+        });
+        const args = values.map((x) => x.code);
         return [`${p}${funcName(proccode)}(${args.join(', ')});`];
       }
       case EXT + 'playTone': {
@@ -433,8 +441,15 @@ export function generate(blocks, { variables = {} } = {}) {
   }
 
   // The My Blocks the program uses (and those they use), as C++ functions.
-  const functions = [];
-  const done = new Set();
+  let functions = [];
+  let done = new Set();
+  const floatCount = () => [...floatArgs.values()].reduce((n, set) => n + set.size, 0);
+  for (let pass = 0, before = -1; pass < 5 && before !== floatCount(); pass++) {
+  // A My Block's input is a float when any call passes it a decimal; calls inside My Blocks are
+  // only seen while writing them, so write them again until that stops changing.
+  before = floatCount();
+  functions = [];
+  done = new Set();
   for (let more = true; more;) {
     more = false;
     for (const proccode of [...called]) {
@@ -445,11 +460,15 @@ export function generate(blocks, { variables = {} } = {}) {
       const names = parseList(proto.mutation.argumentnames);
       const kinds = (String(proccode).match(/%[sbn]/g) || []);
       params = new Map(names.map((n) => [n, cIdent(n)]));
+      const floats = floatArgs.get(proccode) || new Set();
+      floatParams = new Set(names.filter((n, i) => floats.has(i) && kinds[i] !== '%b').map((n) => params.get(n)));
       const body = stack(get(def.next), 1);
-      const args = names.map((n, i) => `${kinds[i] === '%b' ? 'bool' : 'int'} ${params.get(n)}`);
+      const args = names.map((n, i) => `${kinds[i] === '%b' ? 'bool' : floats.has(i) ? 'float' : 'int'} ${params.get(n)}`);
       functions.push('', `// My Block "${String(proccode).replace(/%[sbn]/g, '( )')}"`, `void ${funcName(proccode)}(${args.join(', ')}) {`, ...body, '}');
       params = new Map();
+      floatParams = new Set();
     }
+  }
   }
 
   // What setup() needs before the student's own blocks.
