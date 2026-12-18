@@ -8,7 +8,7 @@ const EXT = 'blockmlArduino_';
 // Part → the name its pin gets in C++ (null: just the number). Keep in step with PARTS in ../../arduino.js.
 const PARTS = {
   'LED': 'LED', 'red LED': 'RED_LED', 'yellow LED': 'YELLOW_LED', 'green LED': 'GREEN_LED',
-  'white LED': 'WHITE_LED', 'buzzer': 'BUZZER', 'vibration motor': 'VIBRATION', 'pump / relay': 'PUMP', 'output': null,
+  'white LED': 'WHITE_LED', 'blue LED': 'BLUE_LED', 'buzzer': 'BUZZER', 'vibration motor': 'VIBRATION', 'pump / relay': 'PUMP', 'output': null,
   'button': 'BUTTON', 'flame sensor': 'FLAME', 'PIR motion sensor': 'PIR', 'tilt switch': 'TILT', 'water probe (wet/dry)': 'WATER_PROBE', 'input': null, 'input pull-up': null,
   'light sensor (LDR)': 'LDR', 'potentiometer': 'POT', 'soil moisture sensor': 'SOIL', 'thermistor': 'THERMISTOR',
   'gas sensor (MQ)': 'GAS', 'water-level probe': 'WATER', 'line sensor (IR)': 'LINE',

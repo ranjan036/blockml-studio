@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DIR = path.join(__dirname, '_teacher');
-const GROUPS = ['games', 'robotics'];
+const GROUPS = ['games', 'robotics', 'stage-1a'];
 
 // The encrypted groups (_teacher/*.enc), or a note when the key is missing or wrong.
 function secretGroups() {

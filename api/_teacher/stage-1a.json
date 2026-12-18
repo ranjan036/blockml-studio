@@ -1,0 +1,83 @@
+{
+ "name": "Stage 1A robotics (Level 1)",
+ "order": 2.5,
+ "items": [
+  {
+   "slug": "push-button",
+   "title": "Stage 1A · Inputs and outputs · Push Button",
+   "url": "/lessons/stage-1a/push-button/",
+   "symptom": "The light is ON all the time, and goes OFF when you press the button.",
+   "answer": "The if checks <b>digital read pin 2 = 1</b>, but with the pull-up a pressed button reads <b>0</b>. Change 1 to 0."
+  },
+  {
+   "slug": "colour-mixer",
+   "title": "Stage 1A · Inputs and outputs · Colour Mixer",
+   "url": "/lessons/stage-1a/colour-mixer/",
+   "symptom": "When the LED says “yellow”, it shows purple.",
+   "answer": "Yellow is red + green: <b>colour red 255 green 255 blue 0</b>. The bug has red + blue (255, 0, 255), which is purple."
+  },
+  {
+   "slug": "buzzer-piano",
+   "title": "Stage 1A · Inputs and outputs · Buzzer Piano",
+   "url": "/lessons/stage-1a/buzzer-piano/",
+   "symptom": "After you press G, the note never stops, even when you play other keys.",
+   "answer": "The G script has no <b>stop tone on pin 8</b> at the end, so G keeps sounding. A tone plays until something stops it."
+  },
+  {
+   "slug": "knob-dimmer",
+   "title": "Stage 1A · Inputs and outputs · Knob Dimmer",
+   "url": "/lessons/stage-1a/knob-dimmer/",
+   "symptom": "Turning the knob to the right makes the lamp darker, not brighter.",
+   "answer": "The map says <b>0–1023 → 255–0</b>, which turns the range upside down. It should be <b>0–1023 → 0–255</b>. (Upside-down maps are useful too: a night light that gets brighter as the room gets darker.)"
+  },
+  {
+   "slug": "waving-robot",
+   "title": "Stage 1A · Moving parts · Waving Cardboard Robot",
+   "url": "/lessons/stage-1a/waving-robot/",
+   "symptom": "When you shake its hand, the arm only twitches a little instead of waving.",
+   "answer": "The <b>wait 0.3 seconds</b> blocks after each servo move are missing. The servo is told 45°, then 135° a millionth of a second later, so it never gets anywhere. Every move needs time."
+  },
+  {
+   "slug": "animatronic-face",
+   "title": "Stage 1A · Moving parts · Animatronic Face",
+   "url": "/lessons/stage-1a/animatronic-face/",
+   "symptom": "When you press 2 (angry), the eyebrows jump but the mouth never moves.",
+   "answer": "Key 2 calls an <b>angry</b> My Block that sends both servo moves to <b>pin 9</b> (the eyebrows). The second should be <b>pin 10</b>. Even better: use the <b>face brows () mouth () eyes ()</b> block like the other moods."
+  },
+  {
+   "slug": "railway-crossing",
+   "title": "Stage 1A · Moving parts · Railway Crossing Gate",
+   "url": "/lessons/stage-1a/railway-crossing/",
+   "symptom": "The gate comes down BEFORE the lights and the bell warn anyone. A car could be trapped under it!",
+   "answer": "The block that lowers the gate (the first <b>repeat 9</b> with change gate by -10) comes before the warning flashes. Swap them: <b>warn first, then lower</b>. Order is a safety rule, not just a style."
+  },
+  {
+   "slug": "weather-dial",
+   "title": "Stage 1A · Moving parts · Weather Dial",
+   "url": "/lessons/stage-1a/weather-dial/",
+   "symptom": "On a rainy day the dial points to “cloudy”, never to rain.",
+   "answer": "The program asks <b>cloud cover &gt; 50</b> first. On a rainy day the sky is cloudy too, so it stops at “cloudy” and never checks the rain. Ask about <b>rain first</b>, then clouds, then sunny."
+  },
+  {
+   "slug": "smile-light",
+   "title": "Stage 1A · AI + robot · Smile Light",
+   "url": "/lessons/stage-1a/smile-light/",
+   "symptom": "Even with your biggest smile, the lamp only gets a little bright.",
+   "answer": "The lamp gets the smile number straight (0–100), but the LED needs 0–255, so 100 is only 40% bright. Use <b>smile × 2.55</b>."
+  },
+  {
+   "slug": "voice-light",
+   "title": "Stage 1A · AI + robot · Voice Light Switch",
+   "url": "/lessons/stage-1a/voice-light/",
+   "symptom": "After you say “blink”, the light keeps blinking for ever and won't switch off.",
+   "answer": "The <b>clear what I heard</b> blocks are missing, so the program still “hears” blink every time round the forever loop. Add <b>clear what I heard</b> after each command."
+  },
+  {
+   "slug": "hand-flag",
+   "title": "Stage 1A · AI + robot · Hand-Up Flag",
+   "url": "/lessons/stage-1a/hand-flag/",
+   "symptom": "The flag goes up when your hand is DOWN, and comes down when your hand is up.",
+   "answer": "The if checks <b>hand y &lt; 0</b> (the bottom half). Hand up means y is <b>above</b> 0, so it should be <b>hand y &gt; 0</b>."
+  }
+ ]
+}

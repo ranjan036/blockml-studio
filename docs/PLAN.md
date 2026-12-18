@@ -1314,3 +1314,39 @@ no account), not real C++ uploads (would need a compiler on a server or a big do
 **Waiting on the user (kit):** Prepare board (firmware 3), Save to board with R1 Blink and
 R6 parking barrier, unplug, power from a power bank / 9 V battery: it runs; plug back in,
 Connect board: the panel says the saved program runs; green flag takes over.
+
+### 15.32 Stage 1A robotics: stronger Level 1 robotics (2026-12-18)
+
+The curriculum moves to **levels split into stages** (4 levels × Stage A/B, one stage per
+school year, default Classes 5–12; every stage has coding, AI and robotics). The user asked
+for stronger Level 1 robotics than LED / traffic light / buzzer. Stage 1A (Class 5) now has
+a robotics strand of 15 lessons in three modules: 11 new ones plus R1, R2, R4 and R7 reused
+from Fundamental Robotics.
+
+- **Builder** `extensions/starters/build-stage1a.mjs` → `/lessons/stage-1a/` (index + a
+  project, a fix-the-bug project and a card per lesson, same card format as robotics;
+  `roboticsPage` takes `card.footer`, `roboticsIndexPage` a header and `card.href` for
+  reused lessons). In the build script after build-robotics; linked from `/lessons/`.
+- **Inputs and outputs:** Push Button (input pull-up, pressed = 0, press counter),
+  Colour Mixer (RGB LED on 9/10/11, a `colour red/green/blue` My Block; new part
+  **blue LED** in arduino.js, cpp.js, board.js), Buzzer Piano (play tone / stop tone, keys
+  A–K, Twinkle in a My Block, button doorbell), Knob Dimmer (potentiometer → `map` → PWM).
+- **Moving parts:** Waving Cardboard Robot (button in the hand, `wave () times`),
+  Animatronic Face (2 servos + 2 eye LEDs on 5/6, moods on keys, eyes blink in the loop),
+  Railway Crossing Gate (lever arm on servo pin 3, warn first then lower), Weather Dial
+  (Weather extension → servo 30/90/150°, test keys 1–3).
+- **AI + robot:** Smile Light (face smile × 2.55 → PWM), Voice Light Switch (listen for
+  on/off/blink), Hand-Up Flag (wrist y > 0 → servo). These and the weather dial need the
+  laptop: no C++ section on their cards, a "why this one stays on the laptop" note instead.
+- Teacher answers: group `stage-1a` (11 answers, order 2.5) in `api/_teacher/` and
+  `gui/api/_teacher/`; `GROUPS` in api/teacher.js includes it.
+- Gotcha: a My Block input and a variable with the same name make `x = x;` in the C++
+  (the face lesson uses variable `eye glow` for input `eyes`).
+- Tests: arduino-cpp (the 7 board-only lessons → C++ with no Studio-only blocks, and they
+  compile for the Uno with ARDUINO_CLI), save-to-board (all Stage 1A projects: the 7 fit and
+  run, 46–210 bytes; the AI ones are refused with the reason), teacher-api (3 groups);
+  browser `test/browser/stage1a-e2e.mjs` 29/29 on the virtual board, with the face and hand
+  AI scripted through the vision runtime (`v.faces` / `v.hands`).
+
+**Waiting on the user:** kit test of the 7 board lessons; real camera/mic test of the 3 AI +
+robot lessons; Stage 1A unplugged opening lesson and the booklet not built yet.

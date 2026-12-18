@@ -3,7 +3,7 @@
 // one), the Serial Monitor, and the buttons to connect, prepare the board and see the C++.
 import { isInputPart } from './cpp.js';
 
-const LED_COLORS = { 'LED': '#ef4444', 'red LED': '#ef4444', 'yellow LED': '#facc15', 'green LED': '#22c55e', 'white LED': '#f8fafc', 'output': '#f97316' };
+const LED_COLORS = { 'LED': '#ef4444', 'red LED': '#ef4444', 'yellow LED': '#facc15', 'green LED': '#22c55e', 'white LED': '#f8fafc', 'blue LED': '#3b82f6', 'output': '#f97316' };
 const pinLabel = (n) => (n >= 14 ? `A${n - 14}` : `pin ${n}`);
 // Analog sensors on the virtual board: [name, what a low number means, what a high number means, start value].
 const ANALOG = {

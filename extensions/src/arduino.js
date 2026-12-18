@@ -29,7 +29,7 @@
   const PWM_PINS = ['3', '5', '6', '9', '10', '11'];
   const ANALOG_PINS = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
   // Keep in step with PARTS in runtime/arduino/cpp.js.
-  const PARTS = ['LED', 'red LED', 'yellow LED', 'green LED', 'white LED', 'buzzer', 'vibration motor', 'pump / relay', 'output',
+  const PARTS = ['LED', 'red LED', 'yellow LED', 'green LED', 'white LED', 'blue LED', 'buzzer', 'vibration motor', 'pump / relay', 'output',
     'button', 'flame sensor', 'PIR motion sensor', 'tilt switch', 'water probe (wet/dry)', 'input', 'input pull-up',
     'light sensor (LDR)', 'potentiometer', 'soil moisture sensor', 'thermistor', 'gas sensor (MQ)', 'water-level probe', 'line sensor (IR)'];
 

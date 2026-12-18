@@ -105,6 +105,7 @@ export function indexPage(cards) {
 <h2><a href="${c.slug}/" style="color:inherit">${esc(c.title)}</a></h2><p class="small">${esc(c.objective)}</p></section>`).join('\n')}
 <section><div class="kicker" style="color:var(--navy)">Sessions 18–37</div><h2><a href="ai/" style="color:inherit">AI sessions (AI 1–21)</a></h2><p class="small">One project and a lesson card for each pure-AI session, plus a bonus game.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Sessions 42–51</div><h2><a href="robotics/" style="color:inherit">Fundamental Robotics (Arduino)</a></h2><p class="small">Seven Arduino projects and the showcase, with a virtual board for home practice and the C++ behind every program.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 1 · Stage 1A (Class 5)</div><h2><a href="stage-1a/" style="color:inherit">Stage 1A robotics: my first circuits</a></h2><p class="small">Buttons, colours, music, knobs, servos and cardboard mechanisms, and AI from the games controlling real parts: 11 new projects plus four from Fundamental Robotics.</p></section>
 <section><div class="kicker" style="color:var(--navy)">9 months · after the Foundation course</div><h2><a href="advanced/" style="color:inherit">Intermediate Robotics</a></h2><p class="small">The CODE AI Robotics Curriculum: ten real-world robots and your own invention, 36 weekly sessions plus the Bridge Module, in blocks and real Arduino C++.</p></section>
 <section><h2>Printables</h2><p class="small"><a href="printables/vocabulary">AI Vocabulary Cards</a> (Example, Label, Train, Predict, Confidence) · For the Codes &amp; Cards blocks: <a href="printables/cards">recognition cards</a> · <a href="printables/tags">AprilTags</a> · <a href="printables/qr">QR codes</a></p></section>
 <p class="small"><a href="../editor">Open BlockML Studio</a></p></main></body></html>`;
@@ -235,17 +236,19 @@ ${card.bug ? `<section><h2>🐞 Fix the bug</h2><p>${card.bug.symptom}</p>${list
 ${TEACHER_NOTE(card.slug)}</section>` : ''}
 <section><h2>Challenges</h2>${list(card.challenges)}</section>
 <section><h2>Troubleshooting</h2>${list(card.troubleshoot)}</section>
-<p class="small">Part of the CODE AI Core Curriculum (Fundamental Robotics), built with BlockML Studio. <a href="../">Robotics sessions</a> · <a href="../../">All lessons</a></p>
+<p class="small">${card.footer || 'Part of the CODE AI Core Curriculum (Fundamental Robotics), built with BlockML Studio. <a href="../">Robotics sessions</a> · <a href="../../">All lessons</a>'}</p>
 </main>${OPEN_SCRIPT.replace("'../../editor", "'../../../editor")}</body></html>`;
 }
 
 /** The robotics sessions index. */
-export function roboticsIndexPage(cards, extra = '') {
-  return `${HEAD('Robotics sessions')}<body>
-<header><div class="wrap"><div class="kicker">BlockML Studio · CODE AI Core Curriculum · Sessions 42–51</div><h1>Fundamental Robotics</h1>
-<p class="objective">“This is a taste of what Intermediate Robotics goes deep into.” Arduino Uno blocks, a virtual board for home practice, and the Arduino C++ behind every program.</p></div></header>
+export function roboticsIndexPage(cards, extra = '', head = {}) {
+  const { title = 'Robotics sessions', kicker = 'BlockML Studio · CODE AI Core Curriculum · Sessions 42–51', h1 = 'Fundamental Robotics',
+    objective = '“This is a taste of what Intermediate Robotics goes deep into.” Arduino Uno blocks, a virtual board for home practice, and the Arduino C++ behind every program.' } = head;
+  return `${HEAD(title)}<body>
+<header><div class="wrap"><div class="kicker">${kicker}</div><h1>${h1}</h1>
+<p class="objective">${objective}</p></div></header>
 <main>${extra}${cards.map((c) => `<section><div class="kicker" style="color:var(--navy)">${esc(c.kicker)}</div>
-<h2><a href="${c.slug}/" style="color:inherit">${esc(c.title)}</a></h2><p class="small">${esc(c.objective)}</p></section>`).join('\n')}
+<h2><a href="${c.href || c.slug + '/'}" style="color:inherit">${esc(c.title)}</a></h2><p class="small">${esc(c.objective)}</p></section>`).join('\n')}
 <p class="small"><a href="../">All lessons</a> · <a href="../../editor">Open BlockML Studio</a></p></main></body></html>`;
 }
 

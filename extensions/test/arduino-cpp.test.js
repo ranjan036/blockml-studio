@@ -198,7 +198,9 @@ describe('robotics lesson projects', async () => {
   const { unzipSync, strFromU8 } = await import('fflate');
   const { blocksFromSb3 } = await import('../src/runtime/arduino/cpp.js');
   // Fundamental Robotics (sessions 42–51) and Intermediate Robotics (the 36-week course).
-  for (const [course, pattern, count] of [['robotics', /^(r\d|s51)/, 9], ['advanced', /^(bridge|week)-/, 39]]) {
+  // Stage 1A: the lessons that run on the board alone (the AI and weather ones need the laptop).
+  for (const [course, pattern, count] of [['robotics', /^(r\d|s51)/, 9], ['advanced', /^(bridge|week)-/, 39],
+    ['stage-1a', /^(push-button|colour-mixer|buzzer-piano|knob-dimmer|waving-robot|animatronic-face|railway-crossing)$/, 7]]) {
     const dir = new URL(`../../gui/static/lessons/${course}/`, import.meta.url);
     const slugs = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => pattern.test(d)) : [];
     it(`${course}: all lesson pages are built`, () => expect(slugs.length).toBe(count));
