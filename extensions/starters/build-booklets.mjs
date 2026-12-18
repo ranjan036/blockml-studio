@@ -1,10 +1,12 @@
 // Builds one printable STUDENT booklet (PDF) per course from the lesson pages:
+//   Level 1 Stage 1A and Stage 1B (games + AI + robotics for one school year each),
 //   Games (Sessions 2-17), AI sessions (18-37), Fundamental Robotics (42-51),
 //   Intermediate Robotics (Bridge + Weeks 1-36).
 // Teacher-only parts are left out: "Common misconceptions" tables, links to the
 // teacher page, and the buttons/downloads that only work on screen.
+// No website addresses for the lessons are printed (decision 2026-12-13).
 //
-// Run from extensions/:  node starters/build-booklets.mjs [outDir]
+// Run from extensions/:  node starters/build-booklets.mjs [outDir]   (ONLY=Stage-1A builds just the matching file)
 // Needs Google Chrome (CHROME env to override the path). Default outDir: ../booklets
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,7 +18,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const LESSONS = path.resolve(here, '../../gui/static/lessons');
 const FONT = path.resolve(here, '../../gui/static/fonts/nunito-latin.woff2');
 const OUT = path.resolve(process.argv[2] || path.resolve(here, '../../booklets'));
-const SITE = 'studio.blockml.codeai.ltd';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const read = (rel) => fs.readFileSync(path.join(LESSONS, rel), 'utf8');
@@ -56,7 +57,37 @@ function courses() {
   for (const l of adv) advDirs.delete(l.rel.split('/')[1]);
   if (advDirs.size) throw new Error('Weeks missing from the Intermediate index: ' + [...advDirs]);
 
+  // Level 1 stages: games, AI and robotics in teaching order (the robotics strand as its stage index lists it).
+  const strand = (stage) => [...read(`${stage}/index.html`).matchAll(/<h2><a href="([^"]+)"/g)]
+    .map((m) => m[1].replace(/\/$/, '')).map((h) => lesson(h.startsWith('../') ? h.slice(3) : `${stage}/${h}`));
+  const game = (n) => lesson(listDirs('.', new RegExp(`^game${n}-`))[0]);
+  const aiSession = (n) => lesson(`ai/${listDirs('ai', new RegExp(`^ai${String(n).padStart(2, '0')}-`))[0]}`);
+  const part = (title, text) => `<section><div class="kicker">${title.split(':')[0]}</div><h2>${title.split(': ')[1]}</h2><p>${text}</p></section>`;
+  // In a stage booklet the old course session numbers mean nothing: "Robotics 1 · Session 42" → "Robotics 1";
+  // a lesson's own sessions count from 1 ("Session 45: …", "Session 46: …" → Session 1, Session 2), one session → "In class".
+  const renumber = (l) => {
+    const kicker = (k) => k.replace(/ · (Bonus · after |Bonus after )?Sessions? [\d–]+/i, '');
+    const nums = [...new Set([...l.main.matchAll(/(?<!after )\bsession (\d+)/gi)].map((m) => m[1]))].sort((x, y) => x - y);
+    let main = l.main.replace(/<h2>(Bonus · after )?(Sessions? )?\d+(–\d+)?<\/h2>/, '<h2>In class</h2>');
+    if (nums.length > 1) main = main.replace(/(?<!after )\b(s)ession (\d+)/gi, (m, s, n) => `${s}ession ${nums.indexOf(n) + 1}`);
+    return { ...l, kicker: kicker(l.kicker), header: l.header.replace(/(<div class="kicker">)([\s\S]*?)(<\/div>)/, (m, a, k, c) => a + kicker(k) + c), main };
+  };
+  const parts = (...groups) => groups.flatMap(([title, text, lessons]) => lessons.map(renumber).map((l, i) => (i === 0 ? { ...l, intro: part(title, text) } : l)));
+  const stage1a = parts(
+    ['Part 1: Games and coding', 'Make three games in BlockML Studio: a maze you steer with your voice, a balloon-pop game and a dino jump. You learn sequences, loops, events and simple if.', [game(1), game(3), game(4)]],
+    ['Part 2: AI around us', 'Use AI that is already trained: it finds objects, reads writing, scans QR codes and fetches the weather. Then we talk about using AI responsibly.', [aiSession(1), aiSession(3), aiSession(5), aiSession(7), aiSession(20)]],
+    ['Part 3: Robotics', 'Your first circuits on the Arduino Uno: lights, buttons, colours, music and knobs; then moving cardboard machines with servos; then AI from the games controlling real parts. Try every program on the virtual board first.', strand('stage-1a')]);
+  const stage1b = parts(
+    ['Part 1: Games and coding', 'Five bigger games with variables, clones and messages, including the apple sorter you train yourself.', [game(2), game(5), game(6), game(7), game(8)]],
+    ['Part 2: Train your own AI', 'Teach the computer with your own examples: objects, hand signs and your voice. Then a game where AI decides who to save.', [aiSession(9), aiSession(11), aiSession(8), aiSession(21)]],
+    ['Part 3: Robotics', 'Sensors that notice the world, then your own two-wheel robot car: squares, dances, remote control, line following and avoiding obstacles. Last, AI drives the car and sorts apples with a servo arm.', strand('stage-1b')]);
+  const roboticsStart = beforeYouStart(roboticsIndex);
+
   return [
+    { file: 'CODE-AI-Level-1-Stage-1A-Student-Booklet.pdf', name: 'Level 1 · Stage 1A: My first circuits', kicker: 'CODE AI Level 1 (Explorer) · Stage 1A · Class 5',
+      blurb: 'Games, AI and robotics for one school year: make games, use AI that is already trained, and build your first circuits and moving machines.', lessons: stage1a, before: roboticsStart },
+    { file: 'CODE-AI-Level-1-Stage-1B-Student-Booklet.pdf', name: 'Level 1 · Stage 1B: Robots that sense and move', kicker: 'CODE AI Level 1 (Explorer) · Stage 1B · Class 6',
+      blurb: 'Bigger games, AI you train yourself, sensors, and your own robot car that drives by itself and obeys your hand signs.', lessons: stage1b, before: roboticsStart },
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',
@@ -76,11 +107,11 @@ function bookletHtml(course, pages) {
   const toc = course.lessons.map((l, i) => `<li><span class="t"><span class="k">${l.kicker}</span>${l.title}</span><span class="n">${pages ? pages[i] : '00'}</span></li>`).join('');
   const chunks = [
     `<div class="chunk cover"><div class="cov"><div class="kicker">${course.kicker}</div><h1>${course.name}</h1><p class="objective">${course.blurb}</p>
-      <p class="sb">Student booklet</p><p class="site">Projects and lessons online: <b>${SITE}/lessons</b></p></div>
+      <p class="sb">Student booklet</p></div>
       <p class="brand">CODE AI · BlockML Studio</p></div>`,
     `<div class="chunk"><main><section><h2>Contents</h2><ol class="toc">${toc}</ol></section>
       ${course.before || ''}
-      <section><h2>How to use this booklet</h2><ul><li>Every lesson has its projects online: type the address shown in the lesson into Chrome, then open the project in BlockML Studio.</li>
+      <section><h2>How to use this booklet</h2><ul><li>Your teacher will give you the project for each lesson; open it in BlockML Studio.</li>
       <li>Save your work with <b>File → Save to your computer</b>.</li><li>Try the challenges at the end of each lesson, and write down what you discovered.</li></ul></section></main></div>`,
     ...course.lessons.map((l) => `<div class="chunk lesson" data-rel="${l.rel}">
       ${l.intro ? `<div class="intro">${l.intro}</div>` : ''}
@@ -106,7 +137,6 @@ pre { white-space: pre-wrap; font-size: 11.5px !important; break-inside: auto; }
 a { color: inherit; text-decoration: none; }
 details > summary { list-style: none; cursor: default; margin: 8px 0 4px; }
 details > summary::-webkit-details-marker { display: none; }
-.online { background: #e8f0fc; border-radius: 10px; padding: 8px 12px; margin: 6px 0 0; }
 .intro { border: 2px solid var(--navy); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
 .intro h2 { font-size: 21px; }
 .cover { page: cover; height: 297mm; display: flex; flex-direction: column; justify-content: space-between;
@@ -116,7 +146,6 @@ details > summary::-webkit-details-marker { display: none; }
 .cover .kicker { font-size: 15px; }
 .cover .objective { font-size: 17px; max-width: 140mm; }
 .cover .sb { display: inline-block; margin-top: 28px; background: var(--yellow); color: var(--ink); font-weight: 800; padding: 6px 18px; border-radius: 999px; font-size: 16px; }
-.cover .site { margin-top: 40px; color: rgba(255,255,255,.85); }
 .cover .brand { padding: 0 22mm 14mm; font-weight: 800; letter-spacing: .05em; color: var(--yellow); }
 .toc { list-style: none; padding: 0; margin: 0; }
 .toc li { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border-bottom: 1px dotted var(--line); }
@@ -125,20 +154,17 @@ details > summary::-webkit-details-marker { display: none; }
 .toc .n { font-weight: 800; color: var(--navy); }
 </style></head><body>${chunks.join('\n')}
 <script>
-const SITE = ${JSON.stringify(SITE)};
 // Only one chunk (page counting pass)?
 const only = new URLSearchParams(location.search).get('only');
 if (only !== null) document.querySelectorAll('.chunk').forEach((c, i) => { if (String(i) !== only) c.remove(); });
 document.querySelectorAll('.chunk.lesson').forEach((c) => {
-  const url = SITE + '/lessons/' + c.dataset.rel + '/';
   // Teacher-only content.
   c.querySelectorAll('section').forEach((s) => { const h = s.querySelector('h2'); if (h && /^Common misconceptions/.test(h.textContent)) s.remove(); });
   c.querySelectorAll('p.small').forEach((p) => {
     if (p.querySelector('a[href*="/lessons/teacher"]') || /All lessons|All weeks|Robotics sessions/.test(p.textContent)) p.remove();
   });
-  // On-screen-only bits: buttons, download links. Say where to find the projects instead.
-  let first = null;
-  c.querySelectorAll('.buttons').forEach((b) => { first = first || b.parentNode; b.remove(); });
+  // On-screen-only bits: buttons, download links.
+  c.querySelectorAll('.buttons').forEach((b) => b.remove());
   c.querySelectorAll('p.small').forEach((p) => {
     const nodes = [...p.childNodes]; const i = nodes.findIndex((n) => n.nodeType === 3 && /download:/i.test(n.textContent));
     if (i < 0) return;
@@ -146,13 +172,10 @@ document.querySelectorAll('.chunk.lesson').forEach((c) => {
     nodes.slice(i + 1).forEach((n) => n.remove());
     if (!p.textContent.trim()) p.remove();
   });
-  const online = document.createElement('p'); online.className = 'online';
-  online.innerHTML = '🌐 Open this lesson and its projects online: <b>' + url + '</b>';
-  if (first) first.querySelector('h2').after(online); else c.querySelector('main').prepend(online);
   c.querySelectorAll('details').forEach((d) => { d.open = true; });
   // "(button above)" points at a button that is not on paper.
   const walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode());) if (n.textContent.includes('(button above)')) n.textContent = n.textContent.replace(/\\(button above\\)/g, '(on the lesson page online)');
+  for (let n; (n = walk.nextNode());) if (n.textContent.includes('(button above)')) n.textContent = n.textContent.replace(/\\(button above\\)/g, '(from your teacher)');
 });
 </script></body></html>`;
 }
@@ -198,7 +221,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'booklets-'));
 const chrome = await startChrome();
 try {
-  for (const course of courses()) {
+  for (const course of courses().filter((c) => !process.env.ONLY || c.file.includes(process.env.ONLY))) {
     const file = path.join(tmp, course.file.replace('.pdf', '.html'));
     fs.writeFileSync(file, bookletHtml(course, null));
     const url = pathToFileURL(file).href;
