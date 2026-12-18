@@ -59,7 +59,7 @@ function courses() {
 
   // Level 1 stages: games, AI and robotics in teaching order (the robotics strand as its stage index lists it).
   const strand = (stage) => [...read(`${stage}/index.html`).matchAll(/<h2><a href="([^"]+)"/g)]
-    .map((m) => m[1].replace(/\/$/, '')).map((h) => lesson(h.startsWith('../') ? h.slice(3) : `${stage}/${h}`));
+    .map((m) => m[1].replace(/\/$/, '')).filter((h) => h !== 'thinking-like-a-robot').map((h) => lesson(h.startsWith('../') ? h.slice(3) : `${stage}/${h}`));
   const game = (n) => lesson(listDirs('.', new RegExp(`^game${n}-`))[0]);
   const aiSession = (n) => lesson(`ai/${listDirs('ai', new RegExp(`^ai${String(n).padStart(2, '0')}-`))[0]}`);
   const part = (title, text) => `<section><div class="kicker">${title.split(':')[0]}</div><h2>${title.split(': ')[1]}</h2><p>${text}</p></section>`;
@@ -74,6 +74,7 @@ function courses() {
   };
   const parts = (...groups) => groups.flatMap(([title, text, lessons]) => lessons.map(renumber).map((l, i) => (i === 0 ? { ...l, intro: part(title, text) } : l)));
   const stage1a = parts(
+    ['Start: Thinking like a robot', 'Two sessions with no computer: become a robot, write exact steps, find bugs and draw your first flowchart.', [lesson('stage-1a/thinking-like-a-robot')]],
     ['Part 1: Games and coding', 'Make three games in BlockML Studio: a maze you steer with your voice, a balloon-pop game and a dino jump. You learn sequences, loops, events and simple if.', [game(1), game(3), game(4)]],
     ['Part 2: AI around us', 'Use AI that is already trained: it finds objects, reads writing, scans QR codes and fetches the weather. Then we talk about using AI responsibly.', [aiSession(1), aiSession(3), aiSession(5), aiSession(7), aiSession(20)]],
     ['Part 3: Robotics', 'Your first circuits on the Arduino Uno: lights, buttons, colours, music and knobs; then moving cardboard machines with servos; then AI from the games controlling real parts. Try every program on the virtual board first.', strand('stage-1a')]);

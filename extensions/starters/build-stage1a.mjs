@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { v, op, bool } from './sb3.mjs';
-import { roboticsPage, roboticsIndexPage } from './lesson-pages.mjs';
+import { roboticsPage, roboticsIndexPage, unpluggedPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
 import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, waitUntil, eq, lt, gt, and, mul, join2 } from './blocks.mjs';
 import { ard, repeat, define, call, arg, arduinoProject, cppFor as cppForProject } from './arduino-blocks.mjs';
@@ -473,10 +473,90 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
 // ---- Pages -------------------------------------------------------------------------------
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
+// ---- Start: Thinking Like a Robot (unplugged, two sessions) ------------------------------
+const box = (x, y, w, h, text, fill = '#e8f0fc') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="#0b3d91" stroke-width="2"/><text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle">${text}</text>`;
+const arrowLine = (pts) => `<polyline points="${pts}" fill="none" stroke="#0b3d91" stroke-width="2" marker-end="url(#ah)"/>`;
+const nightLampFlowchart = `<svg viewBox="0 0 380 360" width="380" style="max-width:100%;font:14px Nunito,sans-serif" role="img" aria-label="Flowchart of a night lamp">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#0b3d91"/></marker></defs>
+<ellipse cx="190" cy="26" rx="55" ry="20" fill="#fde68a" stroke="#0b3d91" stroke-width="2"/><text x="190" y="31" text-anchor="middle">Start</text>
+${arrowLine('190,46 190,70')}
+${box(110, 72, 160, 40, 'Read the light sensor')}
+${arrowLine('190,112 190,138')}
+<polygon points="190,140 270,180 190,220 110,180" fill="#fff7ed" stroke="#0b3d91" stroke-width="2"/><text x="190" y="185" text-anchor="middle">Is it dark?</text>
+${arrowLine('110,180 85,180 85,246')}<text x="94" y="172" text-anchor="middle" font-weight="700">yes</text>
+${arrowLine('270,180 295,180 295,246')}<text x="286" y="172" text-anchor="middle" font-weight="700">no</text>
+${box(30, 248, 110, 40, 'Light ON', '#dcfce7')}
+${box(240, 248, 110, 40, 'Light OFF', '#f1f5f9')}
+<polyline points="85,288 85,318" fill="none" stroke="#0b3d91" stroke-width="2"/><polyline points="295,288 295,318 12,318 12,92" fill="none" stroke="#0b3d91" stroke-width="2"/>
+${arrowLine('12,92 108,92')}
+<text x="150" y="342" text-anchor="middle" font-style="italic">and again, for ever (a loop)</text>
+</svg>`;
+const shapes = `<table><tr><th>Shape</th><th>Means</th><th>Example</th></tr>
+<tr><td>Oval</td><td>Start or end</td><td>Start</td></tr>
+<tr><td>Rectangle</td><td>Do something (an action)</td><td>Light ON</td></tr>
+<tr><td>Diamond</td><td>A question with yes / no (a decision)</td><td>Is it dark?</td></tr>
+<tr><td>Arrow</td><td>What comes next</td><td>→</td></tr></table>`;
+const cardStyle = 'display:inline-flex;align-items:center;justify-content:center;vertical-align:top;box-sizing:border-box;width:160px;height:76px;margin:4px;padding:8px;border:2px dashed #0b3d91;border-radius:10px;text-align:center;font-weight:800;font-size:17px';
+const commandCards = ['⬆️ FORWARD 1 step', '↪️ TURN LEFT', '↩️ TURN RIGHT', '✋ PICK UP', '👐 PUT DOWN', '🔁 REPEAT ___ times', '❓ IF wall in front', '⏹️ STOP']
+  .map((t) => `<span style="${cardStyle}">${t}</span>`).join('');
+const thinking = {
+  slug: 'thinking-like-a-robot', kicker: 'Stage 1A · Start (unplugged)', title: 'Thinking Like a Robot',
+  objective: 'I can explain how a robot senses, thinks and acts, and write exact steps and a flowchart that a robot could follow.',
+  about: 'Before we touch a computer, we become robots. A robot <b>senses</b> the world (eyes → cameras and sensors), <b>thinks</b> (brain → a program on a board such as the Arduino) and <b>acts</b> (hands and legs → motors, lights and buzzers). A robot does <b>exactly</b> what its program says, nothing more. In two sessions you will play robot and programmer, find bugs in instructions, and draw your first flowchart: the plan for a night lamp you will build later this year.',
+  learn: ['<b>Sense → think → act</b>: the three parts of every robot', 'An <b>algorithm</b>: exact steps in the right order', 'A <b>bug</b>: a mistake in the steps; <b>debugging</b>: finding and fixing it', '<b>Repeat</b> (a loop) and <b>if</b> (a decision)', 'A <b>flowchart</b>: start/end, action, question, arrows'],
+  applied: 'Every program is planned like this first: engineers draw flowcharts for lifts, traffic lights, washing machines and robots.',
+  realLife: 'An automatic door senses you (a sensor), thinks (“is someone there?”) and acts (a motor opens it).',
+  funFact: 'The word “robot” comes from the Czech word <i>robota</i>, meaning hard work. It was first used in a play in 1920.',
+  kit: ['Chalk or masking tape to draw a 5 × 5 grid of big squares on the floor (or use the floor tiles)', 'A school bag or a soft toy as the “treasure”', 'Command cards (print the page below and cut them out), a few per group', 'Paper and pencils for flowcharts', 'Optional: pictures of a fan, an automatic door, a robot vacuum, a calculator, a street light, a remote-control car'],
+  sessions: [
+    {
+      title: 'Session 1: sense, think, act',
+      say: 'Hook: is a ceiling fan a robot? An automatic door? A robot vacuum? Vote with thumbs up or down, then let\'s find out what makes something a robot.',
+      steps: [
+        '<b>Our body is a robot.</b> Point to the parts you use to <b>sense</b> (eyes, ears, skin), to <b>think</b> (brain) and to <b>act</b> (hands, legs, voice). Robots have the same three parts: sensors, a controller board, and motors, lights or buzzers.',
+        '<b>Robot or not?</b> For each picture, ask: does it sense? Does it think (decide by itself)? Does it act? A fan only acts when you press the switch, so it is a machine. An automatic door senses, decides and acts, so it is a simple robot. Sort the pictures into two groups.',
+        '<b>The human robot game.</b> Draw a 5 × 5 grid on the floor. One child is the robot, standing in a corner. Put the treasure in another square. The robot\'s eyes stay open (safety!) but it only does what the command cards say, exactly, one card at a time.',
+        'In groups of three: a <b>programmer</b> lays down command cards in a line, the <b>robot</b> follows them, and a <b>checker</b> watches. Did the robot reach the treasure and pick it up? If not, there is a <b>bug</b>: find the card that is wrong and fix it. That is <b>debugging</b>.',
+        'Rule for robots: if a step is not on a card, the robot does not do it. “Go to the bag” is not allowed: robots need exact steps. Swap jobs so everyone is the robot once.',
+        'Shorter program: lay down FORWARD 1 four times in a row. Can one card do the same? Use <b>REPEAT 4 times</b> with FORWARD 1 inside it. That is a <b>loop</b>.',
+        'Add a <b>sensor</b>: the robot holds one hand out in front. Put a chair in the way. New card: <b>IF wall in front → TURN RIGHT</b>. The robot now decides by itself. That is how a robot vacuum avoids your sofa.',
+        'Exit question: name one thing a robot can sense, one way it can think, and one way it can act.',
+      ],
+    },
+    {
+      title: 'Session 2: algorithms and flowcharts',
+      say: 'Hook: tell your partner how to brush their teeth, step by step. Your partner must do exactly what you say, in the air. Did you forget to put toothpaste on, or to open the tap?',
+      steps: [
+        '<b>An algorithm is a list of exact steps in the right order.</b> Write the algorithm for making a glass of lemonade (or a cup of tea) in 6 to 8 steps.',
+        '<b>Spot the bug:</b> swap your list with another group. They read it aloud, step by step, and act it out. If the steps are in the wrong order (stir before adding sugar?) or a step is missing, it is a bug. Fix it together.',
+        '<b>Flowchart shapes:</b> learn the four shapes in the table below. An oval starts and ends; a rectangle does something; a diamond asks a yes / no question; arrows show what comes next.',
+        'Together on the board, draw the flowchart for <b>crossing the road</b>: Start → Look both ways → is a vehicle coming? Yes → wait, and go back to looking. No → cross → End.',
+        'Now look at the <b>night lamp</b> flowchart below. Follow it with your finger: read the sensor, ask “is it dark?”, switch the light on or off, and go back to the top. It never ends: robots repeat their program for ever. You will build this lamp with a real light sensor in the Night Lamp lesson.',
+        'Your turn, in pairs: draw the flowchart for an <b>automatic door</b> (sense: is someone near? act: open, wait, close) or a <b>doorbell</b> (sense: is the button pressed? act: ring). Use the four shapes.',
+        'Show your flowchart to another pair. They “run” it with their finger. Does it work for both answers, yes and no? Does it go back to the start?',
+        'Exit ticket: which part of your flowchart is the <b>sense</b>, the <b>think</b> and the <b>act</b>? Write S, T and A next to the shapes.',
+      ],
+    },
+  ],
+  extraSections: `<section><h2>Flowchart shapes</h2>${shapes}</section>
+<section><h2>Flowchart: a night lamp</h2><p>The sensor is the <b>sense</b>, the diamond is the <b>think</b>, the light is the <b>act</b>, and the long arrow back to the top is the <b>loop</b>.</p>${nightLampFlowchart}</section>
+<section><h2>Command cards (print and cut out)</h2><p class="small">Print 3 copies per group. Leave the blank in REPEAT for the programmer to write a number.</p><div>${commandCards}</div></section>`,
+  challenges: ['Make the shortest program that gets the robot to the treasure and back to the start.', 'Write a program with a bug in it on purpose. Can another group find it?', 'Draw a flowchart for a smart dustbin: hand near → open the lid, wait, close.', 'Invent a new command card your robot needs. What would it sense or do?'],
+  misconceptions: [
+    ['A robot must look like a person.', 'Most robots are boxes with sensors and motors: doors, vacuums, factory arms, cars.'],
+    ['The robot will understand what I mean.', 'It does exactly what the steps say. “Go to the bag” means nothing to it; FORWARD 1, TURN LEFT does.'],
+    ['A flowchart ends when the job is done once.', 'Robots usually loop for ever: the night lamp checks the light again and again.'],
+    ['A bug means I am bad at coding.', 'Every programmer writes bugs. Finding them (debugging) is a normal, important skill.'],
+  ],
+  footer: 'Part of CODE AI Level 1, Stage 1A, built with BlockML Studio. <a href="../">Stage 1A robotics</a> · <a href="../../">All lessons</a>',
+};
+write(thinking.slug, 'index.html', unpluggedPage(thinking));
+
 // The Stage 1A robotics strand in teaching order, with the Fundamental Robotics lessons it reuses.
 const reuse = (slug, kicker, title, objective) => ({ href: `../robotics/${slug}/`, kicker, title, objective });
 const by = (slug) => cards.find((c) => c.slug === slug);
 const strand = [
+  { slug: thinking.slug, kicker: 'Stage 1A · Start (unplugged, 2 sessions)', title: thinking.title, objective: thinking.objective },
   reuse('r1-led-blink', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'LED Blinking', 'Your first real program controlling a physical LED.'),
   reuse('r2-traffic-light', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'Traffic Light System', 'Control 3 LEDs in the correct real-world sequence.'),
   by('push-button'), by('colour-mixer'), by('buzzer-piano'),
@@ -486,7 +566,8 @@ const strand = [
   by('waving-robot'), by('animatronic-face'), by('railway-crossing'), by('weather-dial'),
   by('smile-light'), by('voice-light'), by('hand-flag'),
 ];
-const intro = `<section><h2>Stage 1A robotics: three modules</h2><ul>
+const intro = `<section><h2>Stage 1A robotics: a start and three modules</h2><ul>
+<li><b>Start: Thinking Like a Robot</b> (2 sessions, unplugged): sense, think and act; exact steps, bugs, loops and flowcharts, with no computer.</li>
 <li><b>Inputs and outputs</b> (8 sessions): lights, a button, colours, music, a light sensor and a knob.</li>
 <li><b>Moving parts</b> (5 sessions): servos and cardboard mechanisms: a waving robot, a face with feelings, a lever gate, a weather dial.</li>
 <li><b>AI + robot</b> (4 sessions): the AI from the games controls real parts: a smile, a voice and a raised hand. The last session is your own AI robot: plan, build, test, show.</li></ul>

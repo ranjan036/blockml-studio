@@ -241,6 +241,32 @@ ${TEACHER_NOTE(card.slug)}</section>` : ''}
 </main>${OPEN_SCRIPT.replace("'../../editor", "'../../../editor")}</body></html>`;
 }
 
+/**
+ * An unplugged lesson (no computer, no project): objective, about, the sessions as steps,
+ * extra sections (diagrams, printable cards), challenges and teacher notes. A section headed
+ * "Common misconceptions" is left out of the student booklets.
+ */
+export function unpluggedPage(card) {
+  return `${HEAD(card.title)}<body>
+<header><div class="wrap">
+<div class="kicker">${esc(card.kicker)}</div>
+<h1>${esc(card.title)}</h1>
+<p class="objective">“${esc(card.objective)}”</p>
+</div></header>
+<main>
+<section><h2>What it's about</h2><p>${card.about}</p>
+<h3>Students learn</h3>${list(card.learn)}
+<div class="grid2"><div><h3>Where it's applied</h3><p>${card.applied}</p></div><div><h3>Real-life example</h3><p>${card.realLife}</p></div></div>
+<p class="say"><b>Fun fact:</b> ${card.funFact}</p></section>
+<section><h2>You need</h2>${list(card.kit)}<p class="small">No computer needed: this lesson is unplugged.</p></section>
+${card.sessions.map((s) => `<section><h2>${esc(s.title)}</h2>${s.say ? `<p class="say">${s.say}</p>` : ''}${steps(s.steps)}</section>`).join('\n')}
+${card.extraSections || ''}
+<section><h2>Challenges</h2>${list(card.challenges)}</section>
+${card.misconceptions ? `<section><h2>Common misconceptions</h2><table><tr><th>Students think</th><th>Help them see</th></tr>${card.misconceptions.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></section>` : ''}
+<p class="small">${card.footer}</p>
+</main></body></html>`;
+}
+
 /** The robotics sessions index. */
 export function roboticsIndexPage(cards, extra = '', head = {}) {
   const { title = 'Robotics sessions', kicker = 'BlockML Studio · CODE AI Core Curriculum · Sessions 42–51', h1 = 'Fundamental Robotics',

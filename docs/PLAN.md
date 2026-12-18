@@ -1381,3 +1381,20 @@ linked from `/lessons/`). Teacher answers group `stage-1b` (10, order 2.6).
 
 **Waiting on the user:** a real 2WD car test (turn timing, stall speed, line sensor height);
 camera test of Hand-Sign Driver and the sorter arm.
+
+### 15.34 Stage 1A start: Thinking Like a Robot (unplugged), stage booklets (2026-12-19)
+
+- **Thinking Like a Robot** (`/lessons/stage-1a/thinking-like-a-robot/`, 2 sessions, no
+  computer): sense → think → act (our body, robot or not?), the human robot game on a 5 × 5
+  floor grid with command cards (programmer / robot / checker, bugs and debugging, REPEAT as a
+  loop, IF wall in front as a sensor), algorithms (lemonade, spot the bug), flowchart shapes,
+  crossing the road, the night-lamp flowchart (an SVG; built later in R7), pairs draw an
+  automatic door or doorbell. Printable command cards on the page; a "Common
+  misconceptions" table for teachers (left out of booklets). New template
+  `unpluggedPage(card)` in lesson-pages.mjs. First in the Stage 1A index (16 lessons).
+- **Stage booklets** (`build-booklets.mjs`, `ONLY=` filter): Level 1 Stage 1A (Start, games
+  1/3/4, AI 1/3/5/7/20, robotics strand; 24 lessons, 71 pages) and Stage 1B (games 2/5-8,
+  AI 9/11/8/21, robotics strand; 23 lessons, 77 pages). Old course session numbers removed.
+  `booklets/` is gitignored.
+- Browser test stage1a-e2e 30/30 (index of 16; the unplugged page has both sessions, the
+  flowchart and the cards).
