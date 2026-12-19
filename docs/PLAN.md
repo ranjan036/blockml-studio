@@ -1422,3 +1422,26 @@ linked from `/lessons/`). Stage 2A = Class 7 by default.
 - Tests: browser `stage2a-e2e.mjs` 18/18 with the real Text AI (trains in the page; answers
   through the VM's QUESTION/ANSWER events); save-to-board refuses both with the reason;
   teacher-api 5 groups.
+
+### 15.36 Level 2 Stage 2B: AI controls a robot, and the rest of Level 2 (2026-12-19)
+
+`/lessons/stage-2b/` (builder `extensions/starters/build-stage2b.mjs`, after build-stage2a).
+Stage 2B = Class 8 by default. Sessions 1–30 (computed, checked) + catch-up + Level 2 check.
+
+- **Plan:** Sentinel (Weeks 18–20), AI controls a robot 1 (Hand-Follow Camera, AI 6 AprilTag
+  tracker), Clean City (21–23), Guide Bot (24–26), Rescue Alert (27–29), AI 19 + AI 20,
+  Mars Rover (30–32, Week 33 two sessions), AI controls a robot 2 (Voice-Driven Rover 2,
+  Card-Coded Rover 2), capstone (Week 34, Week 35 three sessions, Week 36 showcase).
+- **Hand-Follow Camera:** wrist x/y → map → pan 9 / tilt 10, move = gain × (target − now),
+  gain 0.3; no hand → 90°, eye LED 7. Bug: gain 2.2 (oscillates).
+- **Voice-Driven Rover:** a state machine (stopped / forward / back / left / right), words
+  from the Voice AI (listen only for five words), millis() timers per state (forward stops
+  after 3 s without a new word, turns 0.35 s, back 1 s), HC-SR04 9/10 brakes under 15 cm.
+  Bug: "forward" does not restart its timer.
+- **Card-Coded Rover:** AprilTags 1–4 = steps added to the list `program`, 5 runs it (repeat
+  length, My Block `do step`), 6 clears; waits until the card is gone. Printable card
+  layout on the page. Bug: no wait-until-gone.
+- Teacher answers group `stage-2b` (3, order 2.9). Booklet Level 2 Stage 2B (25 lessons, 81
+  pages); the booklet builder reads 2A and 2B modules from the stage pages.
+- Tests: browser `stage2b-e2e.mjs` 17/17 (hands and tags scripted through the vision runtime,
+  `v.codes`; voice through `window.__blockmlVoice`); unit 286.

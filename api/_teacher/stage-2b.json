@@ -1,0 +1,27 @@
+{
+ "name": "Stage 2B AI controls a robot (Level 2)",
+ "order": 2.9,
+ "items": [
+  {
+   "slug": "hand-follow-camera",
+   "title": "Stage 2B · AI controls a robot · Hand-Follow Camera",
+   "url": "/lessons/stage-2b/hand-follow-camera/",
+   "symptom": "The head shakes wildly from side to side and never settles, even when your hand is still.",
+   "answer": "The gain is <b>2.2</b>: each step jumps more than twice the gap, past the target and back, further each time. A gain below 1 (like 0.3) moves part of the way and settles."
+  },
+  {
+   "slug": "voice-rover",
+   "title": "Stage 2B · AI controls a robot · Voice-Driven Rover",
+   "url": "/lessons/stage-2b/voice-rover/",
+   "symptom": "“Left”, “right” and “back” work, but “forward” only makes the car twitch and stop at once.",
+   "answer": "For “forward” the program changes the state but does not reset <b>since</b> to millis, so <b>time</b> is already more than 3000 and the safety timer stops the car at once. Every state change must restart its timer."
+  },
+  {
+   "slug": "card-coded-rover",
+   "title": "Stage 2B · AI controls a robot · Card-Coded Rover",
+   "url": "/lessons/stage-2b/card-coded-rover/",
+   "symptom": "Holding up card 1 for a couple of seconds adds “1” to the program again and again: five, six, seven times.",
+   "answer": "The <b>wait until number of tags seen = 0</b> is missing, so the loop adds the same card every 0.1 s while it is in view. Wait until the card is gone before reading another."
+  }
+ ]
+}

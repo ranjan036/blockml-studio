@@ -1,5 +1,5 @@
 // Builds one printable STUDENT booklet (PDF) per course from the lesson pages:
-//   Level 1 Stage 1A and Stage 1B (games + AI + robotics for one school year each), Level 2 Stage 2A,
+//   Level 1 Stage 1A and Stage 1B (games + AI + robotics for one school year each), Level 2 Stage 2A and 2B,
 //   Games (Sessions 2-17), AI sessions (18-37), Fundamental Robotics (42-51),
 //   Intermediate Robotics (Bridge + Weeks 1-36).
 // Teacher-only parts are left out: "Common misconceptions" tables, links to the
@@ -84,16 +84,18 @@ function courses() {
     ['Part 3: Robotics', 'Sensors that notice the world, then your own two-wheel robot car: squares, dances, remote control, line following and avoiding obstacles. Last, AI drives the car and sorts apples with a servo arm.', strand('stage-1b')]);
   const roboticsStart = beforeYouStart(roboticsIndex);
   // Stage 2A: modules as the stage page lists them ("Stage 2A · Session 5 · Module 2: Project 1: Blink & Beat").
-  const stage2a = (() => {
-    const html = read('stage-2a/index.html');
+  const stageFromPage = (stage) => {
+    const html = read(`${stage}/index.html`);
     const groups = [];
     for (const m of html.matchAll(/<div class="kicker"[^>]*>([^<]*Module (\d+): ([^<]*))<\/div>\s*<h2><a href="([^"]+)"[^>]*>[\s\S]*?<\/a><\/h2><p class="small">([\s\S]*?)<\/p>/g)) {
       const [, , num, name, href, about] = m;
       if (!groups[num]) groups[num] = [`Module ${num}: ${name.replace(/&amp;/g, '&')}`, about, []];
-      groups[num][2].push(lesson(href.replace(/\/$/, '').replace(/^\.\.\//, '').replace(/^(?!advanced\/|ai\/)/, 'stage-2a/')));
+      groups[num][2].push(lesson(href.replace(/\/$/, '').replace(/^\.\.\//, '').replace(/^(?!advanced\/|ai\/)/, `${stage}/`)));
     }
     return parts(...groups.filter(Boolean));
-  })();
+  };
+  const stage2a = stageFromPage('stage-2a');
+  const stage2b = stageFromPage('stage-2b');
 
   return [
     { file: 'CODE-AI-Level-1-Stage-1A-Student-Booklet.pdf', name: 'Level 1 · Stage 1A: My first circuits', kicker: 'CODE AI Level 1 (Explorer) · Stage 1A · Class 5',
@@ -102,6 +104,8 @@ function courses() {
       blurb: 'Bigger games, AI you train yourself, sensors, and your own robot car that drives by itself and obeys your hand signs.', lessons: stage1b, before: roboticsStart },
     { file: 'CODE-AI-Level-2-Stage-2A-Student-Booklet.pdf', name: 'Level 2 · Stage 2A: From blocks to real code', kicker: 'CODE AI Level 2 (Creator) · Stage 2A · Class 7',
       blurb: 'Arduino C++ behind every block, sensors for farms, health, homes and cars, chat and sentiment AI, and AI that controls real parts.', lessons: stage2a, before: beforeYouStart(advIndex) },
+    { file: 'CODE-AI-Level-2-Stage-2B-Student-Booklet.pdf', name: 'Level 2 · Stage 2B: Robots that decide', kicker: 'CODE AI Level 2 (Creator) · Stage 2B · Class 8',
+      blurb: 'State machines and timers, projects for safety, cities, health and rescue, the Mars Rover mission, AI that controls robots, and your own invention.', lessons: stage2b, before: beforeYouStart(advIndex) },
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',
