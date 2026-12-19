@@ -1398,3 +1398,27 @@ camera test of Hand-Sign Driver and the sorter arm.
   `booklets/` is gitignored.
 - Browser test stage1a-e2e 30/30 (index of 16; the unplugged page has both sessions, the
   flowchart and the cards).
+
+### 15.35 Level 2 Stage 2A: a 32-session year and two AI + robot lessons (2026-12-19)
+
+`/lessons/stage-2a/` (builder `extensions/starters/build-stage2a.mjs`, after build-stage1b;
+linked from `/lessons/`). Stage 2A = Class 7 by default.
+
+- **Plan (sessions 1–29, then catch-up, Stage 2A check, showcase):** Bridge 1–3, Week 1,
+  Weeks 3–4 (Blink & Beat), Weeks 5–7 (AgriBot), AI 12–14, Weeks 8–10 (Health Guard), Weeks
+  11–13 (Smart Home Hub), AI 15–18, Weeks 14–17 (Park Assist; Weeks 15+16 are one session for
+  Stage 1B graduates, who already built a car), Mood Lamp, Talk to Your Smart Home (3
+  sessions). Week 2 (traffic light, a third time for Level 1 children) is only for newcomers.
+  The index computes the session numbers and checks they add up to 29.
+- **Mood Lamp:** Text AI trained on starter sentences (Happy / Sad / Angry, 10 each; T opens
+  the trainer) → RGB LED on 3/5/6 + servo mouth on 9 (the Servo library takes PWM on 9/10);
+  < 60% sure → white "not sure". Bug: sure > 60.
+- **Talk to Your Smart Home** (end-of-stage project): the Week 13 hub (LDR A0, thermistor A1,
+  light 8, fan 9) gets modes auto / on / off; a second script asks for a sentence, the Text AI
+  (5 commands, 8 starter sentences each) changes the mode, < 70% sure → asks again. Test
+  table, little brain vs big brain challenge. Bug: if checks "Lights off".
+- Teacher answers group `stage-2a` (2, order 2.8). Booklet `CODE-AI-Level-2-Stage-2A-Student-
+  Booklet.pdf` (28 lessons, 83 pages; modules read from the stage page).
+- Tests: browser `stage2a-e2e.mjs` 18/18 with the real Text AI (trains in the page; answers
+  through the VM's QUESTION/ANSWER events); save-to-board refuses both with the reason;
+  teacher-api 5 groups.

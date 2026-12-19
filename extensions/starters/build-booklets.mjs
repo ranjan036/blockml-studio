@@ -1,5 +1,5 @@
 // Builds one printable STUDENT booklet (PDF) per course from the lesson pages:
-//   Level 1 Stage 1A and Stage 1B (games + AI + robotics for one school year each),
+//   Level 1 Stage 1A and Stage 1B (games + AI + robotics for one school year each), Level 2 Stage 2A,
 //   Games (Sessions 2-17), AI sessions (18-37), Fundamental Robotics (42-51),
 //   Intermediate Robotics (Bridge + Weeks 1-36).
 // Teacher-only parts are left out: "Common misconceptions" tables, links to the
@@ -62,7 +62,7 @@ function courses() {
     .map((m) => m[1].replace(/\/$/, '')).filter((h) => h !== 'thinking-like-a-robot').map((h) => lesson(h.startsWith('../') ? h.slice(3) : `${stage}/${h}`));
   const game = (n) => lesson(listDirs('.', new RegExp(`^game${n}-`))[0]);
   const aiSession = (n) => lesson(`ai/${listDirs('ai', new RegExp(`^ai${String(n).padStart(2, '0')}-`))[0]}`);
-  const part = (title, text) => `<section><div class="kicker">${title.split(':')[0]}</div><h2>${title.split(': ')[1]}</h2><p>${text}</p></section>`;
+  const part = (title, text) => `<section><div class="kicker">${title.split(':')[0]}</div><h2>${title.split(': ').slice(1).join(': ')}</h2><p>${text}</p></section>`;
   // In a stage booklet the old course session numbers mean nothing: "Robotics 1 · Session 42" → "Robotics 1";
   // a lesson's own sessions count from 1 ("Session 45: …", "Session 46: …" → Session 1, Session 2), one session → "In class".
   const renumber = (l) => {
@@ -83,12 +83,25 @@ function courses() {
     ['Part 2: Train your own AI', 'Teach the computer with your own examples: objects, hand signs and your voice. Then a game where AI decides who to save.', [aiSession(9), aiSession(11), aiSession(8), aiSession(21)]],
     ['Part 3: Robotics', 'Sensors that notice the world, then your own two-wheel robot car: squares, dances, remote control, line following and avoiding obstacles. Last, AI drives the car and sorts apples with a servo arm.', strand('stage-1b')]);
   const roboticsStart = beforeYouStart(roboticsIndex);
+  // Stage 2A: modules as the stage page lists them ("Stage 2A · Session 5 · Module 2: Project 1: Blink & Beat").
+  const stage2a = (() => {
+    const html = read('stage-2a/index.html');
+    const groups = [];
+    for (const m of html.matchAll(/<div class="kicker"[^>]*>([^<]*Module (\d+): ([^<]*))<\/div>\s*<h2><a href="([^"]+)"[^>]*>[\s\S]*?<\/a><\/h2><p class="small">([\s\S]*?)<\/p>/g)) {
+      const [, , num, name, href, about] = m;
+      if (!groups[num]) groups[num] = [`Module ${num}: ${name.replace(/&amp;/g, '&')}`, about, []];
+      groups[num][2].push(lesson(href.replace(/\/$/, '').replace(/^\.\.\//, '').replace(/^(?!advanced\/|ai\/)/, 'stage-2a/')));
+    }
+    return parts(...groups.filter(Boolean));
+  })();
 
   return [
     { file: 'CODE-AI-Level-1-Stage-1A-Student-Booklet.pdf', name: 'Level 1 · Stage 1A: My first circuits', kicker: 'CODE AI Level 1 (Explorer) · Stage 1A · Class 5',
       blurb: 'Games, AI and robotics for one school year: make games, use AI that is already trained, and build your first circuits and moving machines.', lessons: stage1a, before: roboticsStart },
     { file: 'CODE-AI-Level-1-Stage-1B-Student-Booklet.pdf', name: 'Level 1 · Stage 1B: Robots that sense and move', kicker: 'CODE AI Level 1 (Explorer) · Stage 1B · Class 6',
       blurb: 'Bigger games, AI you train yourself, sensors, and your own robot car that drives by itself and obeys your hand signs.', lessons: stage1b, before: roboticsStart },
+    { file: 'CODE-AI-Level-2-Stage-2A-Student-Booklet.pdf', name: 'Level 2 · Stage 2A: From blocks to real code', kicker: 'CODE AI Level 2 (Creator) · Stage 2A · Class 7',
+      blurb: 'Arduino C++ behind every block, sensors for farms, health, homes and cars, chat and sentiment AI, and AI that controls real parts.', lessons: stage2a, before: beforeYouStart(advIndex) },
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',

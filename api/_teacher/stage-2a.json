@@ -1,0 +1,20 @@
+{
+ "name": "Stage 2A AI + robot (Level 2)",
+ "order": 2.8,
+ "items": [
+  {
+   "slug": "mood-lamp",
+   "title": "Stage 2A · AI + robot · Mood Lamp",
+   "url": "/lessons/stage-2a/mood-lamp/",
+   "symptom": "The lamp says “I am not sure” even when the AI is 95% sure, and it only shows colours when the AI is guessing.",
+   "answer": "The check is <b>sure &gt; 60</b>, so a sure AI gives the white “not sure” light. It should be <b>sure &lt; 60</b>: white only when the AI is unsure."
+  },
+  {
+   "slug": "talk-to-smart-home",
+   "title": "Stage 2A · End-of-stage project · Talk to Your Smart Home",
+   "url": "/lessons/stage-2a/talk-to-smart-home/",
+   "symptom": "“Switch off the light” shows the command <b>Light off</b> on the stage, but the light stays on.",
+   "answer": "The if checks for <b>Lights off</b> (with an s), but the class is called <b>Light off</b>, so it never matches. The label and the text in the if must be exactly the same."
+  }
+ ]
+}
