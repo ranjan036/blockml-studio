@@ -43,7 +43,8 @@ const NAMES = {
   looks_size: 'size', looks_costumenumbername: 'costume number', looks_backdropnumbername: 'backdrop number', sound_volume: 'volume',
   operator_join: 'join', operator_letter_of: 'letter of', operator_length: 'length of', operator_contains: 'contains?',
   data_listcontents: 'a whole list as a value', control_create_clone_of: 'create clone', control_delete_this_clone: 'delete this clone',
-  control_start_as_clone: 'when I start as a clone', event_whenkeypressed: 'when key pressed', event_whenthisspriteclicked: 'when this sprite clicked',
+  control_start_as_clone: 'when I start as a clone', blockmlArduino_logValue: 'log … as … (data logger)',
+  blockmlArduino_clearLog: 'clear the data log', blockmlArduino_logRows: 'rows in data log', event_whenkeypressed: 'when key pressed', event_whenthisspriteclicked: 'when this sprite clicked',
 };
 export function blockLabel(opcode) {
   if (NAMES[opcode]) return NAMES[opcode];

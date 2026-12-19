@@ -258,6 +258,7 @@ export function generate(blocks, { variables = {} } = {}) {
         usesDistance = true;
         return { code: `readDistanceCm(${pinExpr(b, 'TRIG').code}, ${pinExpr(b, 'ECHO').code})`, float: true };
       case EXT + 'connected': return { code: 'true' };
+      case EXT + 'logRows': return { code: '0 /* the data log is kept by the computer */' };
       default:
         if (b.opcode.includes('_menu_') && b.fields) return literal(Object.values(b.fields)[0].value);
         notes.push(b.opcode);
@@ -417,6 +418,13 @@ export function generate(blocks, { variables = {} } = {}) {
         return [`${p}servo${pinCode(n)}.write(${value(b, 'ANGLE').code});`];
       }
       case EXT + 'stopAll': return [`${p}// (all outputs off: only needed in Studio)`];
+      case EXT + 'logValue': {
+        // The data log is a table the computer keeps; on its own the board can print the value.
+        usesSerial = true;
+        const name = String(value(b, 'NAME').code).replace(/^"|"$/g, '');
+        return [`${p}Serial.print("${name.replace(/"/g, '')}="); Serial.println(${value(b, 'VALUE').code});  // the data log is kept by the computer`];
+      }
+      case EXT + 'clearLog': return [`${p}// (clear the data log: on the computer)`];
       default:
         notes.push(b.opcode);
         return [`${p}// "${blockName(b.opcode)}" has no Arduino version`];

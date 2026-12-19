@@ -26,6 +26,10 @@ export const ard = {
   distance: (trig, echo) => op('blockmlArduino_distance', { TRIG: menu('pins', trig), ECHO: menu('pins', echo) }),
   millis: () => op('blockmlArduino_millis'),
   map: (value, a, b, c, d) => op('blockmlArduino_map', { VALUE: value, FROMLOW: a, FROMHIGH: b, TOLOW: c, TOHIGH: d }),
+  // Data logger: a table for the Python Lab.
+  log: (value, name) => ({ op: 'blockmlArduino_logValue', inputs: { VALUE: value, NAME: name } }),
+  clearLog: () => ({ op: 'blockmlArduino_clearLog' }),
+  logRows: () => op('blockmlArduino_logRows'),
 };
 export const repeat = (times, ...body) => ({ op: 'control_repeat', inputs: { TIMES: times }, substack: body });
 

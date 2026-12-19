@@ -42,6 +42,7 @@ export class BoardModel {
       this.reads = new Map(); // what the real board said last: key → value
       this.analogFromCar = new Set(); // analog pins the virtual car's line sensors set
       this.serial = [];
+      this.clearLog();
     } else {
       for (const o of this.outputs.values()) { o.level = 0; o.pwm = 0; }
       this.tones.clear();
@@ -117,6 +118,65 @@ export class BoardModel {
     this.serial.push(String(text));
     if (this.serial.length > 200) this.serial.splice(0, this.serial.length - 200);
   }
+
+  // ---- data logger: "log (value) as [name]" fills a table, one row per moment ----
+  clearLog() {
+    this.log = { columns: [], rows: [], current: null, start: null };
+  }
+
+  /** A name already in the current row starts a new row; every row starts with time_s. */
+  logValue(name, value, now) {
+    const log = this.log;
+    name = String(name).trim().replace(/[,\n\r"]/g, ' ') || 'value';
+    if (name === 'time_s') name = 'time';
+    if (log.start === null) log.start = now;
+    if (!log.current || Object.prototype.hasOwnProperty.call(log.current, name)) {
+      if (log.rows.length >= LOG_MAX_ROWS) return false;
+      log.current = { time_s: Math.round((now - log.start) / 10) / 100 };
+      log.rows.push(log.current);
+    }
+    if (!log.columns.includes(name)) log.columns.push(name);
+    log.current[name] = value;
+    return true;
+  }
+
+  /** The log as CSV text (what "Download CSV" saves and the Python Lab opens). */
+  logCsv() {
+    const cols = ['time_s', ...this.log.columns];
+    const cell = (v) => {
+      if (v === undefined || v === null) return '';
+      const s = String(v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return [cols.join(','), ...this.log.rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n') + '\n';
+  }
+}
+
+export const LOG_MAX_ROWS = 20000;
+export const LAB_URL = 'https://blockml.codeai.ltd/python.html';
+
+/** A Python Lab link that opens the log with a starter program (see BlockML src/python/share.js). */
+export async function labLink(csv, columns, base = LAB_URL) {
+  const values = columns.map((c) => JSON.stringify(c)).join(', ');
+  const code = `# Your sensor log from BlockML Studio, as a table.
+import pandas as pd
+import matplotlib.pyplot as plt
+
+log = pd.read_csv("sensor-log.csv")
+print(len(log), "readings over", log["time_s"].max(), "seconds")
+print(log.describe().round(1))
+
+log.plot(x="time_s", y=[${values}])
+plt.xlabel("time (seconds)")
+plt.title("My sensor log")
+plt.show()
+`;
+  const json = new TextEncoder().encode(JSON.stringify({ title: 'My sensor log', code, files: { 'sensor-log.csv': csv } }));
+  const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `${base}#lab=${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 }
 
 const CSS = `
@@ -154,6 +214,10 @@ const CSS = `
 @keyframes bml-ard-shake{0%{transform:translateX(-1px)}50%{transform:translateX(1px)}100%{transform:translateX(-1px)}}
 .bml-ard-empty{font-size:12px;color:#a5f3fc;padding:4px}
 .bml-ard-serial{border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+.bml-ard-log{border:1px solid #fcd34d;border-radius:8px;background:#fffbeb;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.bml-ard-log b{font-size:12px}
+.bml-ard-log code{font:11px/1.3 ui-monospace,Consolas,monospace;color:#334155;white-space:pre-wrap;word-break:break-all}
+.bml-ard-log .row{display:flex;gap:6px;flex-wrap:wrap}
 .bml-ard-serial h4{margin:0;padding:4px 8px;background:#f1f5f9;font-size:12px;display:flex;justify-content:space-between;align-items:center}
 .bml-ard-serial pre{margin:0;padding:6px 8px;height:90px;overflow:auto;font:12px/1.35 ui-monospace,Consolas,monospace;background:#0f172a;color:#d1fae5;white-space:pre-wrap}
 .bml-ard-modal{position:fixed;inset:0;z-index:610;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -233,7 +297,14 @@ export class Panel {
       el('button', { text: 'Save', title: 'Save to board: the program goes into the Arduino and runs without the computer', onclick: () => this.actions.save() }),
       el('button', { text: '–', title: 'Make smaller', onclick: () => this.root.classList.toggle('min') }),
       el('button', { text: '×', title: 'Hide (an Arduino block shows it again)', onclick: () => this.hide() }));
-    this.root = el('div', { class: 'bml-ard' }, head, el('div', { class: 'bml-ard-body' }, this.status, this.board, serialBox));
+    this.logInfo = el('b');
+    this.logLast = el('code');
+    this.logBox = el('div', { class: 'bml-ard-log' }, this.logInfo, this.logLast,
+      el('div', { class: 'row' },
+        el('button', { class: 'act', text: 'Download CSV', title: 'Save the table as sensor-log.csv', onclick: () => this.downloadLog() }),
+        el('button', { class: 'act', text: 'Open in Python Lab', title: 'Open the table in the BlockML Python Lab, with a program that draws it', onclick: () => this.openLog() }),
+        el('button', { class: 'act light', text: 'Clear', onclick: () => { this.model.clearLog(); this.render(); } })));
+    this.root = el('div', { class: 'bml-ard' }, head, el('div', { class: 'bml-ard-body' }, this.status, this.board, this.logBox, serialBox));
     this.drag(head);
     document.body.append(this.root);
     this.render();
@@ -323,9 +394,32 @@ export class Panel {
     this.parts.replaceChildren(...cards);
     this.sound(!real && !this.muted && this.visible ? buzzing : 0);
 
+    const log = m.log;
+    this.logBox.style.display = log.rows.length ? '' : 'none';
+    if (log.rows.length) {
+      const full = log.rows.length >= LOG_MAX_ROWS ? ' (full)' : '';
+      this.logInfo.textContent = `Data log · ${log.rows.length} row${log.rows.length === 1 ? '' : 's'}${full} · time_s, ${log.columns.join(', ')}`;
+      const last = log.rows[log.rows.length - 1];
+      this.logLast.textContent = `last: ${['time_s', ...log.columns].map((c) => `${c} ${last[c] ?? '–'}`).join(' · ')}`;
+    }
+
     const atBottom = this.serial.scrollTop + this.serial.clientHeight >= this.serial.scrollHeight - 4;
     this.serial.textContent = m.serial.join('\n');
     if (atBottom) this.serial.scrollTop = this.serial.scrollHeight;
+  }
+
+  downloadLog() {
+    const a = el('a', { href: URL.createObjectURL(new Blob([this.model.logCsv()], { type: 'text/csv' })), download: 'sensor-log.csv' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  async openLog() {
+    const url = await labLink(this.model.logCsv(), this.model.log.columns, window.__BLOCKML_LAB_URL || LAB_URL);
+    this.lastLabLink = url;
+    window.open(url, '_blank', 'noopener');
   }
 
   ledCard(pin, part, o) {

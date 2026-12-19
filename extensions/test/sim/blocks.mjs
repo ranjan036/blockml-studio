@@ -57,6 +57,8 @@ export function program(build, { extra } = {}) {
     listClear: (name) => add({ opcode: 'data_deletealloflist', fields: { LIST: { id: 'l_' + name, value: name } } }),
     listItem: (name, i) => add({ opcode: 'data_itemoflist', fields: { LIST: { id: 'l_' + name, value: name } }, inputs: { INDEX: inp(typeof i === 'string' && i.startsWith('b') ? i : txt(i)) } }),
     listLength: (name) => add({ opcode: 'data_lengthoflist', fields: { LIST: { id: 'l_' + name, value: name } } }),
+    log: (v, name) => add({ opcode: 'blockmlArduino_logValue', inputs: { VALUE: typeof v === 'string' && v.startsWith('b') ? { block: v, shadow: v } : inp(num(v)), NAME: inp(txt(name)) } }),
+    clearLog: () => add({ opcode: 'blockmlArduino_clearLog' }),
     keyPressed: () => add({ opcode: 'sensing_keypressed', inputs: {} }),
     say: (v) => add({ opcode: 'looks_say', inputs: { MESSAGE: inp(txt(v)) } }),
     repeatBy: (times, body) => add({ opcode: 'control_repeat', inputs: { TIMES: { block: times, shadow: times }, SUBSTACK: { block: seq(body) } } }),

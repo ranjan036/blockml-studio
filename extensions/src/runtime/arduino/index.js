@@ -377,6 +377,16 @@ export function createArduino(vm, { base }) {
       model.print(text);
       touch();
     },
+    /** Data logger (on the computer, real board or virtual): one value into the table. */
+    logValue(name, value) {
+      if (!model.logValue(name, value, performance.now()) && !model.serial.includes('The data log is full.')) model.print('The data log is full.');
+      touch();
+    },
+    clearLog() {
+      model.clearLog();
+      touch();
+    },
+    logRows: () => model.log.rows.length,
     /** Milliseconds since the green flag (like millis() since the board started). */
     millis: () => Math.floor(performance.now() - startTime),
     tone(pin, hz) {

@@ -109,6 +109,7 @@ export function indexPage(cards) {
 <section><div class="kicker" style="color:var(--navy)">Level 1 · Stage 1B (Class 6)</div><h2><a href="stage-1b/" style="color:inherit">Stage 1B robotics: robots that sense and move</a></h2><p class="small">A soil alarm and a smart dustbin, then your own two-wheel robot car: squares, a dance, remote control, a line follower, an obstacle-avoiding car, and AI that drives and sorts. 10 new projects plus four from Fundamental Robotics.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 2 · Stage 2A (Class 7)</div><h2><a href="stage-2a/" style="color:inherit">Stage 2A: from blocks to real code</a></h2><p class="small">A 32-session year: Arduino C++ behind every block, AgriBot, Health Guard, Smart Home and Park Assist, chat and sentiment AI, a Mood Lamp, and a smart home you can talk to.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 2 · Stage 2B (Class 8)</div><h2><a href="stage-2b/" style="color:inherit">Stage 2B: robots that decide</a></h2><p class="small">State machines and timers, Sentinel, Clean City, Guide Bot, Rescue Alert and the Mars Rover mission, AI that controls robots (a hand-following camera, a voice-driven rover, a card-coded rover), and your own invention.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 3 · Stage 3A (Class 9)</div><h2><a href="stage-3a/" style="color:inherit">Stage 3A: Python and data</a></h2><p class="small">Real Python in the BlockML Python Lab: basics to files, pandas tables and honest charts, the AI project cycle with a model tested fairly, privacy, and an Arduino data logger whose readings Python studies. Ends with a data story from your own sensors.</p></section>
 <section><div class="kicker" style="color:var(--navy)">9 months · after the Foundation course</div><h2><a href="advanced/" style="color:inherit">Intermediate Robotics</a></h2><p class="small">The CODE AI Robotics Curriculum: ten real-world robots and your own invention, 36 weekly sessions plus the Bridge Module, in blocks and real Arduino C++.</p></section>
 <section><h2>Printables</h2><p class="small"><a href="printables/vocabulary">AI Vocabulary Cards</a> (Example, Label, Train, Predict, Confidence) · For the Codes &amp; Cards blocks: <a href="printables/cards">recognition cards</a> · <a href="printables/tags">AprilTags</a> · <a href="printables/qr">QR codes</a></p></section>
 <p class="small"><a href="../editor">Open BlockML Studio</a></p></main></body></html>`;
@@ -240,6 +241,45 @@ ${TEACHER_NOTE(card.slug)}</section>` : ''}
 <section><h2>Challenges</h2>${list(card.challenges)}</section>
 <section><h2>Troubleshooting</h2>${list(card.troubleshoot)}</section>
 <p class="small">${card.footer || 'Part of the CODE AI Core Curriculum (Fundamental Robotics), built with BlockML Studio. <a href="../">Robotics sessions</a> · <a href="../../">All lessons</a>'}</p>
+</main>${OPEN_SCRIPT.replace("'../../editor", "'../../../editor")}</body></html>`;
+}
+
+const PY_PRE = 'background:#0f1e33;color:#e8f0ff;border-radius:10px;padding:12px 14px;overflow:auto;font:14px/1.5 Consolas,\'Courier New\',monospace;white-space:pre';
+
+/**
+ * A Python lesson (Level 3): the program opens in the BlockML Python Lab with its data
+ * (card.lab and card.bug.lab are Lab links), and is printed on the page for the booklet.
+ * card.files: [name, what it is] for each data file the program uses.
+ */
+export function pythonPage(card) {
+  return `${HEAD(card.title)}<body>
+<header><div class="wrap">
+<div class="kicker">${esc(card.kicker)}</div>
+<h1>${esc(card.title)}</h1>
+<p class="objective">“${esc(card.objective)}”</p>
+</div></header>
+<main>
+<section>
+<h2>Open the program</h2>
+<div class="buttons">
+<a class="btn ai" href="${card.lab}" target="_blank" rel="noopener">▶ Open in Python Lab</a>
+${card.bug ? `<a class="btn light" href="${card.bug.lab}" target="_blank" rel="noopener">🐞 Fix the bug</a>` : ''}
+${card.extraButtons || ''}
+</div>
+<p class="small">Opens in the BlockML Python Lab: real Python in the browser, nothing to install, and it works offline once opened. Press <b>Run</b> (or Ctrl+Enter). Your changes are kept on this computer; <b>Save .py</b> takes a copy home.${card.files && card.files.length ? ` The data file${card.files.length > 1 ? 's come' : ' comes'} with the program: ${card.files.map(([n, what]) => `<code>${esc(n)}</code> (${what})`).join(', ')}.` : ''}</p>
+</section>
+<section><h2>What it's about</h2><p>${card.about}</p>
+<h3>Students learn</h3>${list(card.learn)}
+<div class="grid2"><div><h3>Where it's applied</h3><p>${card.applied}</p></div><div><h3>Real-life example</h3><p>${card.realLife}</p></div></div>
+<p class="say"><b>Fun fact:</b> ${card.funFact}</p></section>
+<section><h2>The program</h2><pre style="${PY_PRE}">${esc(card.code.trimEnd())}</pre>${card.output ? `<h3>When you run it</h3><pre style="${PY_PRE};background:#f1f5fb;color:#0b2c5f">${esc(card.output.trimEnd())}</pre>` : ''}${card.codeNote ? `<p class="small">${card.codeNote}</p>` : ''}</section>
+${card.sessions.map((s) => `<section><h2>${esc(s.title)}</h2>${s.say ? `<p class="say">${s.say}</p>` : ''}${steps(s.steps)}</section>`).join('\n')}
+${card.extraSections || ''}
+${card.bug ? `<section><h2>🐞 Fix the bug</h2><p>${card.bug.symptom}</p>${list(card.bug.hints)}
+${TEACHER_NOTE(card.slug)}</section>` : ''}
+<section><h2>Challenges</h2>${list(card.challenges)}</section>
+${card.words ? `<section><h2>Python words in this lesson</h2><table>${card.words.map(([w, m]) => `<tr><td><code>${esc(w)}</code></td><td>${m}</td></tr>`).join('')}</table></section>` : ''}
+<p class="small">${card.footer}</p>
 </main>${OPEN_SCRIPT.replace("'../../editor", "'../../../editor")}</body></html>`;
 }
 

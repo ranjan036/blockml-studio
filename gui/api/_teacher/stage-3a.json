@@ -1,0 +1,160 @@
+{
+ "name": "Stage 3A Python and data (Level 3)",
+ "order": 3.1,
+ "items": [
+  {
+   "slug": "hello-python",
+   "title": "Stage 3A · Session 1 · Module 1: Python basics · Hello, Python!",
+   "url": "/lessons/stage-3a/hello-python/",
+   "symptom": "The program stops before printing anything and shows a red SyntaxError.",
+   "answer": "The text on line 2 has no closing quote mark: <code>print(\"Hello, Python!)</code>. Add <code>\"</code> before the bracket. Python reads the whole program before running it, so one slip stops everything."
+  },
+  {
+   "slug": "name-card",
+   "title": "Stage 3A · Session 2 · Module 1: Python basics · Variables and Input: Name Card",
+   "url": "/lessons/stage-3a/name-card/",
+   "symptom": "After typing the age, the program stops with <i>TypeError: can only concatenate str (not \"int\") to str</i>.",
+   "answer": "Line 2 is <code>age = input(…)</code>, so <code>age</code> is the text \"14\" and <code>age + 1</code> mixes text with a number. Wrap it: <code>age = int(input(\"How old are you? \"))</code>."
+  },
+  {
+   "slug": "unit-converter",
+   "title": "Stage 3A · Session 3 · Module 1: Python basics · Numbers and Maths: Unit Converter",
+   "url": "/lessons/stage-3a/unit-converter/",
+   "symptom": "0 °C comes out as 57.6 °F. Water freezes at 32 °F, so something is wrong.",
+   "answer": "The formula is written <code>c + 32 * 9 / 5</code>, so Python works out <code>32 * 9 / 5</code> first. The right order is <code>c * 9 / 5 + 32</code>. Testing with a value you know is how engineers catch this."
+  },
+  {
+   "slug": "river-watch",
+   "title": "Stage 3A · Session 4 · Module 1: Python basics · Decisions: River Watch",
+   "url": "/lessons/stage-3a/river-watch/",
+   "symptom": "At 8.5 m the program says only WARNING, never DANGER.",
+   "answer": "The tests are in the wrong order: <code>if level &gt;= 6</code> comes first, and 8.5 passes it, so the <code>elif level &gt;= 8</code> is never reached. Put the biggest test first."
+  },
+  {
+   "slug": "times-tables",
+   "title": "Stage 3A · Session 5 · Module 1: Python basics · Loops: Times Tables and Totals",
+   "url": "/lessons/stage-3a/times-tables/",
+   "symptom": "The times table stops at 9: the \"x 10\" line is missing.",
+   "answer": "<code>range(1, 10)</code> counts 1 to 9: the end number is never included. Use <code>range(1, 11)</code>. Being one off at the end of a loop is so common it has a name: an off-by-one error."
+  },
+  {
+   "slug": "guess-the-number",
+   "title": "Stage 3A · Session 6 · Module 1: Python basics · While Loops: Guess the Number",
+   "url": "/lessons/stage-3a/guess-the-number/",
+   "symptom": "The secret is 37. Guess 25 and the program says \"Too high!\", which is impossible.",
+   "answer": "The two messages are swapped: <code>if guess &gt; secret: print(\"Too low!\")</code>. Swap them back (or swap the &lt; and &gt;). Programs that run without an error can still be wrong, so test them."
+  },
+  {
+   "slug": "class-marks",
+   "title": "Stage 3A · Sessions 7–8 · Module 1: Python basics · Lists: Class Marks",
+   "url": "/lessons/stage-3a/class-marks/",
+   "symptom": "After Ankita joins with 81, the average jumps to 87.8: higher than almost everyone's mark.",
+   "answer": "The second average divides by <code>6</code>, a number typed in, but there are now 7 marks. Use <code>len(marks)</code> so the program counts for you. Avoid typing a count that can change."
+  },
+  {
+   "slug": "secret-code",
+   "title": "Stage 3A · Session 9 · Module 1: Python basics · Strings: Secret Code",
+   "url": "/lessons/stage-3a/secret-code/",
+   "symptom": "\"Meet at the zoo\" becomes \"phhw dw wkh }rr\": the z turned into a curly bracket.",
+   "answer": "Without <code>% 26</code>, z (25) + 3 = 28, which is past the alphabet, and <code>chr</code> gives \"}\". <code>(number + shift) % 26</code> wraps round: 28 % 26 = 2, which is c."
+  },
+  {
+   "slug": "robot-grid",
+   "title": "Stage 3A · Sessions 10–11 · Module 1: Python basics · Functions: Robot on a Grid",
+   "url": "/lessons/stage-3a/robot-grid/",
+   "symptom": "The program prints 8 on its own line, then \"Steps back home: None\".",
+   "answer": "The function <code>print</code>s the distance instead of <code>return</code>ing it. A function without return gives back <code>None</code>. Printing shows a value to people; returning hands it to the program."
+  },
+  {
+   "slug": "word-book",
+   "title": "Stage 3A · Session 12 · Module 1: Python basics · Dictionaries: Assamese Word Book",
+   "url": "/lessons/stage-3a/word-book/",
+   "symptom": "Looking up \"school\" stops the program with <i>KeyError: 'school'</i>.",
+   "answer": "The 🐞 version looks the word up straight away. Check first with <code>if word in words:</code> (or use <code>words.get(word, \"not known\")</code>)."
+  },
+  {
+   "slug": "score-keeper",
+   "title": "Stage 3A · Session 13 · Module 1: Python basics · Files: Score Keeper",
+   "url": "/lessons/stage-3a/score-keeper/",
+   "symptom": "Only the last player's score is ever listed: all the others vanish.",
+   "answer": "<code>open(\"scores.txt\", \"w\")</code> means write a new file: it wipes what was there. <code>\"a\"</code> (append) adds to the end."
+  },
+  {
+   "slug": "quiz-master",
+   "title": "Stage 3A · Session 14 · Module 1: Python basics · Mini Project: Quiz Master",
+   "url": "/lessons/stage-3a/quiz-master/",
+   "symptom": "Typing \"Brahmaputra \" (with a capital B and a space) is marked wrong.",
+   "answer": "The 🐞 version compares exactly what was typed. <code>.strip()</code> removes spaces at the ends and <code>.lower()</code> makes small letters, so both are the same text."
+  },
+  {
+   "slug": "first-charts",
+   "title": "Stage 3A · Session 15 · Module 2: Data, charts and the AI project cycle · Charts with Python",
+   "url": "/lessons/stage-3a/first-charts/",
+   "symptom": "The program stops at the bar chart with a ValueError about shapes.",
+   "answer": "There are 5 fruits but only 4 votes. A chart needs one value for every label: the two lists must be the same length."
+  },
+  {
+   "slug": "pandas-tables",
+   "title": "Stage 3A · Sessions 16–17 · Module 2: Data, charts and the AI project cycle · Tables with pandas: Our Class Survey",
+   "url": "/lessons/stage-3a/pandas-tables/",
+   "symptom": "The program stops with <i>KeyError: 'Sleep'</i>.",
+   "answer": "There is no column called <code>Sleep</code>; it is <code>sleep_hours</code>, in small letters. Column names must match exactly."
+  },
+  {
+   "slug": "asking-questions",
+   "title": "Stage 3A · Session 18 · Module 2: Data, charts and the AI project cycle · Asking Questions of Data",
+   "url": "/lessons/stage-3a/asking-questions/",
+   "symptom": "Class 8 seems to read far more than the others: over 50 books a month!",
+   "answer": "The 🐞 version uses <code>.sum()</code>: the total for the class, not the average. Class 8 has the most students, so its total is biggest. To compare groups of different sizes, use the mean."
+  },
+  {
+   "slug": "honest-charts",
+   "title": "Stage 3A · Session 19 · Module 2: Data, charts and the AI project cycle · Charts That Tell the Truth",
+   "url": "/lessons/stage-3a/honest-charts/",
+   "symptom": "Both charts now make Shop B look much dearer, including the one titled \"Honest\".",
+   "answer": "The right chart's axis starts at 97 (<code>right.set_ylim(97, 103)</code>), so it is misleading too. Bar charts must start at 0: <code>set_ylim(0, 110)</code>. Some bugs only a person checking the result can catch."
+  },
+  {
+   "slug": "will-it-rain",
+   "title": "Stage 3A · Sessions 20–21 · Module 2: Data, charts and the AI project cycle · The AI Project Cycle: Will It Rain Tomorrow?",
+   "url": "/lessons/stage-3a/will-it-rain/",
+   "symptom": "The test score always comes out exactly the same as the training score.",
+   "answer": "The 🐞 version \"tests\" on the training days: <code>accuracy(train, best_limit)</code>. That is like marking yourself with the answers you studied. Testing must use days the model never saw: <code>accuracy(test, best_limit)</code>."
+  },
+  {
+   "slug": "best-fit",
+   "title": "Stage 3A · Session 22 · Module 2: Data, charts and the AI project cycle · Predicting with a Line of Best Fit",
+   "url": "/lessons/stage-3a/best-fit/",
+   "symptom": "The program says the plant grows about 1.6 cm a day, but the chart shows about 0.6.",
+   "answer": "The 🐞 version swaps them: <code>np.polyfit(plant[\"height_cm\"], plant[\"day\"], 1)</code> fits \"days per cm\" instead of \"cm per day\". x (what you know) goes first, y (what you predict) second."
+  },
+  {
+   "slug": "privacy-fairness",
+   "title": "Stage 3A · Session 23 · Module 2: Data, charts and the AI project cycle · Data, Privacy and Fairness",
+   "url": "/lessons/stage-3a/privacy-fairness/",
+   "symptom": "The \"After\" list still has <code>roll_no</code>: the shared file still identifies every student.",
+   "answer": "Only <code>name</code> is dropped. A roll number identifies a student just as well as a name. Drop both: <code>survey.drop(columns=[\"name\", \"roll_no\"])</code>."
+  },
+  {
+   "slug": "data-logger",
+   "title": "Stage 3A · Session 24 · Module 3: Sensor data into Python · Sensor Data Logger",
+   "url": "/lessons/stage-3a/data-logger/",
+   "symptom": "The log should take a minute, but it is full after about 6 seconds: 60 rows, about 10 every second.",
+   "answer": "The <b>wait 1</b> block is missing from the repeat loop, so the 60 readings are taken as fast as possible. The wait sets the logging rate."
+  },
+  {
+   "slug": "plot-sensor-log",
+   "title": "Stage 3A · Session 25 · Module 3: Sensor data into Python · Plot Your Sensor Log",
+   "url": "/lessons/stage-3a/plot-sensor-log/",
+   "symptom": "It says it got dark at 120 seconds, but the chart clearly stays bright until about 7 minutes.",
+   "answer": "The 🐞 version tests the raw <code>light</code> column, so the single shadow at 120 s counts as \"dark\". Test the smoothed column: one odd reading cannot pull an average of 5 below 300."
+  },
+  {
+   "slug": "soil-rain-station",
+   "title": "Stage 3A · Sessions 26–27 · Module 3: Sensor data into Python · Soil and Rain Station",
+   "url": "/lessons/stage-3a/soil-rain-station/",
+   "symptom": "The per-minute table has 120 rows, one for every reading, instead of 10.",
+   "answer": "The 🐞 version uses <code>/</code>, so 125 s becomes minute 2.08333…, a different \"minute\" for every reading. <code>//</code> drops the remainder: 125 // 60 = 2, so readings 120–179 s share minute 2. (<code>.astype(int)</code> then makes 2.0 a whole number.)"
+  }
+ ]
+}

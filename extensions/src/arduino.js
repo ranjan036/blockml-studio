@@ -195,6 +195,26 @@
             blockType: Scratch.BlockType.BOOLEAN,
             text: 'real board connected?',
           },
+          { blockType: Scratch.BlockType.LABEL, text: 'Data logger (a table for Python)' },
+          {
+            opcode: 'logValue',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'log [VALUE] as [NAME]',
+            arguments: {
+              VALUE: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'light' },
+            },
+          },
+          {
+            opcode: 'clearLog',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'clear the data log',
+          },
+          {
+            opcode: 'logRows',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'rows in data log',
+          },
         ],
         menus: {
           pins: { acceptReporters: true, items: PINS },
@@ -308,6 +328,19 @@
 
     connected() {
       return !!board && board.connected();
+    }
+
+    logValue({ VALUE, NAME }) {
+      const v = typeof VALUE === 'number' || /^\s*-?\d+(\.\d+)?\s*$/.test(String(VALUE)) ? Scratch.Cast.toNumber(VALUE) : String(VALUE);
+      return withBoard((b) => b.logValue(String(NAME), v));
+    }
+
+    clearLog() {
+      return withBoard((b) => b.clearLog());
+    }
+
+    logRows() {
+      return board ? board.logRows() : 0;
     }
   }
 

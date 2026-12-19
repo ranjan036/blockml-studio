@@ -96,6 +96,7 @@ function courses() {
   };
   const stage2a = stageFromPage('stage-2a');
   const stage2b = stageFromPage('stage-2b');
+  const stage3a = stageFromPage('stage-3a');
 
   return [
     { file: 'CODE-AI-Level-1-Stage-1A-Student-Booklet.pdf', name: 'Level 1 · Stage 1A: My first circuits', kicker: 'CODE AI Level 1 (Explorer) · Stage 1A · Class 5',
@@ -106,6 +107,9 @@ function courses() {
       blurb: 'Arduino C++ behind every block, sensors for farms, health, homes and cars, chat and sentiment AI, and AI that controls real parts.', lessons: stage2a, before: beforeYouStart(advIndex) },
     { file: 'CODE-AI-Level-2-Stage-2B-Student-Booklet.pdf', name: 'Level 2 · Stage 2B: Robots that decide', kicker: 'CODE AI Level 2 (Creator) · Stage 2B · Class 8',
       blurb: 'State machines and timers, projects for safety, cities, health and rescue, the Mars Rover mission, AI that controls robots, and your own invention.', lessons: stage2b, before: beforeYouStart(advIndex) },
+    { file: 'CODE-AI-Level-3-Stage-3A-Student-Booklet.pdf', name: 'Level 3 · Stage 3A: Python and data', kicker: 'CODE AI Level 3 (Python Innovator) · Stage 3A · Class 9',
+      blurb: 'Real Python from the first program to files, pandas tables and honest charts, the AI project cycle, and Arduino sensor data that Python studies.', lessons: stage3a,
+      howTo: '<li>Your teacher gives you each program: it opens in the <b>BlockML Python Lab</b>, with its data. Press <b>Run</b>.</li><li>Your changes stay on your computer; <b>Save .py</b> takes a copy home. The data logger lessons open in BlockML Studio.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',
@@ -129,8 +133,8 @@ function bookletHtml(course, pages) {
       <p class="brand">CODE AI · BlockML Studio</p></div>`,
     `<div class="chunk"><main><section><h2>Contents</h2><ol class="toc">${toc}</ol></section>
       ${course.before || ''}
-      <section><h2>How to use this booklet</h2><ul><li>Your teacher will give you the project for each lesson; open it in BlockML Studio.</li>
-      <li>Save your work with <b>File → Save to your computer</b>.</li><li>Try the challenges at the end of each lesson, and write down what you discovered.</li></ul></section></main></div>`,
+      <section><h2>How to use this booklet</h2><ul>${course.howTo || `<li>Your teacher will give you the project for each lesson; open it in BlockML Studio.</li>
+      <li>Save your work with <b>File → Save to your computer</b>.</li><li>Try the challenges at the end of each lesson, and write down what you discovered.</li>`}</ul></section></main></div>`,
     ...course.lessons.map((l) => `<div class="chunk lesson" data-rel="${l.rel}">
       ${l.intro ? `<div class="intro">${l.intro}</div>` : ''}
       <header><div class="wrap">${l.header}</div></header><main>${l.main}</main></div>`),

@@ -1445,3 +1445,32 @@ Stage 2B = Class 8 by default. Sessions 1–30 (computed, checked) + catch-up + 
   pages); the booklet builder reads 2A and 2B modules from the stage pages.
 - Tests: browser `stage2b-e2e.mjs` 17/17 (hands and tags scripted through the vision runtime,
   `v.codes`; voice through `window.__blockmlVoice`); unit 286.
+
+### 15.37 Level 3 Stage 3A: Python and data, the Python Lab, the data logger (2026-12-19)
+
+The user chose (2026-12-19) to write Level 3 Python in a new **Python Lab in BlockML**
+(blockml.codeai.ltd/python.html; BlockML repo, `src/python/`), not Colab and not Python blocks.
+
+- **Python Lab** (BlockML): CodeMirror editor, Run/Stop, output, answer box for `input()`,
+  matplotlib charts, files (add / download), friendly error hints with the line marked. Pyodide
+  in a worker, offline via BlockML's service worker (matplotlib added, +23 MB). The page and
+  its worker are cross-origin isolated (BlockML vercel.json) for `input()` and Stop. Lessons
+  open it with `#lab=` + base64url(deflate-raw(JSON {title, code, files})) — no server copy.
+  Lesson files are copied into Python once per worker, so programs can append to them.
+- **Data logger** (Studio Arduino blocks): `log (value) as [name]`, `clear the data log`,
+  `rows in data log`. A name already in the current row starts a new row; `time_s` first.
+  Board panel: Download CSV, Open in Python Lab (link with a starter program that charts
+  every column). C++: `Serial.print("name="); Serial.println(value);`; Save to board refuses.
+- **Stage 3A** `/lessons/stage-3a/` (builder `build-stage3a.mjs`, lessons as data in
+  `starters/python-lessons.mjs`, page `pythonPage`, links `starters/python-lab.mjs`):
+  30 sessions + catch-up + Stage 3A check. Module 1 Python basics (12 lessons, 14 sessions),
+  Module 2 data, charts and the AI project cycle (7 lessons, 9 sessions: charts, pandas,
+  groupby/correlation, honest charts, Will It Rain with a train/test split, best-fit line,
+  privacy and fairness), Module 3 sensor data (Data Logger in Studio, Plot Your Sensor Log,
+  Soil and Rain Station with a Studio project), capstone Data Story (3 sessions, rubric).
+  Practice data is seeded and labelled "invented for this lesson".
+- Tests: `test/python-lessons.test.js` runs every program and bug in Pyodide (43; set
+  PYODIDE_PACKAGES=C:/blockml/public/pyodide to avoid downloads); data logger unit tests;
+  browser `stage3a-e2e.mjs` 14/14 (logger → link → real Lab, lesson links run in the local
+  Lab from C:/blockml/dist); unit 337. Booklet Level 3 Stage 3A (23 lessons, 58 pages).
+- **Push order:** BlockML first (the Lab), then Studio (its links point at the Lab).
