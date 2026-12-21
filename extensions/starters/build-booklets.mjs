@@ -97,6 +97,7 @@ function courses() {
   const stage2a = stageFromPage('stage-2a');
   const stage2b = stageFromPage('stage-2b');
   const stage3a = stageFromPage('stage-3a');
+  const stage3b = stageFromPage('stage-3b');
 
   return [
     { file: 'CODE-AI-Level-1-Stage-1A-Student-Booklet.pdf', name: 'Level 1 · Stage 1A: My first circuits', kicker: 'CODE AI Level 1 (Explorer) · Stage 1A · Class 5',
@@ -110,6 +111,9 @@ function courses() {
     { file: 'CODE-AI-Level-3-Stage-3A-Student-Booklet.pdf', name: 'Level 3 · Stage 3A: Python and data', kicker: 'CODE AI Level 3 (Python Innovator) · Stage 3A · Class 9',
       blurb: 'Real Python from the first program to files, pandas tables and honest charts, the AI project cycle, and Arduino sensor data that Python studies.', lessons: stage3a,
       howTo: '<li>Your teacher gives you each program: it opens in the <b>BlockML Python Lab</b>, with its data. Press <b>Run</b>.</li><li>Your changes stay on your computer; <b>Save .py</b> takes a copy home. The data logger lessons open in BlockML Studio.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },
+    { file: 'CODE-AI-Level-3-Stage-3B-Student-Booklet.pdf', name: 'Level 3 · Stage 3B: Machine learning, honestly', kicker: 'CODE AI Level 3 (Python Innovator) · Stage 3B · Class 10',
+      blurb: 'Python libraries, machine learning with scikit-learn tested honestly, and a model trained on your own sensor data that runs on the Arduino.', lessons: stage3b,
+      howTo: '<li>Your teacher gives you each program: it opens in the <b>BlockML Python Lab</b>, with its data. Press <b>Run</b>.</li><li>Your changes stay on your computer; <b>Save .py</b> takes a copy home. The Room Logger and Model on the Board open in BlockML Studio.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',
@@ -155,7 +159,7 @@ h1 { font-size: 25px; }
 section { box-shadow: none; padding: 10px 16px; break-inside: auto; }
 section.grid2, table tr, .say, li { break-inside: avoid; }
 h2, h3 { break-after: avoid; }
-pre { white-space: pre-wrap; font-size: 11.5px !important; break-inside: auto; }
+pre { white-space: pre-wrap !important; overflow-wrap: anywhere; font-size: 11.5px !important; break-inside: auto; }
 a { color: inherit; text-decoration: none; }
 details > summary { list-style: none; cursor: default; margin: 8px 0 4px; }
 details > summary::-webkit-details-marker { display: none; }

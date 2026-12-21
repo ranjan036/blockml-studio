@@ -1,8 +1,9 @@
-// Stage 3A Python lessons, run in real Python (Pyodide): every program does what its page
+// Stage 3A and 3B Python lessons, run in real Python (Pyodide): every program does what its page
 // says, the output printed on the page is the real output, and every fix-the-bug version
 // shows the symptom its page describes.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { ALL_PYTHON } from '../starters/python-lessons.mjs';
+import { ALL_PYTHON_3B } from '../starters/python-lessons-3b.mjs';
 import { python, runLesson } from './python-run.mjs';
 
 export const bugCode = (lesson) => {
@@ -22,7 +23,7 @@ function checkRun(result, run) {
 
 beforeAll(async () => { await python(); }, 240000);
 
-describe.each(ALL_PYTHON.map((l) => [l.slug, l]))('%s', (slug, lesson) => {
+describe.each([...ALL_PYTHON, ...ALL_PYTHON_3B].map((l) => [l.slug, l]))('%s', (slug, lesson) => {
   it('runs as its page says', async () => {
     for (const [i, run] of lesson.runs.entries()) {
       const result = await runLesson(lesson.code, { ...run, files: lesson.files });

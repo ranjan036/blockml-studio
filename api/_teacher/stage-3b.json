@@ -1,0 +1,146 @@
+{
+ "name": "Stage 3B Machine learning (Level 3)",
+ "order": 3.2,
+ "items": [
+  {
+   "slug": "library-tour",
+   "title": "Stage 3B · Session 1 · Module 1: Python with libraries · A Tour of Python's Libraries",
+   "url": "/lessons/stage-3b/library-tour/",
+   "symptom": "The program stops at once with <i>NameError: name 'sqrt' is not defined</i>.",
+   "answer": "With <code>import math</code>, the functions live inside <code>math</code>: write <code>math.sqrt(2)</code>. Only <code>from math import sqrt</code> lets you write <code>sqrt(2)</code> on its own."
+  },
+  {
+   "slug": "numpy-arrays",
+   "title": "Stage 3B · Sessions 2–3 · Module 1: Python with libraries · NumPy: Fast Maths on Whole Arrays",
+   "url": "/lessons/stage-3b/numpy-arrays/",
+   "symptom": "The program stops at the grace-marks line with <i>TypeError: can only concatenate list (not \"int\") to list</i>.",
+   "answer": "The 🐞 version makes <code>marks</code> a plain list. A list + a number is an error (lists only join to lists). <code>np.array([...])</code> makes maths work on every item."
+  },
+  {
+   "slug": "images-are-numbers",
+   "title": "Stage 3B · Session 4 · Module 1: Python with libraries · Images Are Numbers",
+   "url": "/lessons/stage-3b/images-are-numbers/",
+   "symptom": "The \"negative\" picture looks almost completely black instead of a light face on a dark background.",
+   "answer": "The 🐞 version uses <code>-img</code>, which gives negative numbers; with the 0–255 scale they all show as black. A negative is <code>255 - img</code>."
+  },
+  {
+   "slug": "cleaning-data",
+   "title": "Stage 3B · Sessions 5–6 · Module 1: Python with libraries · Cleaning Messy Data: Sports Day",
+   "url": "/lessons/stage-3b/cleaning-data/",
+   "symptom": "The fastest list shows five houses: Blue, Green, Red, and also \"Blue\" and \"Red\" again, with different winners.",
+   "answer": "The 🐞 version only uses <code>.str.title()</code>, not <code>.str.strip()</code>, so \" Red \" (with spaces) is still a different house. Clean both the case and the spaces."
+  },
+  {
+   "slug": "distributions",
+   "title": "Stage 3B · Session 7 · Module 1: Python with libraries · Seeing the Spread: Histograms and Box Plots",
+   "url": "/lessons/stage-3b/distributions/",
+   "symptom": "Class B's histogram is just one wide block: the two groups (around 5.5 and 8.5 hours) can no longer be seen.",
+   "answer": "The 🐞 version draws with <code>bins=1</code>, so all the data goes into one bar. Too few bins hide the shape; too many make it noisy. Try 8–15."
+  },
+  {
+   "slug": "objects",
+   "title": "Stage 3B · Session 8 · Module 1: Python with libraries · Objects: Your Own Robot Class",
+   "url": "/lessons/stage-3b/objects/",
+   "symptom": "Both robots move, but the report shows their batteries still at 100% and 30%.",
+   "answer": "The 🐞 version writes <code>battery = self.battery - steps * 5</code>: that makes a new local variable that disappears when the method ends. The object's own value is <code>self.battery</code>."
+  },
+  {
+   "slug": "text-data",
+   "title": "Stage 3B · Session 9 · Module 1: Python with libraries · Words as Data",
+   "url": "/lessons/stage-3b/text-data/",
+   "symptom": "The most common words are \"the\" (8 times), \"river\" and \"floods\": \"the\" tells us nothing.",
+   "answer": "The 🐞 version counts every word, including stop words, so \"the\" wins. Leave out the stop words: <code>Counter(w for w in words if w not in stop)</code>."
+  },
+  {
+   "slug": "rain-report",
+   "title": "Stage 3B · Session 10 · Module 1: Python with libraries · Mini Project: A Rainfall Report",
+   "url": "/lessons/stage-3b/rain-report/",
+   "symptom": "The monsoon \"share\" comes out over 100%: more rain in four months than in the whole year.",
+   "answer": "The 🐞 version divides each town's monsoon rain by <code>monthly.max()</code>: the rain of one month (the wettest, averaged over the towns), not the town's own total for the year. A share must be divided by its own whole: <code>monsoon / totals * 100</code>."
+  },
+  {
+   "slug": "first-classifier",
+   "title": "Stage 3B · Sessions 11–12 · Module 2: Machine learning and honest evaluation · Your First Classifier: Apple or Orange?",
+   "url": "/lessons/stage-3b/first-classifier/",
+   "symptom": "The model now scores 100% on the test, even though it learned from only 10 fruit.",
+   "answer": "The 🐞 version fits the model on the <b>test</b> fruit (<code>model.fit(X_test, y_test)</code>) and then tests it on the same fruit: with one neighbour, every test fruit finds itself, so it has seen every answer. A test only counts on data the model never learned from. Fit on <code>X_train, y_train</code>."
+  },
+  {
+   "slug": "decision-tree",
+   "title": "Stage 3B · Session 13 · Module 2: Machine learning and honest evaluation · Decision Trees: Rules You Can Read",
+   "url": "/lessons/stage-3b/decision-tree/",
+   "symptom": "The rules print as <code>feature_0 &lt;= …</code> and <code>feature_1 &gt; …</code>: nobody can tell which is weight and which is redness.",
+   "answer": "The 🐞 version leaves out <code>feature_names=features</code>, so the tree only knows column numbers. An explainable model is only explainable if its rules use the real names."
+  },
+  {
+   "slug": "flood-alarm",
+   "title": "Stage 3B · Sessions 14–15 · Module 2: Machine learning and honest evaluation · When Wrong Is Worse: The Flood Alarm",
+   "url": "/lessons/stage-3b/flood-alarm/",
+   "symptom": "Lowering the threshold to 0.2 seems to change the wrong numbers: \"false alarms\" goes down and \"floods MISSED\" goes up, although a lower threshold warns more often.",
+   "answer": "The 🐞 version calls <code>confusion_matrix(warn, y_test, …)</code>: prediction first, so the table is turned round and \"missed floods\" now counts false alarms. scikit-learn always takes the truth first: <code>confusion_matrix(y_test, warn, …)</code>."
+  },
+  {
+   "slug": "predict-a-score",
+   "title": "Stage 3B · Session 16 · Module 2: Machine learning and honest evaluation · Predicting a Number: Linear Regression",
+   "url": "/lessons/stage-3b/predict-a-score/",
+   "symptom": "The last line stops with <i>ValueError</i>: the model wanted a 2-D table but got a flat list.",
+   "answer": "The 🐞 version passes <code>[4, 8]</code>, a flat list. scikit-learn always wants a table: one row per student, one column per feature, even for one student. Use a DataFrame with the same column names (or <code>[[4, 8]]</code>)."
+  },
+  {
+   "slug": "overfitting",
+   "title": "Stage 3B · Session 17 · Module 2: Machine learning and honest evaluation · Too Good to Be True: Overfitting",
+   "url": "/lessons/stage-3b/overfitting/",
+   "symptom": "The program picks a deep tree as \"best\": one that scores 100% on its training mangoes but worse on the test.",
+   "answer": "The 🐞 version chooses with <code>train_scores</code>, and a deep tree always wins on its own training data. Choose with <code>test_scores</code> (or a separate validation set), because the test shows how the tree does on new mangoes."
+  },
+  {
+   "slug": "clustering",
+   "title": "Stage 3B · Session 18 · Module 2: Machine learning and honest evaluation · Finding Groups Without Answers: Clustering",
+   "url": "/lessons/stage-3b/clustering/",
+   "symptom": "The chart shows three clear clouds of points, but the program finds only two groups, and one colour covers two clouds.",
+   "answer": "The 🐞 version asks for <code>n_clusters=2</code>. K-means always makes exactly the number of groups you ask for, even when the data has more. Look at the data, try several k, and choose the one that makes sense."
+  },
+  {
+   "slug": "spam-filter",
+   "title": "Stage 3B · Session 19 · Module 2: Machine learning and honest evaluation · A Spam Filter That Learns",
+   "url": "/lessons/stage-3b/spam-filter/",
+   "symptom": "The program stops at <code>model.predict</code> with a <i>ValueError</i> about the number of features.",
+   "answer": "The 🐞 version uses <code>words.fit_transform(new)</code> for the new messages, which builds a new, much smaller vocabulary: the columns no longer match what the model learned. New text must use <code>words.transform(new)</code>: the same words, in the same columns."
+  },
+  {
+   "slug": "who-is-missing",
+   "title": "Stage 3B · Session 20 · Module 2: Machine learning and honest evaluation · Who Is Missing? Bias in Training Data",
+   "url": "/lessons/stage-3b/who-is-missing/",
+   "symptom": "The first model now looks just as good \"for Class 6\" as for Class 10, so it seems fine for younger students.",
+   "answer": "The 🐞 version picks the Class 10 rows again for the \"Class 6\" check (<code>feet[\"group\"] == \"Class 10\"</code>), so the younger students are never actually tested. Test every group the model will be used on, each with its own rows."
+  },
+  {
+   "slug": "room-logger",
+   "title": "Stage 3B · Session 21 · Module 3: A model trained on sensor data drives the Arduino · Room Logger: Collect Labelled Sensor Data",
+   "url": "/lessons/stage-3b/room-logger/",
+   "symptom": "In the downloaded table the <b>temp</b> column always has exactly the same numbers as the <b>light</b> column.",
+   "answer": "The 🐞 version logs <b>(light) as [temp]</b>, so the light reading is written twice. It should be <b>log (temp) as [temp]</b>. A model trained on this table could never learn anything about heat, so always check a new log before training."
+  },
+  {
+   "slug": "train-room-model",
+   "title": "Stage 3B · Sessions 22–23 · Module 3: A model trained on sensor data drives the Arduino · Train a Model on Your Sensor Data",
+   "url": "/lessons/stage-3b/train-room-model/",
+   "symptom": "The test accuracy jumps from 89% to 96%, and the rules no longer mention light or temperature: they say \"time_s &lt;= 14.5 → cosy\".",
+   "answer": "The 🐞 version adds <code>time_s</code> to the features. Because each label was logged in one block of time, the time gives the answer away (<b>leakage</b>): the model learns \"early = cosy\", which is useless in a real room. Use only what the Arduino will measure later: <code>[\"light\", \"temp\"]</code>."
+  },
+  {
+   "slug": "model-on-board",
+   "title": "Stage 3B · Sessions 24–25 · Module 3: A model trained on sensor data drives the Arduino · Model on the Board: Your Rules Run on the Arduino",
+   "url": "/lessons/stage-3b/model-on-board/",
+   "symptom": "In a dark cupboard the green \"cosy\" LED comes on, and on a bright desk the yellow \"too dark\" LED comes on.",
+   "answer": "The 🐞 version tests <b>light &gt; 380</b>, the opposite of the tree's rule. Dark gives a <b>low</b> light reading, so the rule is <b>light &lt; 380</b>. When rules are copied by hand, check each one against the printed tree."
+  },
+  {
+   "slug": "real-world-test",
+   "title": "Stage 3B · Session 26 · Module 3: A model trained on sensor data drives the Arduino · The Honest Test: Does It Work in a Real Room?",
+   "url": "/lessons/stage-3b/real-world-test/",
+   "symptom": "The program says the real-world accuracy is 100% and lists no mistakes, but the table clearly shows some.",
+   "answer": "The 🐞 version compares the truth with itself (<code>test[\"truth\"] == test[\"truth\"]</code>), which is always true. Right means the truth equals what the board said: <code>test[\"truth\"] == test[\"board_said\"]</code>. A test that cannot fail tells you nothing."
+  }
+ ]
+}

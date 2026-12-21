@@ -31,6 +31,7 @@ plt.show = _show
 /** → { out, error: null | { type, message }, charts } */
 export async function runLesson(code, { inputs = [], files = {}, setup = '', fresh = true } = {}) {
   const p = await python();
+  await p.loadPackagesFromImports(code, { messageCallback: () => {} }); // e.g. scikit-learn
   let out = '';
   p.setStdout({ batched: (s) => { out += s + '\n'; } });
   p.setStderr({ batched: (s) => { out += s + '\n'; } });
@@ -57,8 +58,11 @@ builtins.input = _input
     if (setup) p.runPython(setup, { globals });
     p.runPython(code, { globals, filename: 'main.py' });
   } catch (err) {
-    const last = String(err.message).trim().split('\n').filter(Boolean).at(-1);
-    const m = last.match(/^([A-Za-z_][\w.]*)(?::\s*(.*))?$/);
+    // The error line is the last "SomethingError: …" line (a message may run over several lines).
+    const lines = String(err.message).trim().split('\n').filter(Boolean);
+    const at = lines.findLastIndex((l) => /^[A-Za-z_][\w.]*(Error|Exception|Exit|Interrupt)\b/.test(l));
+    const last = at >= 0 ? lines.slice(at).join('\n') : lines.at(-1);
+    const m = last.match(/^([A-Za-z_][\w.]*)(?::\s*([\s\S]*))?$/);
     error = { type: m ? m[1] : 'Error', message: m ? m[2] || '' : last };
   } finally {
     globals.destroy();

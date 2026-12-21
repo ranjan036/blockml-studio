@@ -1474,3 +1474,25 @@ The user chose (2026-12-19) to write Level 3 Python in a new **Python Lab in Blo
   browser `stage3a-e2e.mjs` 14/14 (logger → link → real Lab, lesson links run in the local
   Lab from C:/blockml/dist); unit 337. Booklet Level 3 Stage 3A (23 lessons, 58 pages).
 - **Push order:** BlockML first (the Lab), then Studio (its links point at the Lab).
+
+### 15.38 Level 3 Stage 3B: machine learning, honestly (2026-12-21)
+- **Stage 3B** `/lessons/stage-3b/` (builder `build-stage3b.mjs`, Python lessons as data in
+  `starters/python-lessons-3b.mjs`): 30 sessions + catch-up after Module 2 + Stage 3B check.
+  Module 1 Python with libraries (8 lessons, 10 sessions: library tour, NumPy, images as
+  numbers, cleaning data, distributions, objects, words as data, rainfall report). Module 2
+  machine learning with scikit-learn (8 lessons, 10 sessions: k-NN classifier, decision tree,
+  flood alarm with a confusion table and threshold, linear regression, overfitting by tree
+  depth, k-means clustering, a spam filter, biased training data). Module 3 sensor ML: Room
+  Logger (Studio: keys 1/2/3/0 label rows of light + temp), Train a Model on Your Sensor Data
+  (tree rules `temp <= 540.5`, `light <= 379`; the bug leaks `time_s`), Model on the Board
+  (Studio: the rules as if-else, green / yellow / red LED on 8 / 9 / 10, Save to board works),
+  The Honest Test (real-world accuracy against the lab test). Capstone ML project, 4 sessions,
+  baseline vs model, model card, rubric. Practice data seeded and labelled as invented.
+- scikit-learn and scipy come from Pyodide's packages; BlockML already ships them offline
+  (`prepare-offline.mjs`), so Stage 3B needs no BlockML change.
+- Tests: `python-lessons.test.js` runs every 3A + 3B program and bug (80); the Python test
+  runner now reads multi-line Python errors; save-to-board covers stage-3b; browser
+  `stage3b-e2e.mjs` 18/18 (Room Logger labels, pause and its bug, board model LEDs and its bug,
+  index 21 lessons / 30 sessions, scikit-learn lessons run in the local Lab); unit 378.
+  Booklet Level 3 Stage 3B (21 lessons, 59 pages). Booklets now force `pre-wrap` on code:
+  the inline `white-space:pre` of Python code boxes let long lines widen the whole PDF.
