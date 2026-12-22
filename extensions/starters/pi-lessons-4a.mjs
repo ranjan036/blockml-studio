@@ -658,7 +658,7 @@ for i in range(20):
     time.sleep(0.5)
 uno.close()
 `,
-    runs: [{ uno: { analog: { 14: 300 } }, speed: 5, driver: 'wait(4)\nuno(analog=[14, 900])', expect: [/Connected: <Uno on \S+, CODE AI firmware 3>\n/, /^ 300 #{12}\n/m, /^ 900 #{36}\n/m] }],
+    runs: [{ uno: { analog: { 14: 300 } }, speed: 5, driver: 'wait(4)\nuno(analog=[14, 900])', expect: [/Connected: <Uno on \S+, CODE AI firmware \d>\n/, /^ 300 #{12}\n/m, /^ 900 #{36}\n/m] }],
     plan: [{ title: 'Session 12', say: 'Two computers, one job each.', steps: [
       `Give the Uno the CODE AI firmware if it does not have it: on the Pi, open BlockML Studio in Chromium, add the Arduino blocks, Connect, and press ${PREPARE}.`,
       'Close Studio\'s tab (only one program can use the Uno at a time). Wire the LDR to the Uno and plug the Uno into the Pi.',

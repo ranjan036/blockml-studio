@@ -24,10 +24,11 @@ const freePort = () => new Promise((resolve) => {
  * → { out, err, code }. Options: files {name: text}, setup, driver (python code, see
  * run_program.py), speed, uno (true or startUnoServer options), camera [photo names in
  * pi/photos], cameraLimit, web (true: a free port for Flask), inputs (answers to input()),
- * timeout (ms), photos {path: practice photo name} (copied next to the program).
+ * timeout (ms), photos {path: practice photo name} (copied next to the program), sim (a virtual
+ * world name: CODEAI_SIM), env {extra environment variables}.
  * File contents may be text or Buffers.
  */
-export async function runPiProgram(code, { files = {}, photos = {}, setup = '', driver = '', inputs = [], speed = 1, uno = false, camera = null, cameraLimit = 0, web = false, timeout = 30000 } = {}) {
+export async function runPiProgram(code, { files = {}, photos = {}, setup = '', driver = '', inputs = [], speed = 1, uno = false, camera = null, cameraLimit = 0, web = false, sim = null, env: extraEnv = {}, timeout = 30000 } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codeai-pi-'));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
@@ -57,6 +58,8 @@ export async function runPiProgram(code, { files = {}, photos = {}, setup = '', 
     env.CODEAI_CAMERA_LIMIT = String(cameraLimit);
   }
   if (web) env.CODEAI_WEB_PORT = String(await freePort());
+  if (sim) env.CODEAI_SIM = sim; // the virtual world (pi/codeai/sim.py): Uno() and Camera() use it
+  Object.assign(env, extraEnv);
   try {
     return await new Promise((resolve) => {
       const child = spawn(PI_PYTHON, [path.join(ROOT, 'test', 'pi', 'run_program.py'), 'main.py', 'spec.json'], { cwd: dir, env });

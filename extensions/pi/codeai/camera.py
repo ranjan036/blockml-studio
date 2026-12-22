@@ -43,6 +43,14 @@ class Camera:
         self.kind = None
         self._pi = self._cap = self._files = None
         self.frames = 0
+        self._world = None
+        from . import sim
+        if source == "virtual" or (source is None and sim.active()):
+            self._world = sim.world()
+            self._limit = int(os.environ.get("CODEAI_CAMERA_LIMIT", "0"))
+            self._next = 0.0
+            self.kind = f"virtual car camera ({self._world.name} world)"
+            return
         files = os.environ.get("CODEAI_CAMERA_FILES")
         if files:
             self._files = _photo_files(files)
@@ -75,6 +83,16 @@ class Camera:
     def read(self):
         """The next picture (BGR, as OpenCV uses)."""
         self.frames += 1
+        if self._world is not None:
+            if self._limit and self.frames > self._limit:
+                raise SystemExit(0)  # tests: enough pictures
+            now = time.monotonic()  # like a real camera: 30 pictures a second at most
+            if now < self._next:
+                time.sleep(self._next - now)
+            self._next = max(now, self._next) + 1 / 30
+            frame = self._world.camera(self.width, self.height)
+            self._world.live()
+            return frame
         if self._files is not None:
             if self._limit and self.frames > self._limit:
                 raise SystemExit(0)  # tests: the practice photos have run out

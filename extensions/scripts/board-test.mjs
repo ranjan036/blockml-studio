@@ -80,7 +80,7 @@ const ask = async (id, cmd) => {
 await waitFor(/CODEAI [0-9]+ ready/);
 console.log('firmware started');
 const results = [];
-results.push(['version', ...(await ask(1, 'V')), 'CODEAI 3']);
+results.push(['version', ...(await ask(1, 'V')), 'CODEAI 4']);
 results.push(['LED 13 on', ...(await ask(2, 'D 13 1')), 'ok']);
 await new Promise((r) => setTimeout(r, 1500));
 results.push(['LED 13 off', ...(await ask(3, 'D 13 0')), 'ok']);
@@ -106,13 +106,13 @@ check(`save ${out.size} bytes (${saveMs} ms) and it runs`, !!(await waitFor(/tic
 await restart();
 check('after a restart: "running saved program"', !!(await waitFor(/CODEAI running saved program/, 4000)));
 check('after a restart: it prints ticks by itself (LED 13 blinks)', !!(await waitFor(/tick 3\r?\n/, 4000)));
-results.push(['Studio takes over (V)', ...(await ask(40, 'V')), 'CODEAI 3']);
+results.push(['Studio takes over (V)', ...(await ask(40, 'V')), 'CODEAI 4']);
 link.clear();
 await sleep(1200);
 check('then the saved program is stopped (no ticks for 1.2 s)', !/tick/.test(link.text()), JSON.stringify(link.text()));
 results.push(['forget it (X)', ...(await ask(41, 'X')), 'ok']);
 await restart();
-await waitFor(/CODEAI 3 ready/);
+await waitFor(/CODEAI 4 ready/);
 await sleep(1500);
 check('after X and a restart: nothing runs', !/running|tick/.test(link.text()), JSON.stringify(link.text()));
 

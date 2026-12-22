@@ -2,12 +2,14 @@
 // pi/setup.sh), run in bash with pretend system commands (sudo, apt-get, dpkg, python3) and a
 // local copy of the site: it downloads every toolkit file, checks its SHA-256, makes
 // "import codeai" work, skips files it already has, and refuses a damaged download or an old OS.
+// Also get_codeai.py, the toolkit on a laptop for the virtual car.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
+import { PI_PYTHON } from './pi-run.mjs';
 
 const SITE = path.resolve('..', 'gui', 'static', 'pi');
 const hasBash = spawnSync('bash', ['-c', 'command -v curl && command -v sha256sum'], { encoding: 'utf8' }).status === 0;
@@ -113,5 +115,42 @@ describe.skipIf(!hasBash)('Raspberry Pi set-up script', () => {
     expect(r.code).not.toBe(0);
     expect(r.out).toMatch(/STOP: This card has Debian GNU\/Linux 12\. CODE AI needs Raspberry Pi OS \(64-bit\) based on Debian 13/);
     expect(r.out).not.toMatch(/apt-get/);
+  }, 60000);
+});
+
+const hasCv = spawnSync(PI_PYTHON, ['-c', 'import cv2, numpy'], { encoding: 'utf8' }).status === 0;
+
+describe.skipIf(!hasCv)('get_codeai.py (the toolkit on a laptop, for the virtual car)', () => {
+  const getter = (dir) => new Promise((resolve) => {
+    fs.copyFileSync(path.join(SITE, 'get_codeai.py'), path.join(dir, 'get_codeai.py'));
+    const env = { ...process.env, CODEAI_SITE: `http://127.0.0.1:${port}`, CODEAI_HOME: dir, PYTHONIOENCODING: 'utf-8' };
+    const child = spawn(PI_PYTHON, ['get_codeai.py'], { cwd: dir, env });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { out += d; });
+    child.on('close', (code) => resolve({ code, out }));
+  });
+
+  it('downloads every toolkit Python file, checked, and the virtual car runs', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codeai-laptop-'));
+    const r = await getter(dir);
+    r.out = r.out.replace(/\r\n/g, '\n');
+    expect(r.code, r.out).toBe(0);
+    for (const f of fs.readdirSync(path.join(SITE, 'lib', 'codeai'))) {
+      expect(fs.readFileSync(path.join(dir, 'codeai', f)), f).toEqual(fs.readFileSync(path.join(SITE, 'lib', 'codeai', f)));
+    }
+    expect(r.out).toMatch(/got car\.py\n/);
+    expect(r.out).toMatch(/The virtual car is ready: <Car left \+0% right \+0%> - distance ahead \d+ cm/);
+  }, 60000);
+
+  it('stops on a damaged download', async () => {
+    damaged = 'lib/codeai/sim.py';
+    try {
+      const r = await getter(fs.mkdtempSync(path.join(os.tmpdir(), 'codeai-laptop-')));
+      expect(r.code).not.toBe(0);
+      expect(r.out).toMatch(/sim\.py did not download correctly/);
+    } finally {
+      damaged = null;
+    }
   }, 60000);
 });

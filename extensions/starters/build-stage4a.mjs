@@ -34,7 +34,7 @@ const bugCode = (l) => {
 // Files are written only when they change and old ones removed afterwards, so a rebuild
 // (the tests run one) never leaves the folder half-empty for someone downloading from it.
 const toolkit = [];
-const kept = new Set(['setup.sh']);
+const kept = new Set(['setup.sh', 'get_codeai.py']);
 const same = (file, data) => fs.existsSync(file) && fs.readFileSync(file).equals(Buffer.from(data));
 const writeIfChanged = (rel, data) => {
   kept.add(rel);
@@ -54,11 +54,16 @@ for (const dir of ['models', 'photos']) {
 const setup = fs.readFileSync(path.join(PI_SRC, 'setup.sh'), 'utf8');
 if (!setup.includes('# FILES (written by build-stage4a.mjs)')) throw new Error('setup.sh lost its FILES marker');
 writeIfChanged('setup.sh', setup.replace('# FILES (written by build-stage4a.mjs)', toolkit.map(([f, sum]) => `download ${f} ${sum}`).join('\n')));
+// get_codeai.py: the toolkit's Python files on a laptop, for the virtual car (Stage 4B practice at home)
+const getter = fs.readFileSync(path.join(PI_SRC, 'get_codeai.py'), 'utf8');
+if (!getter.includes('    # FILES (written by build-stage4a.mjs)')) throw new Error('get_codeai.py lost its FILES marker');
+writeIfChanged('get_codeai.py', getter.replace('    # FILES (written by build-stage4a.mjs)', toolkit.filter(([f]) => f.startsWith('lib/codeai/')).map(([f, sum]) => `    "${f.slice('lib/codeai/'.length)}": "${sum}",`).join('\n')));
+kept.add('get_codeai.py');
 for (const f of fs.readdirSync(PI_OUT, { recursive: true })) {
   const rel = f.split(path.sep).join('/');
   if (!kept.has(rel) && fs.statSync(path.join(PI_OUT, f)).isFile()) fs.rmSync(path.join(PI_OUT, f));
 }
-console.log(`pi: toolkit, ${toolkit.length} files + setup.sh`);
+console.log(`pi: toolkit, ${toolkit.length} files + setup.sh + get_codeai.py`);
 
 // ---- the plan ------------------------------------------------------------------------------------
 const MODULES = [

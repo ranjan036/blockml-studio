@@ -1,0 +1,167 @@
+{
+ "name": "Stage 4B Autonomous robot (Level 4)",
+ "order": 4.2,
+ "items": [
+  {
+   "slug": "requirements",
+   "title": "Stage 4B · Session 1 · Module 1: Systems design · From a Need to Requirements",
+   "url": "/lessons/stage-4b/requirements/",
+   "symptom": "R1, R2 and R4 give the wrong answers (R1 and R4 say 1/10, R2 says 2/10), but R3 is still right.",
+   "answer": "The 🐞 version calls <code>OPS[op](limit, value)</code>: it asks \"is 5 ≥ the stop distance?\" instead of \"is the stop distance ≥ 5?\". The order of the arguments matters for ≥ and <, but not for ==, which is why R3 still looked right. Write <code>OPS[op](value, limit)</code>."
+  },
+  {
+   "slug": "state-machine",
+   "title": "Stage 4B · Session 2 · Module 1: Systems design · Robots Think in States",
+   "url": "/lessons/stage-4b/state-machine/",
+   "symptom": "\"go\" prints WAITING -> DRIVING, but then \"obstacle\" says it does nothing in WAITING.",
+   "answer": "The 🐞 version stores the new state in <code>new_state</code>, a variable nothing reads, so <code>state</code> stays WAITING for ever. The line must be <code>state = new</code>. A good habit: print the state at the top of each loop while testing."
+  },
+  {
+   "slug": "loop-timing",
+   "title": "Stage 4B · Session 3 · Module 1: Systems design · The Time Budget",
+   "url": "/lessons/stage-4b/loop-timing/",
+   "symptom": "The loop rate is below 10 loops a second and the requirement FAILs, though \"look\" and \"think\" are no slower than before.",
+   "answer": "The 🐞 version left a debugging pause, <code>time.sleep(0.1)</code>, inside the loop: 100 ms extra every time, so the car moves about 4 cm blind between looks. Remove it (or turn it back into a comment). Measuring each step shows exactly where the time goes."
+  },
+  {
+   "slug": "parts-as-classes",
+   "title": "Stage 4B · Session 4 · Module 1: Systems design · Build and Test the Parts First",
+   "url": "/lessons/stage-4b/parts-as-classes/",
+   "symptom": "The program stops with <code>AssertionError: never past -100</code>.",
+   "answer": "The 🐞 version only limits the top: <code>min(100, target)</code>. Asked for -200, the ramp keeps going down to -200. The clamp needs both ends: <code>max(-100, min(100, target))</code>. The unit test caught it on the desk, not on the floor."
+  },
+  {
+   "slug": "black-box",
+   "title": "Stage 4B · Session 5 · Module 1: Systems design · The Black Box Recorder",
+   "url": "/lessons/stage-4b/black-box/",
+   "symptom": "The car drives, but the log has only a handful of rows, all from the last half-second.",
+   "answer": "The 🐞 version opens the file with <code>\"w\"</code> again for every part of the plan, and \"w\" empties the file each time, so only the last part (0.5 s, about 5 rows) is left. Open the file once, before the loop (or use <code>\"a\"</code> to add). A black box that forgets is no use after an accident."
+  },
+  {
+   "slug": "meet-the-car",
+   "title": "Stage 4B · Session 6 · Module 2: The car and its safety layers · The Pi Drives the Car",
+   "url": "/lessons/stage-4b/meet-the-car/",
+   "symptom": "Nothing moves at all: every distance stays the same, and the virtual world says the car drove 0.00 m.",
+   "answer": "The 🐞 version sets <code>SPEED = 20</code>. Below about 25% the motors get too little power to turn the gears (the <b>dead zone</b>), so the car never moves though the program runs. Use 50% or more; find your own car's dead zone and write it in your design notes."
+  },
+  {
+   "slug": "guard-and-stop",
+   "title": "Stage 4B · Session 7 · Module 2: The car and its safety layers · Two Ways to Stop",
+   "url": "/lessons/stage-4b/guard-and-stop/",
+   "symptom": "During the freeze the car keeps driving and bumps into the box.",
+   "answer": "The 🐞 version makes the car with <code>guard=0</code>: the guard is switched off, so when the program freezes nothing stops the motors. The stop button cannot help either, because the program that would react to it is frozen. Keep <code>guard=0.5</code> (or 1.0) on every car program."
+  },
+  {
+   "slug": "calibrate",
+   "title": "Stage 4B · Session 8 · Module 2: The car and its safety layers · Measure Your Car",
+   "url": "/lessons/stage-4b/calibrate/",
+   "symptom": "Every speed says it moved about 0 cm, and the last line says the car needs at least None% to move, though the car clearly drives.",
+   "answer": "The 🐞 version measures <code>after</code> straight after starting the motors, before the car has moved, so before − after is about 0 every time. The measurement must come after the drive and the stop: drive, wait, stop, wait, then measure."
+  },
+  {
+   "slug": "stopping-distance",
+   "title": "Stage 4B · Session 9 · Module 2: The car and its safety layers · Stopping Distance",
+   "url": "/lessons/stage-4b/stopping-distance/",
+   "symptom": "At the first speed the car drives straight into the box, and the program never ends.",
+   "answer": "The 🐞 version writes <code>BRAKE_AT = 0.3</code> in metres, but the sensor gives centimetres. \"Brake when closer than 0.3 cm\" can never happen (the HC-SR04 reads 2 cm at the closest), so the car never brakes and keeps pushing into the box. Write the unit next to every number, and keep one unit in the whole program."
+  },
+  {
+   "slug": "remote-car",
+   "title": "Stage 4B · Sessions 10–11 · Module 2: The car and its safety layers · Phone Remote with a Watchdog",
+   "url": "/lessons/stage-4b/remote-car/",
+   "symptom": "After the phone stops sending, the car keeps driving and bumps into the box.",
+   "answer": "The 🐞 version waits <code>TIMEOUT * 100</code> = 50 seconds before stopping. Meanwhile the watchdog thread keeps telling the Uno's guard that the Pi is fine (it is!), so the guard does not stop the car either. Each layer must do its own job: the watchdog stops the car when the <i>phone</i> fails, after <code>TIMEOUT</code>."
+  },
+  {
+   "slug": "power-and-heat",
+   "title": "Stage 4B · Session 12 · Module 2: The car and its safety layers · Power Budget and Health Checks",
+   "url": "/lessons/stage-4b/power-and-heat/",
+   "symptom": "<code>0x50005</code> now says \"speed capped now, too hot now …\" and misses the under-voltage, though the readings are the same.",
+   "answer": "The 🐞 version tests <code>value &amp; bit</code> instead of <code>value &amp; (1 &lt;&lt; bit)</code>. Bit 3 is the number 8 (1 shifted left 3 times), not 3; <code>5 &amp; 3</code> is 1, so it wrongly says \"too hot\". Always turn the bit's position into its value with <code>1 &lt;&lt; bit</code>."
+  },
+  {
+   "slug": "see-the-line",
+   "title": "Stage 4B · Session 13 · Module 3: Autonomy · The Camera Sees the Line",
+   "url": "/lessons/stage-4b/see-the-line/",
+   "symptom": "The error stays near 0.00 whatever the car does, and \"line pixels\" says about 85%.",
+   "answer": "The 🐞 version uses <code>THRESH_BINARY</code>, which makes the <i>light floor</i> white and the line black, so the \"line\" is almost the whole strip and its middle is always the middle of the picture. <code>THRESH_BINARY_INV</code> turns the dark tape white. Always check what a vision step really found, not only its number."
+  },
+  {
+   "slug": "follow-the-line",
+   "title": "Stage 4B · Sessions 14–15 · Module 3: Autonomy · Follow the Line",
+   "url": "/lessons/stage-4b/follow-the-line/",
+   "symptom": "The car drives away from the line as soon as it starts, spins round looking for it and never does a lap.",
+   "answer": "The 🐞 version swaps the turn: <code>car.drive(BASE - turn, BASE + turn)</code>. When the line is on the right it turns left, away from it, so every correction makes the error bigger (positive feedback). To turn right, the left wheel must go faster: <code>car.drive(BASE + turn, BASE - turn)</code>."
+  },
+  {
+   "slug": "smooth-and-fast",
+   "title": "Stage 4B · Session 16 · Module 3: Autonomy · Smooth and Fast: PD Steering",
+   "url": "/lessons/stage-4b/smooth-and-fast/",
+   "symptom": "The car swings wildly from side to side, the lap takes far longer (or never finishes), and it may count a lap of a fraction of a second.",
+   "answer": "The 🐞 version works out <code>(last_error - error)</code>, the change the wrong way round, so the D term pushes <i>with</i> every swing instead of against it: anti-damping. Each wobble grows. The derivative must be <code>(error - last_error) / dt</code>. A sign error in a controller is one of the commonest bugs in robotics: test each term on its own."
+  },
+  {
+   "slug": "obstacle-on-the-line",
+   "title": "Stage 4B · Session 17 · Module 3: Autonomy · Something on the Line",
+   "url": "/lessons/stage-4b/obstacle-on-the-line/",
+   "symptom": "Near the box the car jerks forward and stops again and again, switching FOLLOW → WAIT → FOLLOW dozens of times, creeping closer.",
+   "answer": "The 🐞 version goes back to FOLLOW when <code>d &gt; 5</code>: a box 19 cm away is \"clear\", so the car drives on, gets closer than 20 cm, stops, is \"clear\" again… That flip-flopping is called dithering. The cure is <b>hysteresis</b>: go again only when the way is clearly free, <code>d &gt; GO_AT</code> with GO_AT bigger than STOP_AT."
+  },
+  {
+   "slug": "colour-signs",
+   "title": "Stage 4B · Session 18 · Module 3: Autonomy · Read the Signs",
+   "url": "/lessons/stage-4b/colour-signs/",
+   "symptom": "The car stops at the red card, waits 3 seconds, then stops again, and again: it never gets past it.",
+   "answer": "The 🐞 version sets <code>ignore_until = time.monotonic()</code>, which is \"now\", so it ignores nothing. After the 3-second stop the red card is still in view, so the car obeys it again for ever. Ignoring the sign for 3 seconds (<code>+ 3</code>) lets the car drive past it."
+  },
+  {
+   "slug": "chase-the-ball",
+   "title": "Stage 4B · Session 19 · Module 3: Autonomy · Chase the Ball",
+   "url": "/lessons/stage-4b/chase-the-ball/",
+   "symptom": "The car keeps finding the ball and losing it again a moment later, spinning back and forth, and never follows it.",
+   "answer": "The 🐞 version works out <code>turn = 40 * (160 - x) / 160</code>: the sign is the wrong way round, so the car turns away from the ball as soon as it sees it, loses it, searches back and sees it again. Steering must be <code>(x - 160)</code>: positive when the target is on the right."
+  },
+  {
+   "slug": "people-first",
+   "title": "Stage 4B · Session 20 · Module 3: Autonomy · People First",
+   "url": "/lessons/stage-4b/people-first/",
+   "symptom": "The car drives on for every picture, even the one with two people in it.",
+   "answer": "The 🐞 version sets <code>min_score=0.95</code>: the AI must be 95% sure before it reports anything, and it rarely is, so it reports no people (and nothing else). For safety, a <b>miss</b> (a person not seen) is far worse than a false alarm (stopping for a coat stand), so safety rules use a <i>lower</i> threshold, and test it on many pictures of people."
+  },
+  {
+   "slug": "explore-and-map",
+   "title": "Stage 4B · Sessions 21–22 · Module 3: Autonomy · Explore and Map a Room",
+   "url": "/lessons/stage-4b/explore-and-map/",
+   "symptom": "The car keeps hitting the boxes, then sits pushing against them until it decides it is stuck.",
+   "answer": "The 🐞 version sets <code>AVOID_AT = 3</code>: it turns only when a box is 3 cm away, but the car slides further than that after braking (Stopping Distance) and the HC-SR04 cannot measure under about 2 cm, so it hits first. AVOID_AT must be more than the stopping distance plus a margin."
+  },
+  {
+   "slug": "hazards",
+   "title": "Stage 4B · Session 23 · Module 4: Safety testing · What Could Go Wrong? Hazard Analysis",
+   "url": "/lessons/stage-4b/hazards/",
+   "symptom": "The table starts with the least risky hazard (the USB cable, RPN 24) and ends with the person's foot.",
+   "answer": "The 🐞 version sorts without <code>reverse=True</code>, so the smallest risk comes first. A hazard list is read from the top: the most dangerous must be first, or a busy team fixes the easy things and never reaches the dangerous ones."
+  },
+  {
+   "slug": "test-many-times",
+   "title": "Stage 4B · Session 24 · Module 4: Safety testing · One Run Proves Nothing",
+   "url": "/lessons/stage-4b/test-many-times/",
+   "symptom": "Every run starts at exactly the same place and angle, so all five give the same result: it tests one situation five times.",
+   "answer": "The 🐞 version calls <code>random.seed(4)</code> inside the loop, which restarts the random numbers before every run, so every \"random\" start is the same. Seed once, before the loop: the starts are different from each other but the same every time you run the test, which makes results repeatable."
+  },
+  {
+   "slug": "break-it",
+   "title": "Stage 4B · Session 25 · Module 4: Safety testing · Break It on Purpose",
+   "url": "/lessons/stage-4b/break-it/",
+   "symptom": "With the camera covered, the car drives straight off the line into the wall, and still prints \"20 s with no faults\".",
+   "answer": "The 🐞 version calls a picture dark only below 4, but a covered camera still has noise, so its pictures average about 10–20. The check never fires. With dark pictures every pixel looks like \"line\", so the car steers straight and leaves the track. Set limits from measurements: print the brightness with the lens covered and uncovered, then choose a level between them."
+  },
+  {
+   "slug": "explain-decisions",
+   "title": "Stage 4B · Session 26 · Module 4: Safety testing · A Robot That Can Explain Itself",
+   "url": "/lessons/stage-4b/explain-decisions/",
+   "symptom": "It records more than a thousand decisions, and every answer says the decision started at the very moment you asked about.",
+   "answer": "The 🐞 version forgets to remember the decision (<code>current = decision</code> is missing), so <code>current</code> stays None and every loop counts as a new decision: about 30 rows a second. The log is huge and useless for \"since when?\". Log changes, with reasons: that is what an investigator needs."
+  }
+ ]
+}

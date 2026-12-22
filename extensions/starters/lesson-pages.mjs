@@ -112,6 +112,7 @@ export function indexPage(cards) {
 <section><div class="kicker" style="color:var(--navy)">Level 3 · Stage 3A (Class 9)</div><h2><a href="stage-3a/" style="color:inherit">Stage 3A: Python and data</a></h2><p class="small">Real Python in the BlockML Python Lab: basics to files, pandas tables and honest charts, the AI project cycle with a model tested fairly, privacy, and an Arduino data logger whose readings Python studies. Ends with a data story from your own sensors.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 3 · Stage 3B (Class 10)</div><h2><a href="stage-3b/" style="color:inherit">Stage 3B: machine learning, honestly</a></h2><p class="small">Python's libraries, then machine learning with scikit-learn: classifiers, decision trees, a flood alarm's two kinds of mistake, overfitting, clustering, a spam filter and biased data. Then a model trained on your own labelled sensor data runs on the Arduino, tested in real rooms. Ends with your own ML project and its model card.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 4 · Stage 4A (Class 11)</div><h2><a href="stage-4a/" style="color:inherit">Stage 4A: the Raspberry Pi, and AI on the device</a></h2><p class="small">Python on a Raspberry Pi: the Linux terminal, gpiozero for LEDs, buttons, sensors and servos, the Uno as a helper for analog sensors, charts, a web dashboard and a phone remote with a secret code. Then the camera: a colour tracker, a motion camera, face and object finders that run on the Pi, and your own image classifier. Ends with your own smart device.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 4 · Stage 4B (Class 12)</div><h2><a href="stage-4b/" style="color:inherit">Stage 4B: an autonomous robot, designed and tested</a></h2><p class="small">One machine all year: a self-driving robot car with the Raspberry Pi and its camera on board and the Uno driving the motors. Requirements with tests, state machines, safety layers (a firmware guard, a stop button, a watchdog), line following with PD steering, signs, obstacles, a people-first rule and mapping a room, then hazard analysis, many-run tests and fault injection, with a virtual car for practice at home. Ends with a competition or ATL-style entry.</p></section>
 <section><div class="kicker" style="color:var(--navy)">9 months · after the Foundation course</div><h2><a href="advanced/" style="color:inherit">Intermediate Robotics</a></h2><p class="small">The CODE AI Robotics Curriculum: ten real-world robots and your own invention, 36 weekly sessions plus the Bridge Module, in blocks and real Arduino C++.</p></section>
 <section><h2>Printables</h2><p class="small"><a href="printables/vocabulary">AI Vocabulary Cards</a> (Example, Label, Train, Predict, Confidence) · For the Codes &amp; Cards blocks: <a href="printables/cards">recognition cards</a> · <a href="printables/tags">AprilTags</a> · <a href="printables/qr">QR codes</a></p></section>
 <p class="small"><a href="../editor">Open BlockML Studio</a></p></main></body></html>`;
@@ -481,7 +482,8 @@ const copyButton = (id) => `<button class="btn light" data-copy="${id}" style="c
 /**
  * A Raspberry Pi lesson (Level 4): the program to download or copy into Thonny on the Pi,
  * kit, GPIO wiring with safety notes, the sessions, extra programs, fix the bug, challenges.
- * card.file / card.bugFile: the .py names next to the page; card.extraPrograms [{file, title, about, code}].
+ * card.file / card.bugFile: the .py names next to the page; card.extraPrograms [{file, title, about, code}];
+ * card.files {name: text}: data files the program uses (next to the page), card.fileNotes (HTML) about them.
  */
 export function piPage(card) {
   const pinHead = card.wiring.some(([, , pin]) => /^Uno /.test(pin)) && !card.wiring.some(([, , pin]) => /GPIO/.test(pin)) ? 'Uno pin' : 'Pin';
@@ -502,6 +504,7 @@ export function piPage(card) {
 ${copyButton('program')}
 ${card.bug ? `<a class="btn light" href="${card.bugFile}" download="${card.bugFile}">🐞 Fix the bug</a>` : ''}
 </div>
+${Object.keys(card.files || {}).length ? `<p>The program needs ${Object.keys(card.files).length > 1 ? 'these files' : 'this file'} in the same folder: ${Object.keys(card.files).map((f) => `<a href="${f}" download="${f}">⬇ ${esc(f)}</a>`).join(' · ')}${card.fileNotes ? `. ${card.fileNotes}` : ''}</p>` : ''}
 <p class="small">On the Raspberry Pi, open this page in Chromium. Download the program and open it in <b>Thonny</b> (File &gt; Open, in Downloads), or press <b>Copy</b> and paste it into a new Thonny file. Save your programs in <code>codeai/projects</code>. Press <b>Run</b>; <b>Stop</b> (or Ctrl+C) ends it. Needs the CODE AI toolkit (the Set Up lesson).</p>
 </section>
 <section><h2>What it's about</h2><p>${card.about}</p>

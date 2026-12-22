@@ -16,9 +16,9 @@ describe('CODE AI board firmware', () => {
   beforeAll(() => { uno = boot(); });
 
   it('says hello when it starts, and which firmware it is', () => {
-    expect(uno.serialOut).toContain('CODEAI 3 ready');
+    expect(uno.serialOut).toContain('CODEAI 4 ready');
     uno.serialOut = '';
-    expect(uno.ask('1 V')).toBe('1 CODEAI 3');
+    expect(uno.ask('1 V')).toBe('1 CODEAI 4');
   });
 
   it('turns an LED on and off (Robotics 1: Blink)', () => {
@@ -125,5 +125,29 @@ describe('CODE AI board firmware', () => {
     expect(uno.ask('25 D 1 1')).toBe('25 err pin');
     expect(uno.ask('26 A 3')).toBe('26 err pin');
     expect(uno.ask('27 J 3')).toBe('27 err command');
+  });
+
+  it('the guard switches every output off when messages stop (firmware 4, Stage 4B robots)', () => {
+    const u = boot();
+    u.serialOut = '';
+    u.ask('1 W 11 200');
+    u.ask('2 D 6 1');
+    expect(u.levels[6]).toBe(true);
+    expect(u.ask('3 G 300')).toBe('3 ok');
+    u.run(200);
+    u.ask('4 D 6 1'); // any message keeps it going
+    u.run(200);
+    expect(u.levels[6]).toBe(true);
+    expect(u.serialOut).not.toContain('guard');
+    u.run(250); // 450 ms since the last message
+    expect(u.levels[6]).toBe(false);
+    expect(u.serialOut).toContain('CODEAI guard: no message for 300 ms, all outputs off');
+    u.serialOut = '';
+    u.run(1000);
+    expect(u.serialOut).toBe(''); // it says so once
+    expect(u.ask('5 D 6 1')).toBe('5 ok'); // the next message works again
+    expect(u.ask('6 G 0')).toBe('6 ok');
+    u.run(1000);
+    expect(u.levels[6]).toBe(true); // guard off
   });
 });

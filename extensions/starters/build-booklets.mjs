@@ -1,6 +1,6 @@
 // Builds one printable STUDENT booklet (PDF) per course from the lesson pages:
 //   Level 1 Stage 1A and Stage 1B (games + AI + robotics for one school year each), Level 2 Stage 2A and 2B,
-//   Level 3 Stage 3A and 3B, Level 4 Stage 4A,
+//   Level 3 Stage 3A and 3B, Level 4 Stage 4A and 4B,
 //   Games (Sessions 2-17), AI sessions (18-37), Fundamental Robotics (42-51),
 //   Intermediate Robotics (Bridge + Weeks 1-36).
 // Teacher-only parts are left out: "Common misconceptions" tables, links to the
@@ -100,6 +100,7 @@ function courses() {
   const stage3a = stageFromPage('stage-3a');
   const stage3b = stageFromPage('stage-3b');
   const stage4a = stageFromPage('stage-4a');
+  const stage4b = stageFromPage('stage-4b');
 
   return [
     { file: 'CODE-AI-Level-1-Stage-1A-Student-Booklet.pdf', name: 'Level 1 · Stage 1A: My first circuits', kicker: 'CODE AI Level 1 (Explorer) · Stage 1A · Class 5',
@@ -120,6 +121,10 @@ function courses() {
       blurb: 'Python on a Raspberry Pi: its pins, the Uno as a helper, web pages for phones, and a camera with AI that runs on the device. Ends with your own smart device.', lessons: stage4a,
       before: (mainOf(read('stage-4a/index.html')).match(/<section><h2>Kit per pair<\/h2>[\s\S]*?<\/section>/) || [''])[0],
       howTo: '<li>Each Pi needs the CODE AI toolkit once (the Set Up lesson). Your teacher gives you each program: open it in <b>Thonny</b> on the Pi and press <b>Run</b>.</li><li>Save your programs in <code>codeai/projects</code> on the Pi. Wire with the Pi switched off, and check the safety box on every page.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },
+    { file: 'CODE-AI-Level-4-Stage-4B-Student-Booklet.pdf', name: 'Level 4 · Stage 4B: An autonomous robot, designed and tested', kicker: 'CODE AI Level 4 (Pioneer) · Stage 4B · Class 12',
+      blurb: 'Systems design, a self-driving robot car with the Raspberry Pi and the Uno, safety layers, and safety testing. Ends with a competition or ATL-style entry.', lessons: stage4b,
+      before: ['Before you start', 'The virtual car (in class and at home)', 'Kit per pair'].map((h) => (mainOf(read('stage-4b/index.html')).match(new RegExp(`<section><h2>${h.replace(/[()]/g, '\\$&')}</h2>[\\s\\S]*?</section>`)) || [''])[0]).join('\n'),
+      howTo: '<li>Each Pi needs the CODE AI toolkit (Stage 4A) and each Uno firmware 4 (Prepare board). Your teacher gives you each program: open it in <b>Thonny</b> on the Pi and press <b>Run</b>.</li><li>Every new program runs in the <b>virtual world</b> first, then with the wheels in the air, then on the floor with a safety officer.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',

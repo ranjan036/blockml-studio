@@ -1549,3 +1549,48 @@ that home practice needs a kit or the practice photos.
   real set-up script on Trixie, cron start, Studio's Prepare board from Chromium on the Pi.
   Home practice beyond the practice photos (a virtual Pi in the Python Lab) is a possible
   phase 2.
+
+### 15.40 Level 4 Stage 4B: an autonomous robot, designed and tested (2026-12-23)
+Curriculum row: Class 12, systems design, autonomous behaviour, safety testing; end project a
+competition or ATL-style entry. One machine all year: the Level 1–2 robot car with the Pi 4/5
+and camera on board (USB-C power bank 5 V 3 A for the Pi; the motors keep their own battery),
+the Uno on the Pi's USB driving the L298N (left EN 11 IN 6/7, right EN 3 IN 5/4) and the
+HC-SR04 (trig 9, echo 10).
+- **Firmware 4**: `G <ms>` arms a guard; if no message arrives for that long the board runs
+  allOff() and prints "CODEAI guard: no message for N ms, all outputs off" (once; any message
+  re-arms). Version "CODEAI 4". Backward compatible (Studio needs ≥2, save-to-board ≥3), but
+  **every Uno needs Prepare board once** for the car lessons. 17870 bytes flash.
+- **Toolkit 1.1**: `Car` (codeai/car.py: drive/forward/backward/spin/stop, `wait()` that keeps
+  the guard fed (time.sleep while driving is a freeze, on purpose), `keep_alive`, distance_cm,
+  guard=1.0 s by default, refuses firmware < 4 with Prepare-board words, stops + G 0 at exit).
+  **Virtual world** (codeai/sim.py): `Uno("virtual[:world]")` or `CODEAI_SIM`; Camera() uses it.
+  4 px/cm floor; differential drive with dead zone 25%, right motor 0.97, 0.2 s inertia; camera
+  is a perspective warp of the floor with 0.1 s latency and noise; HC-SR04 as 5 beams ±15° with
+  jitter; bumps, laps, moving things, things that leave after a 3 s wait; faults
+  (`CODEAI_SIM_FAULT` camera-dark / camera-frozen / sensor-zero / left-motor-weak after
+  `CODEAI_SIM_FAULT_AT`); `CODEAI_SIM_START`, `CODEAI_SIM_SPEED`; live window; report + map
+  jpg at exit. Worlds: line, track, obstacle, cards, ball, room, course.
+  **Home practice**: `/pi/get_codeai.py` (made by build-stage4a.mjs with SHA-256 sums)
+  downloads the toolkit's .py files next to itself on any laptop with `pip install
+  opencv-python numpy pyserial`, then tries the virtual car. This answers 15.39's "phase 2" for
+  the car; the AI models still need the Pi.
+- **Stage 4B** `/lessons/stage-4b/` (builder `build-stage4b.mjs`, data `pi-lessons-4b.mjs`,
+  piPage now offers lesson data files): 30 sessions + catch-up + Stage 4B check, 24 lessons.
+  M1 Systems design (requirements + trial log, state machine, loop timing, parts as classes,
+  black box; 5). M2 The car and its safety layers (meet the car, guard + stop button,
+  calibrate, stopping distance, phone remote with watchdog (2), power and heat; 7). M3
+  Autonomy (see the line, follow it with P (2), PD on the track with a lap timer, obstacle with
+  hysteresis, colour signs, chase the ball, people first with ObjectFinder (photos), explore
+  and map with dead reckoning (2); 10). M4 Safety testing (FMEA hazards, many-run test runner
+  with subprocess + seeded random starts, fault injection with health checks, decision log
+  that answers "why?"; 4). Capstone (4): course robot starter (PD, red sign, obstacle wait,
+  green lap strip, dark-camera check, CSV decision log, 2 laps), standard course scoring,
+  robot card, rubric, own-task ideas. Every bug shows a real symptom in the virtual world.
+- **Tests**: `pi-lessons-4b.test.js` (every program + 🐞 in the virtual world; slow: about
+  10 min), shared checks in `test/pi-check.mjs`; `pi-toolkit.test.js` +2 (Car guard on the
+  real-firmware sim, virtual world with a fault), `pi-setup.test.js` +2 (get_codeai.py,
+  damaged download), `stage4b-pages.test.js`, firmware guard test; unit 488 + 47 in pi-lessons-4b. Booklet Level 4 Stage 4B
+  (24 lessons, 97 pages).
+- **Not yet tested on a real car + Pi**: camera mount angle vs CAMERA_VIEW, real line
+  thresholds and PD gains, HC-SR04 through the Uno at 30 Hz, power bank brown-outs, the guard
+  on real hardware. The sim's numbers are tuned to feel like a TT-motor car, not measured.

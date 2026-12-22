@@ -57,8 +57,17 @@ class Uno:
 
     `port`: "/dev/ttyUSB0", "COM5" ... or None to find it. The environment variable
     CODEAI_UNO can name it too (also a pyserial URL such as socket://host:port).
+    "virtual" (or "virtual:room" ...) is the virtual car in sim.py, for practice at home.
     `timeout`: seconds to wait for the board to start (CODEAI_UNO_TIMEOUT, default 3).
     """
+
+    def __new__(cls, port=None, timeout=None):
+        # Uno("virtual"), Uno("virtual:room") or CODEAI_SIM: the virtual car (sim.py)
+        if cls is Uno:
+            from . import sim
+            if sim.is_virtual(port):
+                return object.__new__(sim.VirtualUno)
+        return object.__new__(cls)
 
     def __init__(self, port=None, timeout=None):
         if timeout is None:
@@ -93,7 +102,7 @@ class Uno:
 
     def _hello(self, timeout):
         # Opening the port restarts the Uno: its bootloader waits about 1.5 s, then the
-        # firmware says "CODEAI 3 ready". Ask anyway in case the board did not restart.
+        # firmware says "CODEAI 4 ready". Ask anyway in case the board did not restart.
         deadline = time.monotonic() + timeout
         heard = False
         while time.monotonic() < deadline:

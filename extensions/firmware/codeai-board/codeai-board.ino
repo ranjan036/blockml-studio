@@ -106,6 +106,22 @@ void allOff() {
   for (int p = 2; p < 20; p++) if (isOutput[p]) { noTone(p); digitalWrite(p, LOW); }
 }
 
+// The guard (firmware 4): "G <ms>" asks the board to switch every output off if no message
+// comes for that long, so a robot stops when the computer driving it hangs, crashes or its
+// cable comes out. "G 0" turns the guard off. It trips once, then waits for the next message.
+unsigned long guardMs = 0;
+unsigned long lastMessage = 0;
+bool guardTripped = false;
+
+void checkGuard() {
+  if (guardMs == 0 || guardTripped || millis() - lastMessage < guardMs) return;
+  allOff();
+  guardTripped = true;
+  Serial.print(F("CODEAI guard: no message for "));
+  Serial.print(guardMs);
+  Serial.println(F(" ms, all outputs off"));
+}
+
 // ---------------------------------------------------------------------------------------
 // The saved program: bytecode made by Studio (src/runtime/arduino/bytecode.js) from the
 // "when green flag clicked" script. EEPROM: a 10-byte header, then the code.
@@ -408,7 +424,11 @@ void handle(char *s) {
   Serial.print(' ');
   switch (cmd) {
     case 'V':
-      Serial.println(F("CODEAI 3"));
+      Serial.println(F("CODEAI 4"));
+      return;
+    case 'G':
+      guardMs = a > 0 ? (unsigned long)a : 0;
+      Serial.println(F("ok"));
       return;
     case 'Z':
       allOff();
@@ -495,7 +515,7 @@ void handle(char *s) {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println(F("CODEAI 3 ready"));
+  Serial.println(F("CODEAI 4 ready"));
   if (programValid()) {
     Serial.println(F("CODEAI running saved program"));
     vmStart();
@@ -508,7 +528,7 @@ void loop() {
     while (Serial.available()) {
       char c = Serial.read();
       if (c == '\n' || c == '\r') {
-        if (len > 0) { line[len] = 0; handle(line); len = 0; }
+        if (len > 0) { line[len] = 0; lastMessage = millis(); guardTripped = false; handle(line); len = 0; }
       } else if (len < (int)sizeof(line) - 1) {
         line[len++] = c;
       }
@@ -516,4 +536,5 @@ void loop() {
   } else if (running) {
     vmStep();
   }
+  checkGuard();
 }

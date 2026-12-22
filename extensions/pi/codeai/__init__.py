@@ -3,18 +3,21 @@
     from codeai import Uno, Camera, FaceFinder, ObjectFinder, ImageFeatures, show
 
 Uno            an Arduino Uno with the CODE AI firmware, on USB (Studio's "Prepare board")
+Car            the two-wheel robot car on the Uno, with its safety guard (Stage 4B)
 Camera         the Raspberry Pi camera, or a USB webcam (also on a laptop)
 FaceFinder     finds faces in a photo (YuNet, on the device)
 ObjectFinder   finds 80 kinds of everyday things (NanoDet, on the device)
 ImageFeatures  1280 numbers that describe a photo, and ImageNet guesses (MobileNetV2)
 show           shows a picture in a window and returns the key pressed
+sim            the virtual world: Uno("virtual") drives a virtual car, Camera() sees its floor
 
 Check the set-up with:  python -m codeai
 """
 
-__version__ = "1.0"
+__version__ = "1.1"
 
 from .uno import Uno, UnoError  # noqa: E402  (no OpenCV needed for the Uno)
+from .car import Car  # noqa: E402
 
 _LAZY = {
     "Camera": "camera", "FaceFinder": "vision", "ObjectFinder": "vision", "ImageFeatures": "vision",

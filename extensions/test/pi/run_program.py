@@ -161,6 +161,12 @@ def watch(*pins):
     _watched.extend(pins)
 
 def _report():
+    sim = sys.modules.get("codeai.sim")  # the virtual world's summary (its atexit does not run: os._exit)
+    if sim is not None and sim._world is not None:
+        try:
+            sim._world.report()
+        except Exception:
+            traceback.print_exc()
     for n in _watched:
         states = [s.state for s in pin(n).states]
         text = " ".join(("1" if v else "0") if isinstance(v, bool) else f"{v:g}" for v in states)
@@ -181,7 +187,12 @@ def end():
     sys.stdout.flush()
     os._exit(0)
 
-helpers = dict(pin=pin, press=press, release=release, wait=wait, uno=uno, get=get, post=post, say=say, end=end, time=time,
+def world():
+    """The virtual world (codeai.sim), to move things in it from the driver."""
+    from codeai import sim
+    return sim.world()
+
+helpers = dict(world=world, pin=pin, press=press, release=release, wait=wait, uno=uno, get=get, post=post, say=say, end=end, time=time,
                ultrasonic=ultrasonic, set_cm=set_cm, cpu_temp=cpu_temp, watch=watch)
 
 # input(): answers from spec["inputs"], echoed after the question as Thonny shows them.
