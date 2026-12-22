@@ -1496,3 +1496,56 @@ The user chose (2026-12-19) to write Level 3 Python in a new **Python Lab in Blo
   index 21 lessons / 30 sessions, scikit-learn lessons run in the local Lab); unit 378.
   Booklet Level 3 Stage 3B (21 lessons, 59 pages). Booklets now force `pre-wrap` on code:
   the inline `white-space:pre` of Python code boxes let long lines widen the whole PDF.
+
+### 15.39 Level 4 Stage 4A: the Raspberry Pi, and AI on the device (2026-12-22)
+The user chose (2026-12-22) **Raspberry Pi 4/5 + camera** for Level 4, with the Uno from Levels
+1–3 attached by USB (not Pico W, ESP32 or laptop-only), knowing a kit costs about ₹8–12k and
+that home practice needs a kit or the practice photos.
+- **CODE AI toolkit for the Pi** (`extensions/pi/`, GPL-3.0): Python package `codeai` —
+  `Uno` (pyserial client for the CODE AI firmware's line protocol, finds the board on USB,
+  thread-safe, friendly `UnoError`s), `Camera` (Picamera2 if there is a Pi camera, else
+  OpenCV webcam; `CODEAI_CAMERA_FILES` = practice photos), `FaceFinder` (YuNet),
+  `ObjectFinder` (NanoDet-Plus, 80 COCO labels), `ImageFeatures` (MobileNetV2 with a second
+  output: 1280 pooled features + ImageNet guesses), `show` / `draw_box` / `draw_text`,
+  `python -m codeai` (set-up check). Models from the OpenCV Model Zoo (MIT / Apache-2.0,
+  `pi/models/LICENSES.txt`), run by OpenCV's dnn module, so no extra AI runtime on the Pi.
+  Practice photos: NASA crew (public domain), fruit bowl (public domain), Berlin street (CC0).
+- **setup.sh** (served at `/pi/setup.sh`; `curl -sSL https://studio.blockml.codeai.ltd/pi/setup.sh | bash`):
+  needs Raspberry Pi OS 64-bit based on Debian 13 Trixie (refuses Bookworm: its OpenCV is 4.6);
+  all Python libraries from apt (python3-opencv 4.10, picamera2, gpiozero, lgpio, serial,
+  flask, pandas, matplotlib, sklearn), so Thonny's system Python works without a venv; adds the
+  user to gpio/dialout/video; downloads toolkit, models and photos into `~/codeai` with
+  SHA-256 checks (lines written by the builder); `codeai.pth` in the user site makes
+  `import codeai` work. `/pi/` is skipped by the Studio service worker.
+- **Stage 4A** `/lessons/stage-4a/` (builder `build-stage4a.mjs`, lessons as data in
+  `starters/pi-lessons-4a.mjs`, page `piPage`: download .py / Copy / 🐞 download, kit,
+  GPIO wiring with physical pin numbers, safety box): 30 sessions + catch-up after Module 3 +
+  Stage 4A check; 24 lessons. Module 1 Meet the Pi (set up + toolkit, terminal, CSV logs; 3). Module 2
+  gpiozero (blink, button events, traffic lights, PWM/RGB, TonalBuzzer sargam, HC-SR04 with a
+  1k/2k divider, servo temperature gauge, PIR alarm; 8). Module 3 Pi + Uno (why the Pi needs
+  the Uno, two boards one program, logger + matplotlib, Flask dashboard (2), phone remote with
+  a secret code and 403, start at power-on with cron `@reboot` + held-button shutdown; 7).
+  Module 4 camera + AI on the device (timelapse, colour tracker HSV + Uno servo (2), motion
+  camera, face finder + detection-vs-recognition ethics, object finder + speed, teach the Pi:
+  collect.py + MobileNet features + k-NN (2); 8). Capstone smart device (4): starter
+  watches for a COCO label 3 pictures in a row, Uno LED + buzzer, CSV log; device card, rubric.
+  Pins: LEDs 17/27/22, button 26, buzzer 18, RGB 13/19/6, HC-SR04 trig 23 / echo 24, servo 12,
+  PIR 16; Uno: LDR A0, thermistor A1, pot A2, servo 5, LED 8, buzzer 6.
+- **Tests** (laptop, no Pi): `test/pi-run.mjs` + `test/pi/run_program.py` run each program in
+  CPython with gpiozero MockFactory (PWM pins, HC-SR04 trigger pin, CPU temperature file, pin
+  history `watch()`), the simulated Uno on TCP (`test/sim/uno-tcp.mjs`, real firmware; a
+  control port sets analog values and reads pins / servo pulses), practice photos, Flask on a
+  free port, `input()` answers, and a sped-up clock (`CODEAI_UNO_TIMEOUT` scales with it). `pi-lessons.test.js` 47 (every program and
+  🐞 version), `pi-toolkit.test.js` 3, `pi-setup.test.js` 5 (bash with stub sudo/apt/dpkg,
+  local site: checksums, re-run skips, damaged download refused, Bookworm refused),
+  `stage4a-pages.test.js` 25 (downloads = tested programs, links); unit 458. Booklet Level 4
+  Stage 4A (24 lessons, 78 pages; the on-screen download box is `data-screen-only`). Python for the tests:
+  `extensions/.venv-pi` from `pi/requirements-test.txt` (OpenCV 4.10 like Trixie; PI_PYTHON).
+  Harness gotchas: on Windows Ctrl+C cannot interrupt `wait_for_press()` / a sensor's first
+  reading (end() force-exits after 2 s); mock pins run event functions in the driver's thread;
+  Python 3.14 `functools.partial` binds as a method (the clock patch is a callable object).
+- **Not yet tested on a real Pi** (no Pi here): Picamera2 colour order and frame rate, imshow
+  windows next to Picamera2, gpiozero on lgpio (servo jitter, DistanceSensor accuracy), the
+  real set-up script on Trixie, cron start, Studio's Prepare board from Chromium on the Pi.
+  Home practice beyond the practice photos (a virtual Pi in the Python Lab) is a possible
+  phase 2.

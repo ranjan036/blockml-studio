@@ -1,0 +1,10 @@
+AI models used by the CODE AI toolkit (from the OpenCV Model Zoo, https://github.com/opencv/opencv_zoo):
+
+face_detection_yunet_2023mar.onnx      YuNet face detector. MIT License, Copyright (c) 2020 Shiqi Yu.
+object_detection_nanodet_2022nov.onnx  NanoDet-Plus object detector (80 COCO classes). Apache License 2.0.
+mobilenetv2-features.onnx              MobileNetV2 image classifier (ImageNet, 1000 classes), Apache License 2.0;
+                                       CODE AI added a second output (the 1280 pooled features, node "464")
+                                       so one model gives features and class scores. Nothing else changed.
+imagenet-labels.txt                    The 1000 ImageNet class names, from the OpenCV Model Zoo's mobilenet.py (Apache 2.0).
+
+Full licence texts: https://www.apache.org/licenses/LICENSE-2.0 and https://opensource.org/license/mit

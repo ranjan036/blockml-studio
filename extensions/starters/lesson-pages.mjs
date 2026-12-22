@@ -111,6 +111,7 @@ export function indexPage(cards) {
 <section><div class="kicker" style="color:var(--navy)">Level 2 · Stage 2B (Class 8)</div><h2><a href="stage-2b/" style="color:inherit">Stage 2B: robots that decide</a></h2><p class="small">State machines and timers, Sentinel, Clean City, Guide Bot, Rescue Alert and the Mars Rover mission, AI that controls robots (a hand-following camera, a voice-driven rover, a card-coded rover), and your own invention.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 3 · Stage 3A (Class 9)</div><h2><a href="stage-3a/" style="color:inherit">Stage 3A: Python and data</a></h2><p class="small">Real Python in the BlockML Python Lab: basics to files, pandas tables and honest charts, the AI project cycle with a model tested fairly, privacy, and an Arduino data logger whose readings Python studies. Ends with a data story from your own sensors.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 3 · Stage 3B (Class 10)</div><h2><a href="stage-3b/" style="color:inherit">Stage 3B: machine learning, honestly</a></h2><p class="small">Python's libraries, then machine learning with scikit-learn: classifiers, decision trees, a flood alarm's two kinds of mistake, overfitting, clustering, a spam filter and biased data. Then a model trained on your own labelled sensor data runs on the Arduino, tested in real rooms. Ends with your own ML project and its model card.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 4 · Stage 4A (Class 11)</div><h2><a href="stage-4a/" style="color:inherit">Stage 4A: the Raspberry Pi, and AI on the device</a></h2><p class="small">Python on a Raspberry Pi: the Linux terminal, gpiozero for LEDs, buttons, sensors and servos, the Uno as a helper for analog sensors, charts, a web dashboard and a phone remote with a secret code. Then the camera: a colour tracker, a motion camera, face and object finders that run on the Pi, and your own image classifier. Ends with your own smart device.</p></section>
 <section><div class="kicker" style="color:var(--navy)">9 months · after the Foundation course</div><h2><a href="advanced/" style="color:inherit">Intermediate Robotics</a></h2><p class="small">The CODE AI Robotics Curriculum: ten real-world robots and your own invention, 36 weekly sessions plus the Bridge Module, in blocks and real Arduino C++.</p></section>
 <section><h2>Printables</h2><p class="small"><a href="printables/vocabulary">AI Vocabulary Cards</a> (Example, Label, Train, Predict, Confidence) · For the Codes &amp; Cards blocks: <a href="printables/cards">recognition cards</a> · <a href="printables/tags">AprilTags</a> · <a href="printables/qr">QR codes</a></p></section>
 <p class="small"><a href="../editor">Open BlockML Studio</a></p></main></body></html>`;
@@ -464,4 +465,62 @@ ${curriculum.projects.map((p) => `<section id="project-${p.number}"><div class="
 <h2>${esc(p.title)}</h2><p>${esc(p.goal)}</p><p class="small">${esc(p.about)}</p>
 <ul>${curriculum.sessions.filter((s) => s.project === p.number).map(link).join('')}</ul></section>`).join('\n')}
 <p class="small"><a href="../">All lessons</a> · <a href="../../editor">Open BlockML Studio</a></p></main></body></html>`;
+}
+
+// Copies a program from the page (Raspberry Pi lessons): <button data-copy="id">.
+const COPY_SCRIPT = `<script>
+document.querySelectorAll('button[data-copy]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var text = document.getElementById(b.dataset.copy).textContent;
+    navigator.clipboard.writeText(text).then(function () { b.textContent = '✓ Copied'; setTimeout(function () { b.textContent = '📋 Copy'; }, 1500); });
+  });
+});
+</script>`;
+const copyButton = (id) => `<button class="btn light" data-copy="${id}" style="cursor:pointer;font:inherit;font-weight:700">📋 Copy</button>`;
+
+/**
+ * A Raspberry Pi lesson (Level 4): the program to download or copy into Thonny on the Pi,
+ * kit, GPIO wiring with safety notes, the sessions, extra programs, fix the bug, challenges.
+ * card.file / card.bugFile: the .py names next to the page; card.extraPrograms [{file, title, about, code}].
+ */
+export function piPage(card) {
+  const pinHead = card.wiring.some(([, , pin]) => /^Uno /.test(pin)) && !card.wiring.some(([, , pin]) => /GPIO/.test(pin)) ? 'Uno pin' : 'Pin';
+  const programs = (card.extraPrograms || []).map((p, i) => `<section><h2>${esc(p.title)}</h2>${p.about ? `<p>${p.about}</p>` : ''}
+<div class="buttons"><a class="btn" href="${p.file}" download="${p.file}">⬇ Download ${esc(p.file)}</a>${copyButton(`extra${i}`)}</div>
+<pre id="extra${i}" style="${PY_PRE};margin-top:10px">${esc(p.code.trimEnd())}</pre></section>`).join('\n');
+  return `${HEAD(card.title)}<body>
+<header><div class="wrap">
+<div class="kicker">${esc(card.kicker)}</div>
+<h1>${esc(card.title)}</h1>
+<p class="objective">“${esc(card.objective)}”</p>
+</div></header>
+<main>
+<section data-screen-only>
+<h2>Get the program</h2>
+<div class="buttons">
+<a class="btn ai" href="${card.file}" download="${card.file}">⬇ Download ${esc(card.file)}</a>
+${copyButton('program')}
+${card.bug ? `<a class="btn light" href="${card.bugFile}" download="${card.bugFile}">🐞 Fix the bug</a>` : ''}
+</div>
+<p class="small">On the Raspberry Pi, open this page in Chromium. Download the program and open it in <b>Thonny</b> (File &gt; Open, in Downloads), or press <b>Copy</b> and paste it into a new Thonny file. Save your programs in <code>codeai/projects</code>. Press <b>Run</b>; <b>Stop</b> (or Ctrl+C) ends it. Needs the CODE AI toolkit (the Set Up lesson).</p>
+</section>
+<section><h2>What it's about</h2><p>${card.about}</p>
+<h3>Students learn</h3>${list(card.learn)}
+<div class="grid2"><div><h3>Where it's applied</h3><p>${card.applied}</p></div><div><h3>Real-life example</h3><p>${card.realLife}</p></div></div>
+<p class="say"><b>Fun fact:</b> ${card.funFact}</p></section>
+<section${card.wiring.length ? ' class="grid2"' : ''}>
+<div><h2>Kit (per pair)</h2>${list(card.kit)}</div>
+${card.wiring.length ? `<div><h2>Wiring</h2><table><tr><th>Part</th><th>Leg / wire</th><th>${pinHead}</th></tr>${card.wiring.map(([part, leg, pin]) => `<tr><td>${esc(part)}</td><td>${esc(leg)}</td><td><b>${esc(pin)}</b></td></tr>`).join('')}</table></div>` : ''}
+</section>
+${card.safety ? `<section><h2>⚠ Safety</h2>${list(card.safety)}</section>` : ''}
+<section><h2>The program: ${esc(card.file)}</h2><pre id="program" style="${PY_PRE}">${esc(card.code.trimEnd())}</pre></section>
+${programs}
+${card.sessions.map((s) => `<section><h2>${esc(s.title)}</h2>${s.say ? `<p class="say">${s.say}</p>` : ''}${steps(s.steps)}</section>`).join('\n')}
+${card.extraSections || ''}
+${card.bug ? `<section><h2>🐞 Fix the bug</h2><p>${card.bug.symptom}</p>${list(card.bug.hints)}
+${TEACHER_NOTE(card.slug)}</section>` : ''}
+<section><h2>Challenges</h2>${list(card.challenges)}</section>
+${card.words ? `<section><h2>Python words in this lesson</h2><table>${card.words.map(([w, m]) => `<tr><td><code>${esc(w)}</code></td><td>${m}</td></tr>`).join('')}</table></section>` : ''}
+<p class="small">${card.footer}</p>
+</main>${COPY_SCRIPT}</body></html>`;
 }

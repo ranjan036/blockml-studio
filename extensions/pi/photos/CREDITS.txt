@@ -1,0 +1,9 @@
+Practice photos for the CODE AI toolkit (used when there is no camera: CODEAI_CAMERA_FILES).
+
+astronauts.jpg  "STS-135 crew portrait", NASA. Public domain.
+                https://commons.wikimedia.org/wiki/File:STS-135_crew_portrait.jpg
+fruit-bowl.jpg  "Apples and bananas in bowl". Public domain.
+                https://commons.wikimedia.org/wiki/File:Apples_and_bananas_in_bowl.jpg
+street.jpg      "Holsteiner Ufer in Berlin on 2026-05-13". CC0.
+                https://commons.wikimedia.org/wiki/File:Holsteiner_Ufer_in_Berlin_on_2026-05-13.jpg
+(All three resized to 960 pixels wide.)

@@ -1,0 +1,167 @@
+{
+ "name": "Stage 4A Raspberry Pi (Level 4)",
+ "order": 4.1,
+ "items": [
+  {
+   "slug": "set-up-pi",
+   "title": "Stage 4A · Session 1 · Module 1: Meet the Raspberry Pi · Set Up Your Raspberry Pi",
+   "url": "/lessons/stage-4a/set-up-pi/",
+   "symptom": "Thonny will not run the program: it says <b>SyntaxError</b> and marks the first print line.",
+   "answer": "The 🐞 version leaves out the comma: <code>print(\"Hello! I am\" name)</code>. In Python, the things you print are separated by commas. Thonny marks the line where it got confused: look there and just before it."
+  },
+  {
+   "slug": "terminal",
+   "title": "Stage 4A · Session 2 · Module 1: Meet the Raspberry Pi · The Terminal: Talking to Linux",
+   "url": "/lessons/stage-4a/terminal/",
+   "symptom": "With the Pi at 85 °C the report says only \"Warm\" instead of \"Too hot\".",
+   "answer": "The 🐞 version asks <code>temp &gt; 70</code> first. 85 is above 70, so it prints \"Warm\" and never reaches the <code>temp &gt; 80</code> test. In an if / elif chain, put the strictest test first."
+  },
+  {
+   "slug": "files-and-logs",
+   "title": "Stage 4A · Session 3 · Module 1: Meet the Raspberry Pi · Files and Logs: The Pi Remembers",
+   "url": "/lessons/stage-4a/files-and-logs/",
+   "symptom": "The second time you run it, the program stops with <b>KeyError: 'cpu_c'</b>, and the readings from the first run are gone.",
+   "answer": "The 🐞 version opens the file with <code>\"w\"</code>, which empties it. Because the file existed, <code>new_file</code> is False and no header row is written, so the first data row becomes the header and there is no <code>cpu_c</code> column. Use <code>\"a\"</code> to add to a log; <code>\"w\"</code> only for a brand-new file."
+  },
+  {
+   "slug": "blink",
+   "title": "Stage 4A · Session 4 · Module 2: GPIO with gpiozero · Blink: Your First GPIO Pin",
+   "url": "/lessons/stage-4a/blink/",
+   "symptom": "The program runs and prints on / off ten times, but the LED never lights.",
+   "answer": "The 🐞 version says <code>LED(11)</code>: the pin <i>position</i>. gpiozero takes GPIO numbers, so it switched GPIO 11 (which is pin 23) on and off instead. The LED on pin 11 is GPIO 17: <code>LED(17)</code>. You can also write <code>LED(\"BOARD11\")</code> to use positions."
+  },
+  {
+   "slug": "button",
+   "title": "Stage 4A · Session 5 · Module 2: GPIO with gpiozero · Buttons and Events",
+   "url": "/lessons/stage-4a/button/",
+   "symptom": "Before you touch anything it says \"Press number 1 - the LED is on\" and the LED lights. After that, the button does nothing.",
+   "answer": "The 🐞 version says <code>button.when_pressed = pressed()</code>. The brackets <b>call</b> the function straight away (so it runs once at the start), and its result, <code>None</code>, becomes the event. Give the function itself, without brackets: <code>button.when_pressed = pressed</code>."
+  },
+  {
+   "slug": "traffic-lights",
+   "title": "Stage 4A · Session 6 · Module 2: GPIO with gpiozero · Traffic Lights with a Crossing Button",
+   "url": "/lessons/stage-4a/traffic-lights/",
+   "symptom": "During \"walk\", the amber light stays on together with the red, and it never goes off.",
+   "answer": "The 🐞 version leaves out <code>lights.amber.off()</code>, so amber is switched on and never off. Every <code>on()</code> in a sequence needs its <code>off()</code>. (<code>lights.off()</code> switches all three off at once.)"
+  },
+  {
+   "slug": "pwm-colour",
+   "title": "Stage 4A · Session 7 · Module 2: GPIO with gpiozero · Brightness and Colour: PWM",
+   "url": "/lessons/stage-4a/pwm-colour/",
+   "symptom": "It prints \"brightness 0.0\" and then stops with <b>OutputDeviceBadValue: PWMLED value must be between 0 and 1</b>.",
+   "answer": "The 🐞 version sets <code>lamp.value = step * 25</code>, the Arduino way (0–255). gpiozero uses 0 to 1 for brightness, so 25 is refused. Use <code>step / 10</code>. To convert an Arduino number, divide by 255."
+  },
+  {
+   "slug": "buzzer-music",
+   "title": "Stage 4A · Session 8 · Module 2: GPIO with gpiozero · Music with a Buzzer",
+   "url": "/lessons/stage-4a/buzzer-music/",
+   "symptom": "The scale plays up to \"Dha\", then the program stops with <b>ValueError: tone is out of the device's range</b>.",
+   "answer": "The 🐞 version makes <code>TonalBuzzer(18)</code>, which by default plays only one octave either side of middle A (220 to 880 Hz). Ni is B5, 988 Hz: out of range. <code>octaves=2</code> widens it to 110–1760 Hz. Every device has a range: read the error and the documentation."
+  },
+  {
+   "slug": "distance-sensor",
+   "title": "Stage 4A · Session 9 · Module 2: GPIO with gpiozero · Distance Sensor: A Parking Helper",
+   "url": "/lessons/stage-4a/distance-sensor/",
+   "symptom": "Nothing is printed at all. Thonny fills up with warnings: <b>DistanceSensorNoEcho: no echo received</b>, and the program seems stuck.",
+   "answer": "The 🐞 version swaps the pins: <code>echo=23, trigger=24</code>. The Pi clicks on the Echo wire and listens on the Trig wire, so no echo ever comes back. gpiozero waits for its first good readings before it gives a distance, so the program waits forever, warning each time. Match the program to the wiring: <code>echo=24, trigger=23</code>. The same warning appears when a wire is loose or the sensor has no 5 V."
+  },
+  {
+   "slug": "servo-gauge",
+   "title": "Stage 4A · Session 10 · Module 2: GPIO with gpiozero · Servo: A Temperature Gauge",
+   "url": "/lessons/stage-4a/servo-gauge/",
+   "symptom": "The gauge works normally, but when the Pi gets above 80 °C (or below 30 °C) the program stops with an error about the angle.",
+   "answer": "The 🐞 version has no clamping line. At 90 °C the formula gives 216°, which the servo cannot reach, so gpiozero refuses it and the program stops. <code>max(0, min(180, angle))</code> keeps every angle between 0 and 180. Real readings go outside the range you planned for: always clamp."
+  },
+  {
+   "slug": "motion-alarm",
+   "title": "Stage 4A · Session 11 · Module 2: GPIO with gpiozero · Motion Alarm with a PIR Sensor",
+   "url": "/lessons/stage-4a/motion-alarm/",
+   "symptom": "The alarm comes on at the first movement and never stops, even when the room is empty again.",
+   "answer": "The 🐞 version never sets <code>pir.when_no_motion = still</code>, so nothing ever switches the LED and buzzer off. Two events that undo each other must both be connected."
+  },
+  {
+   "slug": "uno-friend",
+   "title": "Stage 4A · Session 12 · Module 3: The Pi and the Uno as a team · Why the Pi Needs a Friend: the Uno",
+   "url": "/lessons/stage-4a/uno-friend/",
+   "symptom": "The numbers are only ever 0 or 1, and the bar never appears.",
+   "answer": "The 🐞 version uses <code>uno.digital_read(\"A0\")</code>, which can only say 0 (low) or 1 (high), exactly like the Pi's own pins. To get the whole range, 0–1023, use <code>uno.analog_read(\"A0\")</code>."
+  },
+  {
+   "slug": "two-boards",
+   "title": "Stage 4A · Session 13 · Module 3: The Pi and the Uno as a team · Two Boards, One Program",
+   "url": "/lessons/stage-4a/two-boards/",
+   "symptom": "The knob still dims the LED, but pressing the button prints an error, <b>UnoError: There is no pin 45 on the Uno</b>, and the servo does not move.",
+   "answer": "The 🐞 version says <code>uno.servo(angle, 5)</code>: the angle first. The toolkit expects the pin first, then the angle, so it looked for \"pin 45\". When a function takes several values, check their order in its description (in Thonny, <code>help(uno.servo)</code> in the Shell)."
+  },
+  {
+   "slug": "sensor-chart",
+   "title": "Stage 4A · Session 14 · Module 3: The Pi and the Uno as a team · Sensor Logger and Charts on the Pi",
+   "url": "/lessons/stage-4a/sensor-chart/",
+   "symptom": "Every row's <code>time_s</code> is 0.0 (or almost), and the chart is squashed into one thin vertical line.",
+   "answer": "The 🐞 version sets <code>start = time.time()</code> inside the loop, so the stopwatch restarts before every reading and <code>time.time() - start</code> is always about 0. Start it once, before the loop."
+  },
+  {
+   "slug": "web-dashboard",
+   "title": "Stage 4A · Sessions 15–16 · Module 3: The Pi and the Uno as a team · A Web Dashboard on the Pi",
+   "url": "/lessons/stage-4a/web-dashboard/",
+   "symptom": "The page shows \"...\" and never a number. Opening <code>/data</code> says <b>Internal Server Error</b>, and Thonny shows <b>TypeError: The view function did not return a valid response</b>.",
+   "answer": "The 🐞 version returns <code>uno.analog_read(\"A0\")</code>, a bare number. Flask can only send text, HTML or JSON, so it fails with error 500. Wrap the numbers: <code>jsonify(light=..., cpu=...)</code>."
+  },
+  {
+   "slug": "remote-control",
+   "title": "Stage 4A · Session 17 · Module 3: The Pi and the Uno as a team · Remote Control from Your Phone",
+   "url": "/lessons/stage-4a/remote-control/",
+   "symptom": "Any code works: even an empty box switches the LED and moves the servo.",
+   "answer": "The 🐞 version has lost the check (<code>if code != SECRET: ... return ..., 403</code>), so every request is obeyed. Security checks must come first in every function that changes something, and must <b>return</b> so the rest does not run."
+  },
+  {
+   "slug": "power-on",
+   "title": "Stage 4A · Session 18 · Module 3: The Pi and the Uno as a team · Make It a Device: Start at Power-On",
+   "url": "/lessons/stage-4a/power-on/",
+   "symptom": "A quick, accidental press of the button switches the Pi off straight away.",
+   "answer": "The 🐞 version uses <code>button.when_pressed = shut_down</code>, so the shortest touch switches the Pi off. <code>when_held</code> waits for <code>hold_time</code> (3 seconds) first. Dangerous or final actions should be hard to do by accident."
+  },
+  {
+   "slug": "camera",
+   "title": "Stage 4A · Session 19 · Module 4: The camera and AI on the device · The Camera: Photos and a Timelapse",
+   "url": "/lessons/stage-4a/camera/",
+   "symptom": "It says \"Saved\" twelve times, but the video has only 1 frame and the folder has only one photo.",
+   "answer": "The 🐞 version saves every photo as <code>frame.jpg</code>, so each new photo replaces the last one. Number the names: <code>f\"frame-{count:03d}.jpg\"</code> (<code>:03d</code> pads to 001, 002, … so they sort in the right order)."
+  },
+  {
+   "slug": "colour-tracker",
+   "title": "Stage 4A · Sessions 20–21 · Module 4: The camera and AI on the device · Colour Tracker: Follow the Yellow Thing",
+   "url": "/lessons/stage-4a/colour-tracker/",
+   "symptom": "It always says \"no yellow\", even with a bright yellow ball in front of the camera. (It sometimes \"finds\" blue things.)",
+   "answer": "The 🐞 version converts with <code>COLOR_RGB2HSV</code>, as if the picture were red-green-blue. OpenCV pictures are <b>blue-green-red</b>, so red and blue are swapped: yellow (red + green) becomes cyan (blue + green), whose hue is about 90, far from 20–35. Use <code>COLOR_BGR2HSV</code>."
+  },
+  {
+   "slug": "motion-camera",
+   "title": "Stage 4A · Session 22 · Module 4: The camera and AI on the device · Motion Detector Camera",
+   "url": "/lessons/stage-4a/motion-camera/",
+   "symptom": "The percentage always says 0.0% and it never saves a photo, however much you wave.",
+   "answer": "The 🐞 version sets <code>before = grey</code> <i>before</i> comparing, so it compares each picture with itself, and nothing ever changes. Keep the old picture until after the comparison, then replace it."
+  },
+  {
+   "slug": "face-finder",
+   "title": "Stage 4A · Session 23 · Module 4: The camera and AI on the device · Face Finder on the Device",
+   "url": "/lessons/stage-4a/face-finder/",
+   "symptom": "It finds \"faces\" in a bowl of fruit and on walls, and the LED is almost always on.",
+   "answer": "The 🐞 version uses <code>min_score=0.1</code>: it accepts anything the model is even 10% sure about, so patterns in fruit or walls count as faces (false positives). A higher threshold gives fewer false alarms but may miss real faces (false negatives): the same trade-off as the flood alarm in Level 3."
+  },
+  {
+   "slug": "object-finder",
+   "title": "Stage 4A · Session 24 · Module 4: The camera and AI on the device · Object Finder: 80 Everyday Things",
+   "url": "/lessons/stage-4a/object-finder/",
+   "symptom": "It always says \"nothing\", even with a person or a cup right in front of the camera.",
+   "answer": "The 🐞 version asks for <code>min_score=0.9</code>. This small model is rarely 90% sure, even when it is right (most scores are 0.4–0.8), so it keeps nothing. A threshold must suit the model: look at real scores first, then choose."
+  },
+  {
+   "slug": "teach-the-pi",
+   "title": "Stage 4A · Sessions 25–26 · Module 4: The camera and AI on the device · Teach the Pi: Your Own Image Classifier",
+   "url": "/lessons/stage-4a/teach-the-pi/",
+   "symptom": "It finds labels called 001, 002, 003… instead of your labels, and the test accuracy is very low.",
+   "answer": "The 🐞 version labels each photo with <code>photo.stem</code>, the file name without <code>.jpg</code> (001, 002…), so photo 001 of a pen and photo 001 of a cap get the same \"label\", and the real labels are lost. The label must come from the folder: <code>folder.name</code>. Always print your labels before training."
+  }
+ ]
+}

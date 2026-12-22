@@ -18,6 +18,8 @@ const SKIP = [
     /\.LICENSE\.txt$/,
     /^embedtest/,
     /^extensions\/(models|ocr)\//,
+    // The Raspberry Pi toolkit, models and lesson programs are downloaded on the Pi, not used in Studio.
+    /^pi\//,
     /^extensions\/(chat-engine|vosk)\.js$/,
     // With clean URLs, "/" redirects to /editor (vercel.json).
     ...(CLEAN_URLS ? [/^index\.html$/] : [])

@@ -1,0 +1,11 @@
+# For the Stage 4A lesson tests on a laptop (extensions/test/pi-lessons.test.js), not for the Pi
+# (the Pi gets its libraries from Raspberry Pi OS: see setup.sh). OpenCV 4.10 = Raspberry Pi OS Trixie's.
+#   python -m venv --system-site-packages .venv-pi && .venv-pi/Scripts/python -m pip install -r pi/requirements-test.txt
+gpiozero==2.0.1
+pyserial==3.5
+flask>=3
+opencv-python-headless==4.10.0.84
+numpy
+pandas
+matplotlib
+scikit-learn

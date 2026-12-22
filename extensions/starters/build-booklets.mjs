@@ -1,5 +1,6 @@
 // Builds one printable STUDENT booklet (PDF) per course from the lesson pages:
 //   Level 1 Stage 1A and Stage 1B (games + AI + robotics for one school year each), Level 2 Stage 2A and 2B,
+//   Level 3 Stage 3A and 3B, Level 4 Stage 4A,
 //   Games (Sessions 2-17), AI sessions (18-37), Fundamental Robotics (42-51),
 //   Intermediate Robotics (Bridge + Weeks 1-36).
 // Teacher-only parts are left out: "Common misconceptions" tables, links to the
@@ -98,6 +99,7 @@ function courses() {
   const stage2b = stageFromPage('stage-2b');
   const stage3a = stageFromPage('stage-3a');
   const stage3b = stageFromPage('stage-3b');
+  const stage4a = stageFromPage('stage-4a');
 
   return [
     { file: 'CODE-AI-Level-1-Stage-1A-Student-Booklet.pdf', name: 'Level 1 · Stage 1A: My first circuits', kicker: 'CODE AI Level 1 (Explorer) · Stage 1A · Class 5',
@@ -114,6 +116,10 @@ function courses() {
     { file: 'CODE-AI-Level-3-Stage-3B-Student-Booklet.pdf', name: 'Level 3 · Stage 3B: Machine learning, honestly', kicker: 'CODE AI Level 3 (Python Innovator) · Stage 3B · Class 10',
       blurb: 'Python libraries, machine learning with scikit-learn tested honestly, and a model trained on your own sensor data that runs on the Arduino.', lessons: stage3b,
       howTo: '<li>Your teacher gives you each program: it opens in the <b>BlockML Python Lab</b>, with its data. Press <b>Run</b>.</li><li>Your changes stay on your computer; <b>Save .py</b> takes a copy home. The Room Logger and Model on the Board open in BlockML Studio.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },
+    { file: 'CODE-AI-Level-4-Stage-4A-Student-Booklet.pdf', name: 'Level 4 · Stage 4A: The Raspberry Pi, and AI on the device', kicker: 'CODE AI Level 4 (Pioneer) · Stage 4A · Class 11',
+      blurb: 'Python on a Raspberry Pi: its pins, the Uno as a helper, web pages for phones, and a camera with AI that runs on the device. Ends with your own smart device.', lessons: stage4a,
+      before: (mainOf(read('stage-4a/index.html')).match(/<section><h2>Kit per pair<\/h2>[\s\S]*?<\/section>/) || [''])[0],
+      howTo: '<li>Each Pi needs the CODE AI toolkit once (the Set Up lesson). Your teacher gives you each program: open it in <b>Thonny</b> on the Pi and press <b>Run</b>.</li><li>Save your programs in <code>codeai/projects</code> on the Pi. Wire with the Pi switched off, and check the safety box on every page.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },
     { file: 'CODE-AI-Games-with-AI-Student-Booklet.pdf', name: 'Games with AI', kicker: 'CODE AI Core Curriculum · Sessions 2–17',
       blurb: 'Eight games. Each has a basic version, an AI version and a fix-the-bug version.', lessons: games },
     { file: 'CODE-AI-AI-Sessions-Student-Booklet.pdf', name: 'AI Sessions', kicker: 'CODE AI Core Curriculum · Sessions 18–37',
@@ -191,6 +197,7 @@ document.querySelectorAll('.chunk.lesson').forEach((c) => {
   });
   // On-screen-only bits: buttons, download links.
   c.querySelectorAll('.buttons').forEach((b) => b.remove());
+  c.querySelectorAll('[data-screen-only]').forEach((e) => e.remove());
   c.querySelectorAll('p.small').forEach((p) => {
     const nodes = [...p.childNodes]; const i = nodes.findIndex((n) => n.nodeType === 3 && /download:/i.test(n.textContent));
     if (i < 0) return;
