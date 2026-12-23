@@ -303,6 +303,21 @@ const STARTERS = {
 };
 
 // Notes for a session's page about how the Studio project differs from the real build.
+// Level 2 copies with their own starter: Week 13's hub reads a DHT11 (real °C and humidity) instead of
+// a thermistor number, so the fan rule is "on above 30 °C, off below 28 °C".
+const LEVEL2_STARTERS = {
+  'week-13': [[[flag, ard.setup('A0', 'light sensor (LDR)'), ard.setup(8, 'LED'), ard.setup(9, 'LED'), set('fanOn', 0),
+    forever(set('light', ard.analogRead('A0')), set('temp', ard.dht(4)), set('humidity', ard.dht(4, 'humidity %')),
+      ifElse(lt(v('light'), 400), [ard.write(8, 'HIGH')], [ard.write(8, 'LOW')]),
+      ifThen(and(eq(v('fanOn'), 0), gt(v('temp'), 30)), set('fanOn', 1)),
+      ifThen(and(eq(v('fanOn'), 1), lt(v('temp'), 28)), set('fanOn', 0)),
+      writeVar(9, 'fanOn'),
+      ard.print(join('Light: ', v('light'), ' | ', v('temp'), ' °C | ', v('humidity'), ' %')), wait(1))]], ['light', 'temp', 'humidity', 'fanOn']],
+};
+const LEVEL2_NOTES = {
+  'week-13': 'No board? On the virtual board the <b>DHT11 · pin 4</b> card has a temperature and a humidity slider. Move the temperature above 30 °C: the fan comes on. Bring it down to 29: it stays on. Below 28 it goes off. That gap is the hysteresis.',
+};
+
 const NOTES = {
   'week-16': 'On the stage: <b>Add virtual car</b> is already in this project — motor A is the left wheel, motor B the right. A real chassis drifts; the virtual one drives straight, so the drift experiment needs the real car.',
   'week-17': 'The virtual car brakes in front of the Wall sprite. Drag the wall closer or further while it drives; change <b>brakeDistance</b> and the speed.',
@@ -354,9 +369,14 @@ for (const [stage, ids] of Object.entries(STAGE_WEEKS)) {
     const near = (x) => x && { id: x, label: label(sessions.find((y) => y.id === x)) };
     const dir = path.join(OUT, '..', stage, id);
     fs.mkdirSync(dir, { recursive: true });
-    if (STARTERS[id]) fs.copyFileSync(path.join(OUT, id, 'project.sb3'), path.join(dir, 'project.sb3'));
+    if (LEVEL2_STARTERS[id]) {
+      const [scripts, shown = []] = LEVEL2_STARTERS[id];
+      const p = arduinoProject(BASE, scripts, { variables: shown });
+      if (cppFor(p).unsupported.length) unsupported.push(`${stage}/${id}`);
+      fs.writeFileSync(path.join(dir, 'project.sb3'), p.toSb3('BlockML Studio Level 2 builder'));
+    } else if (STARTERS[id]) fs.copyFileSync(path.join(OUT, id, 'project.sb3'), path.join(dir, 'project.sb3'));
     const project = curriculum.projects.find((p) => p.number === s.project) || null;
-    const page = advancedSessionPage(s, project, STARTERS[id] ? { note: NOTES[id] } : null, { prev: near(ids[i - 1]), next: near(ids[i + 1]) },
+    const page = advancedSessionPage(s, project, STARTERS[id] ? { note: LEVEL2_NOTES[id] || NOTES[id] } : null, { prev: near(ids[i - 1]), next: near(ids[i + 1]) },
       { home, fields: BLOCKS_FIELDS[id] || {}, title: BLOCKS_TITLES[id], drop: CPP_FIELDS });
     fs.writeFileSync(path.join(dir, 'index.html'), page);
   });

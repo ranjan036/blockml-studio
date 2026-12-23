@@ -5,7 +5,7 @@
 //
 // Protocol: 115200 baud, one line per command, one line per answer.
 //   request  "<id> <cmd> <args...>\n"     answer "<id> <value>\n"
-//   V                  -> "CODEAI 3"            (which firmware is this?)
+//   V                  -> "CODEAI 5"            (which firmware is this?)
 //   P pin mode         -> "ok"   pinMode: 0 INPUT, 1 OUTPUT, 2 INPUT_PULLUP
 //   D pin value        -> "ok"   digitalWrite (0 or 1)
 //   W pin value        -> "ok"   analogWrite (0-255, PWM pins 3 5 6 9 10 11)
@@ -13,6 +13,8 @@
 //   R pin              -> "0"/"1" digitalRead
 //   A pin              -> 0-1023 analogRead (pin 14-19 = A0-A5)
 //   U trig echo        -> cm     HC-SR04 distance, one decimal; 0 = no echo
+//   H pin what         -> value  DHT11 (firmware 5): what 0 = temperature °C, 1 = humidity %;
+//                                 0 if the sensor does not answer (check the wiring)
 //   T pin hz           -> "ok"   tone() on a buzzer (31-20000 Hz); 0 = noTone() (one pin at a time)
 //   Z                  -> "ok"   all outputs LOW (the project stopped)
 // The saved program (version 3):
@@ -21,7 +23,7 @@
 //   Q                  -> "ok"   run the saved program now ("err none": nothing saved)
 //   X                  -> "ok"   forget the saved program
 // Pins 0 and 1 carry the USB serial, so they are refused ("err pin").
-// When it starts, the board says "CODEAI 3 ready", and then "CODEAI running saved program"
+// When it starts, the board says "CODEAI 5 ready", and then "CODEAI running saved program"
 // if a program is saved. Any command from Studio stops that program (outputs off) first.
 #include <Servo.h>
 #include <EEPROM.h>
@@ -75,6 +77,67 @@ float distanceCm(int trig, int echo) {
   digitalWrite(trig, LOW);
   long t = pulseIn(echo, HIGH, 30000);
   return t * 0.034 / 2;
+}
+
+// DHT11 temperature and humidity sensor (firmware 5), read without a library. The board pulls
+// the data pin LOW for 20 ms, then the sensor answers with 40 bits: each bit is a LOW of
+// about 50 µs and then a HIGH of about 27 µs (0) or 70 µs (1). We count loop turns for each
+// LOW and HIGH and compare them, so the timing does not depend on the clock speed. A DHT11
+// gives a new reading at most once a second, so a reading is kept for 1 s (temperature and
+// humidity then come from the same reading).
+int dhtPin = -1;
+unsigned long dhtAt = 0;
+float dhtTemp = 0, dhtHum = 0;
+bool dhtOk = false;
+
+// Turns of the loop while the pin stays at `level`; 0 if it stays too long (no sensor).
+uint16_t dhtPulse(uint8_t bit, volatile uint8_t *in, bool level) {
+  uint16_t n = 0;
+  while (((*in & bit) != 0) == level) { if (++n >= 2000) return 0; }
+  return n;
+}
+
+bool dhtRead(int pin) {
+  stopServo(pin);
+  uint8_t bit = digitalPinToBitMask(pin);
+  volatile uint8_t *in = portInputRegister(digitalPinToPort(pin));
+  pinMode(pin, OUTPUT); digitalWrite(pin, LOW);
+  delay(20);
+  pinMode(pin, INPUT_PULLUP);
+  isOutput[pin] = false;
+  uint8_t data[5] = {0, 0, 0, 0, 0};
+  uint16_t low[40], high[40];
+  bool ok = true;
+  noInterrupts();
+  uint16_t wait = 0;                                // the sensor answers 20-40 µs after we let go
+  while ((*in & bit) != 0) { if (++wait >= 2000) { ok = false; break; } }
+  if (ok && (!dhtPulse(bit, in, false) || !dhtPulse(bit, in, true))) ok = false;   // its 80 µs LOW + 80 µs HIGH
+  for (int i = 0; ok && i < 40; i++) {
+    low[i] = dhtPulse(bit, in, false);
+    high[i] = dhtPulse(bit, in, true);
+    if (!low[i] || !high[i]) ok = false;
+  }
+  interrupts();
+  if (!ok) return false;
+  for (int i = 0; i < 40; i++) data[i / 8] = (data[i / 8] << 1) | (high[i] > low[i] ? 1 : 0);
+  if (((data[0] + data[1] + data[2] + data[3]) & 0xFF) != data[4]) return false;
+  dhtHum = data[0] + data[1] * 0.1;
+  dhtTemp = (data[2] & 0x7F) + data[3] * 0.1;
+  if (data[2] & 0x80) dhtTemp = -dhtTemp;
+  return true;
+}
+
+float doDht(int pin, int what) {
+  if (pin != dhtPin || !dhtOk || millis() - dhtAt >= 1000) {
+    bool fresh = pin != dhtPin;
+    dhtPin = pin;
+    dhtAt = millis();
+    bool got = dhtRead(pin);
+    if (got) dhtOk = true;
+    else if (fresh) { dhtOk = false; dhtTemp = 0; dhtHum = 0; }
+  }
+  if (!dhtOk) return 0;
+  return what == 1 ? dhtHum : dhtTemp;
 }
 
 bool validPin(long p) { return p >= 2 && p <= 19; }
@@ -135,7 +198,7 @@ enum {
   OP_STOPALL, OP_POP, OP_PINMODE, OP_DWRITE, OP_AWRITE, OP_SERVO, OP_TONE, OP_DREAD,
   OP_AREAD, OP_DIST, OP_MILLIS, OP_MAP, OP_CONSTRAIN, OP_PRINTN, OP_PRINTS, OP_PRINTNL,
   OP_LADD, OP_LCLEAR, OP_LDEL, OP_LINS, OP_LREP, OP_LITEM, OP_LLEN, OP_LHAS, OP_LFIND,
-  OP_PRINTB,
+  OP_PRINTB, OP_DHT,
 };
 
 const int HEADER = 10;
@@ -389,6 +452,7 @@ void vmStep() {
       return;
     }
     case OP_DIST: b = pop(); a = pop(); push(validPin(a) && validPin(b) ? distanceCm((int)a, (int)b) : 0); return;
+    case OP_DHT: b = pop(); a = pop(); push(validPin(a) ? doDht((int)a, (int)b) : 0); return;
     case OP_MILLIS: push((float)(millis() - startMs)); return;
     case OP_MAP: {
       long hi2 = (long)pop(), lo2 = (long)pop(), hi1 = (long)pop(), lo1 = (long)pop(), x = (long)pop();
@@ -424,7 +488,7 @@ void handle(char *s) {
   Serial.print(' ');
   switch (cmd) {
     case 'V':
-      Serial.println(F("CODEAI 4"));
+      Serial.println(F("CODEAI 5"));
       return;
     case 'G':
       guardMs = a > 0 ? (unsigned long)a : 0;
@@ -508,6 +572,9 @@ void handle(char *s) {
       if (!validPin(b)) { Serial.println(F("err pin")); break; }
       Serial.println(distanceCm(pin, (int)b), 1);
       break;
+    case 'H':
+      Serial.println(doDht(pin, (int)b), 1);
+      break;
     default:
       Serial.println(F("err command"));
   }
@@ -515,7 +582,7 @@ void handle(char *s) {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println(F("CODEAI 4 ready"));
+  Serial.println(F("CODEAI 5 ready"));
   if (programValid()) {
     Serial.println(F("CODEAI running saved program"));
     vmStart();

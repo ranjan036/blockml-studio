@@ -67,6 +67,7 @@ export function generate(blocks, { variables = {} } = {}) {
   const varNames = new Map(); // Scratch id → C name
   let usesSerial = false;
   let usesDistance = false;
+  let usesDht = false;
   let usesRandom = false;
   let loopDepth = 0;
   const motors = new Map(); // "A" → {en, in1, in2} (pin numbers)
@@ -253,6 +254,11 @@ export function generate(blocks, { variables = {} } = {}) {
       case EXT + 'map': {
         const v = ['VALUE', 'FROMLOW', 'FROMHIGH', 'TOLOW', 'TOHIGH'].map((k) => value(b, k).code);
         return { code: `map(${v.join(', ')})` };
+      }
+      case EXT + 'dht': {
+        usesDht = true;
+        const hum = /^h/i.test(b.fields?.WHAT?.value || menuValue(b, 'WHAT') || '');
+        return { code: `readDHT11(${pinExpr(b, 'PIN').code}, ${hum ? 'HUMIDITY' : 'TEMPERATURE'})`, float: true };
       }
       case EXT + 'distance':
         usesDistance = true;
@@ -506,6 +512,27 @@ export function generate(blocks, { variables = {} } = {}) {
       '  pinMode(trig, OUTPUT);', '  pinMode(echo, INPUT);',
       '  digitalWrite(trig, LOW);  delayMicroseconds(2);', '  digitalWrite(trig, HIGH); delayMicroseconds(10);', '  digitalWrite(trig, LOW);',
       '  long t = pulseIn(echo, HIGH, 30000);  // 0 = no echo', '  return t * 0.034 / 2;', '}');
+  }
+  if (usesDht) {
+    lines.push('', '// DHT11: the board pulls the data pin LOW for 20 ms; the sensor answers with 40 bits.',
+      '// A bit is 1 when its HIGH lasts longer than the LOW before it. A DHT11 measures once a',
+      '// second, so a reading is kept for 1 s. 0 = the sensor did not answer (check the wiring).',
+      'const int TEMPERATURE = 0, HUMIDITY = 1;',
+      'float dhtTemp = 0, dhtHum = 0;', 'unsigned long dhtAt = 0;', 'bool dhtOk = false;',
+      'unsigned int dhtPulse(int pin, int level) {', '  unsigned int n = 0;',
+      '  while (digitalRead(pin) == level) { if (++n >= 2000) return 0; }', '  return n;', '}',
+      'float readDHT11(int pin, int what) {',
+      '  if (!dhtOk || millis() - dhtAt >= 1000) {', '    dhtAt = millis();',
+      '    byte data[5] = {0, 0, 0, 0, 0};', '    unsigned int low[40], high[40];', '    bool ok = true;',
+      '    pinMode(pin, OUTPUT); digitalWrite(pin, LOW); delay(20);', '    pinMode(pin, INPUT_PULLUP);',
+      '    noInterrupts();', '    unsigned int wait = 0;', '    while (digitalRead(pin) == HIGH) { if (++wait >= 2000) { ok = false; break; } }',
+      '    if (ok && (!dhtPulse(pin, LOW) || !dhtPulse(pin, HIGH))) ok = false;',
+      '    for (int i = 0; ok && i < 40; i++) {', '      low[i] = dhtPulse(pin, LOW);', '      high[i] = dhtPulse(pin, HIGH);', '      if (!low[i] || !high[i]) ok = false;', '    }',
+      '    interrupts();',
+      '    if (ok) for (int i = 0; i < 40; i++) data[i / 8] = (data[i / 8] << 1) | (high[i] > low[i] ? 1 : 0);',
+      '    if (ok && ((data[0] + data[1] + data[2] + data[3]) & 0xFF) == data[4]) {',
+      '      dhtHum = data[0] + data[1] * 0.1;', '      dhtTemp = (data[2] & 0x7F) + data[3] * 0.1;', '      if (data[2] & 0x80) dhtTemp = -dhtTemp;', '      dhtOk = true;', '    }',
+      '  }', '  if (!dhtOk) return 0;', '  return what == HUMIDITY ? dhtHum : dhtTemp;', '}');
   }
   lines.push(...functions);
   if (lines[lines.length - 1] !== '') lines.push('');

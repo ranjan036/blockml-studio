@@ -13,7 +13,7 @@ describe.skipIf(!ready)('CODE AI toolkit', () => {
     expect(r.code, r.out + r.err).toBe(0);
     for (const re of [/\[ {2}ok {2}\] cv2 4\.\d+/, /\[ {2}ok {2}\] face model: loads and runs/, /\[ {2}ok {2}\] object model: loads and runs/,
       /\[ {2}ok {2}\] image features model: loads and runs/, /\[ {2}ok {2}\] camera: practice photos, 640x480/,
-      /\[ {2}ok {2}\] Arduino Uno: socket:\/\/127\.0\.0\.1:\d+, CODE AI firmware 4/, /All set: happy making!/]) expect(r.out).toMatch(re);
+      /\[ {2}ok {2}\] Arduino Uno: socket:\/\/127\.0\.0\.1:\d+, CODE AI firmware 5/, /All set: happy making!/]) expect(r.out).toMatch(re);
   }, 60000);
 
   it('the Uno explains wrong pins in words a student can act on', async () => {
@@ -32,6 +32,12 @@ print("A5 reads", uno.analog_read("a5"))
     expect(r.out).toMatch(/UnoError: Unknown pin 'B2': use 2-13 or 'A0'-'A5'\n/);
     expect(r.out).toMatch(/UnoError: There is no pin 20 on the Uno/);
     expect(r.out).toMatch(/A5 reads 777\n/);
+  }, 60000);
+
+  it('reads a DHT11 through the Uno (firmware 5): temperature and humidity', async () => {
+    const r = await runPiProgram('from codeai import Uno\nuno = Uno()\nprint("DHT11", uno.dht(4))\n', { uno: { dht: { pin: 4, temp: 29, hum: 64 } } });
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toMatch(/DHT11 \(29\.0, 64\.0\)/);
   }, 60000);
 
   it('says what to do when no Uno answers', async () => {

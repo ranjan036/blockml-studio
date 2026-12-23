@@ -11,7 +11,7 @@ import { SimUno } from './uno.mjs';
 
 const HEX = fs.readFileSync(new URL('../../firmware/codeai-board.hex', import.meta.url), 'utf8');
 
-export async function startUnoServer({ ultrasonic = [7, 8], analog = {} } = {}) {
+export async function startUnoServer({ ultrasonic = [7, 8], analog = {}, dht = null } = {}) {
   const parts = { cm: 50, analog: { ...analog }, inputs: {} };
   let uno = null;
   let client = null;
@@ -24,6 +24,7 @@ export async function startUnoServer({ ultrasonic = [7, 8], analog = {} } = {}) 
     for (const [pin, v] of Object.entries(parts.analog)) uno.setAnalog(Number(pin), v);
     for (const [pin, high] of Object.entries(parts.inputs)) uno.setInput(Number(pin), high);
     uno.addUltrasonic(ultrasonic[0], ultrasonic[1], () => parts.cm);
+    if (dht) uno.addDHT11(dht.pin, () => dht); // {pin, temp, hum}: a DHT11
   }
 
   // Run the board about as fast as real time and pass its serial output on.

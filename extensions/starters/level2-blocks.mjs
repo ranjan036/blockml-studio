@@ -68,6 +68,11 @@ export const BLOCKS_FIELDS = {
     codeIt: 'Merge the Week 8 and Week 9 projects into one program, and decide which job wins when both are active.',
   },
   'week-13': {
+    build: 'Combine light sensing and temperature sensing into one Smart Home Hub that manages a room light and a fan. The fan now reads a DHT11, a real digital thermometer that also measures humidity.',
+    components: 'LDR (Week 11), a DHT11 temperature and humidity sensor (new), LED for the light, LED or fan for the fan, Arduino UNO, breadboard, jumper wires. No DHT11? Use the Week 12 thermistor and its numbers instead.',
+    circuit: 'LDR divider on A0 (as Week 11). DHT11 module: + to 5V, − to GND, out (data) to pin 4. Light LED on pin 8, fan LED (or a fan through the driver) on pin 9, each LED with a 220 Ω resistor.',
+    experiment: 'Breathe gently on the DHT11 or hold it in your closed hand: watch the temperature and humidity climb on the Serial Monitor. Then test the hub under four conditions (dark+cool, dark+warm, bright+cool, bright+warm) and record what it does in each.',
+    electronics: 'The DHT11 sends its reading as 40 short pulses on one wire (a digital sensor), so it needs a digital pin, not A0-A5. It measures about once a second, which is plenty for a room. Compare: the thermistor gives a number from 0 to 1023 that you must learn; the DHT11 gives degrees.',
     codeIt: 'Merge the Week 11 and Week 12 projects into one program, and decide how the two jobs should (or should not) affect each other.',
   },
   'week-14': {

@@ -66,6 +66,30 @@ describe('save to board: the program runs on the board alone', () => {
     expect(uno.levels[8]).toBe(false);
   });
 
+  it('a DHT11 fan (firmware 5): the fan runs above 30 °C, and humidity reaches the program', async () => {
+    const blocks = program((b) => [
+      b.setup('8', 'LED'),
+      b.forever([b.ifElse(b.op('operator_gt', b.dht('4'), b.num(30)), [b.write('8', 'HIGH')], [b.write('8', 'LOW')]),
+        b.set('h', b.dht('4', 'humidity %')), b.wait(0.2)]),
+    ]);
+    expect(compile(blocks).firmware).toBe(5);
+    const { uno } = await savedBoard(blocks);
+    let reading = { temp: 25, hum: 55 };
+    uno.addDHT11(4, () => reading);
+    uno.run(1500);
+    expect(uno.levels[8]).toBe(false);
+    reading = { temp: 33, hum: 70 };
+    uno.run(1500);
+    expect(uno.levels[8]).toBe(true);
+    reading = { temp: 29, hum: 60 };
+    uno.run(1500);
+    expect(uno.levels[8]).toBe(false);
+  });
+
+  it('programs without a DHT11 still need only firmware 3', () => {
+    expect(compile(program((b) => [b.write('8', 'HIGH')])).firmware).toBe(3);
+  });
+
   it('a parking barrier (Robotics 6): servo opens when something is closer than 10 cm', async () => {
     const { uno } = await savedBoard(program((b) => [
       b.set('distance', b.num(0)),
@@ -147,7 +171,7 @@ describe('save to board: Studio and the saved program share the board', () => {
     const { uno } = await savedBoard(blink());
     uno.run(150);
     expect(rises(uno, 8)).toBeGreaterThan(0);
-    expect(uno.ask('1 V')).toBe('1 CODEAI 4');
+    expect(uno.ask('1 V')).toBe('1 CODEAI 5');
     expect(uno.levels[8]).toBe(false);
     const t = uno.micros();
     uno.run(500);
@@ -168,7 +192,7 @@ describe('save to board: Studio and the saved program share the board', () => {
     expect(await send('K')).toMatch(/^0 /);
     const after = new SimUno(HEX, { eeprom: uno.eeprom });
     after.run(300);
-    expect(after.serialOut).toContain('CODEAI 4 ready');
+    expect(after.serialOut).toContain('CODEAI 5 ready');
     expect(after.serialOut).not.toContain('running');
     expect(rises(after, 8)).toBe(0);
   });

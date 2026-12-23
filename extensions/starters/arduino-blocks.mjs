@@ -24,6 +24,8 @@ export const ard = {
   analogReadAt: (reporter) => op('blockmlArduino_analogRead', { PIN: { reporter, shadow: menu('analogPins', 'A0') } }),
   constrain: (value, low, high) => op('blockmlArduino_constrain', { VALUE: value, LOW: low, HIGH: high }),
   distance: (trig, echo) => op('blockmlArduino_distance', { TRIG: menu('pins', trig), ECHO: menu('pins', echo) }),
+  // DHT11: what = 'temperature °C' or 'humidity %' (firmware 5 on a real board)
+  dht: (pin, what = 'temperature °C') => op('blockmlArduino_dht', { PIN: menu('pins', pin) }, { WHAT: what }),
   millis: () => op('blockmlArduino_millis'),
   map: (value, a, b, c, d) => op('blockmlArduino_map', { VALUE: value, FROMLOW: a, FROMHIGH: b, TOLOW: c, TOHIGH: d }),
   // Data logger: a table for the Python Lab.

@@ -130,6 +130,43 @@ export class SimUno {
     });
   }
 
+  /**
+   * A DHT11 on `pin`: when the board holds the pin LOW for 18 ms or more and lets go, the
+   * sensor answers like the real one: 80 µs LOW, 80 µs HIGH, then 40 bits (50 µs LOW, then
+   * 27 µs HIGH for 0 or 70 µs for 1), humidity, temperature and a checksum. `get()` gives
+   * { temp, hum } (whole numbers, as a DHT11 measures), or null for a sensor that is not there.
+   * `reads` counts the answers.
+   */
+  addDHT11(pin, get) {
+    const [port, bit] = this.where(pin);
+    this.setInput(pin, true); // the line rests HIGH
+    let lowSince = null;
+    const dht = { reads: 0 };
+    port.addListener(() => {
+      const state = port.pinState(bit); // 0 driven LOW, 1 driven HIGH, 2/3 input
+      if (state === 0) { if (lowSince === null) lowSince = this.micros(); return; }
+      if (lowSince === null) return;
+      const held = this.micros() - lowSince;
+      lowSince = null;
+      if (state < 2 || held < 18000) return;
+      const r = get();
+      if (!r) return;
+      dht.reads++;
+      const hum = Math.round(r.hum), t = Math.round(r.temp);
+      const bytes = [hum, 0, t < 0 ? 0x80 | -t : t, 0];
+      bytes.push(bytes.reduce((x, y) => x + y, 0) & 0xff);
+      const steps = [[false, 80], [true, 80]];
+      for (const byte of bytes) for (let i = 7; i >= 0; i--) steps.push([false, 50], [true, (byte >> i) & 1 ? 70 : 27]);
+      steps.push([false, 50], [true, 0]);
+      let at = 30;
+      for (const [high, us] of steps) {
+        this.cpu.addClockEvent(() => this.setInput(pin, high), Math.round(at * 16));
+        at += us;
+      }
+    });
+    return dht;
+  }
+
   /** The width (µs) of the last complete HIGH pulse on a pin: a servo's angle. */
   lastPulse(pin) {
     const h = this.history[pin];

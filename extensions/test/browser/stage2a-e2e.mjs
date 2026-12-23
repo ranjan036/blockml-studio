@@ -148,6 +148,19 @@ try {
   await expectPanel('mood lamp bug: a sure, happy sentence gives the white "not sure" light', /pin 3 · red LED PWM 120 \/ pin 5 · green LED PWM 120 \/ pin 6 · blue LED PWM 120/, 4000);
   await stop();
 
+  // Week 13 Smart Home Hub (Level 2 copy): a DHT11 on the virtual board; the fan follows real °C.
+  await open('week-13');
+  await flagRun();
+  await until('DHT11 card', slider('DHT11', 33));
+  await expectPanel('week 13: DHT11 at 33 °C → fan (pin 9) on', /pin 9 · LED HIGH/, 4000);
+  await js(slider('DHT11', 29));
+  await sleep(2500);
+  check('week 13: 29 °C keeps the fan on (the hysteresis gap)', /pin 9 · LED HIGH/.test(await js(parts)), await js(parts));
+  await js(slider('DHT11', 26));
+  await expectPanel('week 13: 26 °C → fan off', /pin 9 · LED LOW/, 4000);
+  await expectPanel('week 13: the Serial Monitor shows °C and humidity', /26 °C \| 60 %/, 4000, serial);
+  await stop();
+
   // Talk to Your Smart Home: sentences change the modes; the hub follows them.
   await start('talk-to-smart-home');
   await until('LDR slider', slider('light sensor', 800)); // a bright room: in auto the light is off

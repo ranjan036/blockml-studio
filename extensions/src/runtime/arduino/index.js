@@ -14,6 +14,7 @@ export { generate, pinNumber, parseHex, compile };
 // saved program). Live blocks work with 2; "Save to board" needs 3.
 const FIRMWARE_VERSION = 2;
 const SAVE_VERSION = 3;
+const DHT_VERSION = 5; // firmware 5 reads the DHT11
 const OWN_PROGRAM = 'The board is running the program saved on it. The green flag gives the board back to your blocks.';
 
 export function createArduino(vm, { base }) {
@@ -37,6 +38,7 @@ export function createArduino(vm, { base }) {
   panel.hide = () => { hiddenByUser = true; origHide(); };
 
   const real = () => !!client && !client.closed;
+  let dhtWarned = false; // said once that this board needs firmware 5 for the DHT11
   let ownProgram = false; // the board runs its saved program (until Studio sends a block)
   const setOwn = (on) => { ownProgram = on; panel.ownProgram = on; };
 
@@ -227,9 +229,10 @@ export function createArduino(vm, { base }) {
     }
     if (!real()) await connect();
     if (!real()) return; // connect() said why
-    if (client.version < SAVE_VERSION) {
+    if (client.version < Math.max(SAVE_VERSION, out.firmware || 0)) {
+      const why = client.version < SAVE_VERSION ? 'can\'t keep a program' : 'can\'t read the DHT11';
       panel.infoWindow('Update the board first', [
-        'This board has an older CODE AI program that can\'t keep a program. Press "Prepare board" (a few seconds), then "Save to board" again.',
+        `This board has an older CODE AI program that ${why}. Press "Prepare board" (a few seconds), then "Save to board" again.`,
       ], { buttons: [['Prepare board', () => prepare()]] });
       return;
     }
@@ -372,6 +375,21 @@ export function createArduino(vm, { base }) {
       const key = `${trig},${echo}`;
       if (!model.sonars.has(key)) model.sonars.set(key, 0);
       return ask(`U ${trig} ${echo}`, `u${key}`);
+    },
+    dht(pin, what) {
+      touch();
+      if (!real()) return model.dht(pin, what);
+      if (client.version < DHT_VERSION) {
+        if (!dhtWarned) {
+          dhtWarned = true;
+          panel.infoWindow('Update the board for the DHT11', [
+            'This board has an older CODE AI program that can\'t read a DHT11. Press "Prepare board" (a few seconds), then run your project again.',
+          ], { buttons: [['Prepare board', () => prepare()]] });
+        }
+        return 0;
+      }
+      if (!model.dhts.has(pin)) model.dhts.set(pin, { temp: 0, hum: 0 });
+      return ask(`H ${pin} ${what}`, `h${pin},${what}`);
     },
     print(text) {
       model.print(text);

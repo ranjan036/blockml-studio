@@ -74,7 +74,7 @@ const loggerCard = {
     hints: ['Look at the three log blocks: which variable goes into the column called temp?'],
     answer: 'The 🐞 version logs <b>(light) as [temp]</b>, so the light reading is written twice. It should be <b>log (temp) as [temp]</b>. A model trained on this table could never learn anything about heat, so always check a new log before training.',
   },
-  challenges: ['Add a fourth label with key 4, for example "too bright" (a torch close to the sensor).', 'Log only when the reading changes, so the data is not 30 copies of the same moment.', 'Swap logs with another pair. Would their data train a model for your room?'],
+  challenges: ['Add a fourth label with key 4, for example "too bright" (a torch close to the sensor).', 'Have a DHT11? Wire it to pin 4 and log a fourth column: <b>log (DHT11 on pin 4 humidity %) as [humidity]</b>. Breathe near it for a "stuffy" label. Does humidity help a model tell the labels apart?', 'Log only when the reading changes, so the data is not 30 copies of the same moment.', 'Swap logs with another pair. Would their data train a model for your room?'],
   troubleshoot: ['Keys do nothing? Click the stage first so it hears the keyboard.', 'The temp hardly changes: thermistors are slow; wait 20 seconds after warming.', 'Do not heat the sensor with anything hotter than a warm cup, and keep water away from the board.'],
 };
 

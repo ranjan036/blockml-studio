@@ -16,9 +16,9 @@ describe('CODE AI board firmware', () => {
   beforeAll(() => { uno = boot(); });
 
   it('says hello when it starts, and which firmware it is', () => {
-    expect(uno.serialOut).toContain('CODEAI 4 ready');
+    expect(uno.serialOut).toContain('CODEAI 5 ready');
     uno.serialOut = '';
-    expect(uno.ask('1 V')).toBe('1 CODEAI 4');
+    expect(uno.ask('1 V')).toBe('1 CODEAI 5');
   });
 
   it('turns an LED on and off (Robotics 1: Blink)', () => {
@@ -149,5 +149,31 @@ describe('CODE AI board firmware', () => {
     expect(u.ask('6 G 0')).toBe('6 ok');
     u.run(1000);
     expect(u.levels[6]).toBe(true); // guard off
+  });
+
+  it('reads a DHT11 (firmware 5): temperature and humidity from one reading, kept for 1 s', () => {
+    const u = boot();
+    let reading = { temp: 27, hum: 61 };
+    const dht = u.addDHT11(4, () => reading);
+    expect(u.ask('1 H 4 0', 300)).toBe('1 27.0');
+    expect(u.ask('2 H 4 1', 300)).toBe('2 61.0');
+    expect(dht.reads).toBe(1); // the second answer came from the same reading
+    reading = { temp: 34, hum: 80 };
+    expect(u.ask('3 H 4 0', 300)).toBe('3 27.0'); // less than 1 s later: still the last reading
+    u.run(1000);
+    expect(u.ask('4 H 4 0', 300)).toBe('4 34.0');
+    expect(u.ask('5 H 4 1', 300)).toBe('5 80.0');
+    reading = { temp: -5, hum: 30 };
+    u.run(1000);
+    expect(u.ask('6 H 4 0', 300)).toBe('6 -5.0');
+  });
+
+  it('answers 0 when no DHT11 is wired to the pin, and keeps working', () => {
+    const u = boot();
+    u.setInput(5, true);
+    expect(u.ask('1 H 5 0', 300)).toBe('1 0.0');
+    expect(u.ask('2 H 5 1', 300)).toBe('2 0.0');
+    expect(u.ask('3 D 8 1')).toBe('3 ok');
+    expect(u.levels[8]).toBe(true);
   });
 });

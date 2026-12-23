@@ -17,7 +17,7 @@ export const OP = Object.fromEntries([
   'STOPALL', 'POP', 'PINMODE', 'DWRITE', 'AWRITE', 'SERVO', 'TONE', 'DREAD',
   'AREAD', 'DIST', 'MILLIS', 'MAP', 'CONSTRAIN', 'PRINTN', 'PRINTS', 'PRINTNL',
   'LADD', 'LCLEAR', 'LDEL', 'LINS', 'LREP', 'LITEM', 'LLEN', 'LHAS', 'LFIND',
-  'PRINTB',
+  'PRINTB', 'DHT',
 ].map((name, i) => [name, i]));
 
 export const HEADER = 10;
@@ -76,6 +76,7 @@ export function compile(blocks, { variables = {} } = {}) {
   const get = (id) => (id ? blocks[id] : null);
   const problems = [];
   const notes = [];
+  let firmware = 3; // the firmware the program needs (5 for the DHT11)
   const problem = (text) => { if (!problems.includes(text)) problems.push(text); };
   const note = (text) => { if (!notes.includes(text)) notes.push(text); };
 
@@ -211,6 +212,7 @@ export function compile(blocks, { variables = {} } = {}) {
       case EXT + 'digitalRead': pin(b, 'PIN'); emit(OP.DREAD); return;
       case EXT + 'analogRead': pin(b, 'PIN'); emit(OP.AREAD); return;
       case EXT + 'distance': pin(b, 'TRIG'); pin(b, 'ECHO'); emit(OP.DIST); return;
+      case EXT + 'dht': pin(b, 'PIN'); pushNumber(/^h/i.test(b.fields?.WHAT?.value || '') ? 1 : 0); emit(OP.DHT); firmware = Math.max(firmware, 5); return;
       case EXT + 'millis': emit(OP.MILLIS); return;
       case EXT + 'map': for (const k of ['VALUE', 'FROMLOW', 'FROMHIGH', 'TOLOW', 'TOHIGH']) value(b, k); emit(OP.MAP); return;
       case EXT + 'constrain': value(b, 'VALUE'); value(b, 'LOW'); value(b, 'HIGH'); emit(OP.CONSTRAIN); return;
@@ -468,7 +470,7 @@ export function compile(blocks, { variables = {} } = {}) {
   if (size > MAX_CODE) problem(`The program is too big for the board: ${size} bytes, and the board has room for ${MAX_CODE}. Use My Blocks for parts that repeat.`);
   const crc = crc16(code);
   const header = [0x43, 0x42, 1, size & 0xff, size >> 8, crc & 0xff, crc >> 8, Math.min(varIndex.size, MAX_VARS), Math.min(listIndex.size, MAX_LISTS), 0];
-  return { ok: problems.length === 0, image: Uint8Array.from([...header, ...code]), size, problems, notes };
+  return { ok: problems.length === 0, image: Uint8Array.from([...header, ...code]), size, problems, notes, firmware };
 }
 
 const hex = (bytes) => [...bytes].map((x) => x.toString(16).padStart(2, '0')).join('');

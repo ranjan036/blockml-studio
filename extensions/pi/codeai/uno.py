@@ -102,7 +102,7 @@ class Uno:
 
     def _hello(self, timeout):
         # Opening the port restarts the Uno: its bootloader waits about 1.5 s, then the
-        # firmware says "CODEAI 4 ready". Ask anyway in case the board did not restart.
+        # firmware says "CODEAI 5 ready". Ask anyway in case the board did not restart.
         deadline = time.monotonic() + timeout
         heard = False
         while time.monotonic() < deadline:
@@ -179,6 +179,15 @@ class Uno:
     def distance_cm(self, trig, echo):
         """An HC-SR04 ultrasonic sensor: distance in cm (0 = no echo)."""
         return float(self._ask("U", pin_number(trig), pin_number(echo), wait=max(1.5, self._wait)))
+
+    def dht(self, pin):
+        """A DHT11 on `pin`: (temperature in °C, humidity in %). (0.0, 0.0) means the sensor
+        did not answer: check its data pin, 5V and GND. Needs CODE AI firmware 5."""
+        if self.version < 5:
+            raise UnoError(f"This Uno has CODE AI firmware {self.version}; the DHT11 needs firmware 5. "
+                           "Press Prepare board in BlockML Studio once.")
+        p = pin_number(pin)
+        return float(self._ask("H", p, 0, wait=max(1.0, self._wait))), float(self._ask("H", p, 1, wait=max(1.0, self._wait)))
 
     def all_off(self):
         """Every output LOW, every buzzer quiet."""

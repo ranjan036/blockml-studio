@@ -37,6 +37,7 @@ export class BoardModel {
       this.inputs = new Map(); // pin → 0/1 (virtual switches)
       this.analog = new Map(); // pin → 0-1023
       this.sonars = new Map(); // "trig,echo" → cm (0 = nothing in front)
+      this.dhts = new Map(); // pin → { temp °C, hum % } (DHT11)
       this.tones = new Map(); // pin → Hz
       this.motors = new Map(); // "A"/"B" → {en, in1, in2}
       this.reads = new Map(); // what the real board said last: key → value
@@ -112,6 +113,13 @@ export class BoardModel {
     const key = `${trig},${echo}`;
     if (!this.sonars.has(key)) this.sonars.set(key, 50);
     return this.sonars.get(key);
+  }
+
+  /** DHT11: `what` 0 = temperature °C, 1 = humidity %. A new sensor reads a mild room. */
+  dht(pin, what) {
+    if (!this.dhts.has(pin)) this.dhts.set(pin, { temp: 27, hum: 60 });
+    const r = this.dhts.get(pin);
+    return what === 1 ? r.hum : r.temp;
   }
 
   print(text) {
@@ -388,6 +396,7 @@ export class Panel {
       cards.push(this.ledCard(pin, part || (pin === 13 ? 'LED' : 'output'), o));
     }
     for (const [key, cm] of m.sonars) cards.push(this.sonarCard(key, cm));
+    for (const pin of [...m.dhts.keys()].sort((a, b) => a - b)) cards.push(this.dhtCard(pin));
     const carState = this.car && this.car.status();
     if (carState) cards.push(this.carCard(carState));
     if (!cards.length) cards.push(el('div', { class: 'bml-ard-empty', text: 'Parts appear here when your blocks use a pin.' }));
@@ -546,6 +555,28 @@ export class Panel {
     box.addEventListener('change', () => { m.sonars.set(key, box.checked ? 0 : Number(range.value) || 50); this.actions.inputChanged?.(); this.render(); });
     return el('div', { class: 'bml-ard-part wide', style: 'flex-wrap:wrap' },
       el('div', { class: 'name', text: title }), range, out, el('label', {}, box, 'nothing in front (no echo)'));
+  }
+
+  dhtCard(pin) {
+    const m = this.model;
+    const title = `DHT11 · pin ${pin}`;
+    if (this.mode === 'real') {
+      const t = m.reads.get(`h${pin},0`), h = m.reads.get(`h${pin},1`);
+      const text = t === undefined && h === undefined ? '–'
+        : t === 0 && h === 0 ? '0 and 0: check the wiring (data pin, 5V, GND)'
+          : `${t === undefined ? '–' : t} °C · ${h === undefined ? '–' : h} %`;
+      return el('div', { class: 'bml-ard-part wide' }, el('div', { class: 'name', text: title }), el('div', { class: 'val', text }));
+    }
+    const r = m.dhts.get(pin);
+    const slider = (key, min, max, unit, tip) => {
+      const out = el('div', { class: 'val', style: 'min-width:54px;text-align:right', text: `${r[key]} ${unit}` });
+      const range = el('input', { type: 'range', min: String(min), max: String(max), value: String(r[key]), title: tip });
+      range.addEventListener('input', () => { r[key] = Number(range.value); out.textContent = `${range.value} ${unit}`; this.actions.inputChanged?.(); });
+      return [el('div', { class: 'name', style: 'min-width:90px', text: tip }), range, out];
+    };
+    return el('div', { class: 'bml-ard-part wide', style: 'flex-wrap:wrap' },
+      el('div', { class: 'name', style: 'width:100%', text: title }),
+      ...slider('temp', 0, 50, '°C', 'temperature'), ...slider('hum', 20, 90, '%', 'humidity'));
   }
 
   /** The virtual buzzer: `hz` 0 = silent. */

@@ -90,6 +90,28 @@ describe('blocks to Arduino C++', () => {
     expect(code).toContain('Serial.println(cm);');
   });
 
+  it('DHT11: the readDHT11 helper, temperature and humidity as floats; the C++ reads a (simulated) sensor', async () => {
+    const { code } = generate(program((b) => [
+      b.forever([b.set('t', b.dht('4')), b.set('h', b.dht('4', 'humidity %')),
+        b.print2('T ', b.variable('t')), b.print2('H ', b.variable('h')), b.wait(1.2)]),
+    ]));
+    expect(code).toContain('float readDHT11(int pin, int what)');
+    expect(code).toContain('t = readDHT11(4, TEMPERATURE);');
+    expect(code).toContain('h = readDHT11(4, HUMIDITY);');
+    if (!process.env.ARDUINO_CLI) return;
+    // Compile it and run the real C++ on the simulated Uno with a DHT11 on pin 4.
+    const dir = 'firmware/build/cpp-check/dht-run';
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(`${dir}/dht-run.ino`, code);
+    execFileSync(process.env.ARDUINO_CLI, ['compile', '-b', 'arduino:avr:uno', '--output-dir', `${dir}/out`, dir], { stdio: 'pipe' });
+    const { SimUno } = await import('./sim/uno.mjs');
+    const uno = new SimUno(fs.readFileSync(`${dir}/out/dht-run.ino.hex`, 'utf8'));
+    uno.addDHT11(4, () => ({ temp: 31, hum: 72 }));
+    uno.run(1500);
+    expect(uno.serialOut).toContain('T 31.00');
+    expect(uno.serialOut).toContain('H 72.00');
+  }, 120000);
+
   it('Robotics 6 parking barrier: and, comparisons, servo', () => {
     const { code } = generate(program((b) => [
       b.servo('9', 0),

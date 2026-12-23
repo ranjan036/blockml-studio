@@ -155,6 +155,12 @@
             text: 'distance in cm: Trig [TRIG] Echo [ECHO]',
             arguments: { TRIG: PIN('7'), ECHO: PIN('6') },
           },
+          {
+            opcode: 'dht',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'DHT11 on pin [PIN] [WHAT]',
+            arguments: { PIN: PIN('4'), WHAT: { type: Scratch.ArgumentType.STRING, menu: 'dhtValues', defaultValue: 'temperature °C' } },
+          },
           { blockType: Scratch.BlockType.LABEL, text: 'Time and numbers' },
           {
             opcode: 'millis',
@@ -223,6 +229,7 @@
           levels: { acceptReporters: true, items: ['HIGH', 'LOW'] },
           parts: { acceptReporters: true, items: PARTS },
           motors: { acceptReporters: false, items: ['A', 'B'] },
+          dhtValues: { acceptReporters: false, items: ['temperature °C', 'humidity %'] },
           directions: { acceptReporters: true, items: ['forward', 'backward', 'stop'] },
         },
       };
@@ -277,6 +284,15 @@
       if (t === null || e === null) return 0;
       if (board && !board.connected()) return board.distance(t, e);
       return withBoard((b) => b.distance(t, e));
+    }
+
+    // DHT11 temperature (°C) and humidity (%) sensor: one data pin (firmware 5 on a real board).
+    dht({ PIN, WHAT }) {
+      const p = pin(PIN);
+      if (p === null) return 0;
+      const what = /^h/i.test(String(WHAT)) ? 1 : 0;
+      if (board && !board.connected()) return board.dht(p, what);
+      return withBoard((b) => b.dht(p, what));
     }
 
     playTone({ HZ, PIN }) {

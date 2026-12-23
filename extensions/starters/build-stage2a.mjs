@@ -121,13 +121,13 @@ const COMMANDS = {
 {
   // Script 1: the hub. Each device is "auto" (the sensors decide, as in Week 13) or set by voice to "on" / "off".
   const device = (mode, pin, autoRule) => ifElse(eq(v(mode), 'auto'), autoRule, [ifElse(eq(v(mode), 'on'), [ard.write(pin, 'HIGH')], [ard.write(pin, 'LOW')])]);
-  const hub = [flag, ard.setup(8, 'LED'), ard.setup(9, 'LED'), ard.setup('A0', 'light sensor (LDR)'), ard.setup('A1', 'thermistor'),
+  const hub = [flag, ard.setup(8, 'LED'), ard.setup(9, 'LED'), ard.setup('A0', 'light sensor (LDR)'),
     set('light mode', 'auto'), set('fan mode', 'auto'), set('fan on', 0),
     forever(
-      set('light', ard.analogRead('A0')), set('temp', ard.analogRead('A1')),
+      set('light', ard.analogRead('A0')), set('temp', ard.dht(4)),
       device('light mode', 8, [ifElse(lt(v('light'), 400), [ard.write(8, 'HIGH')], [ard.write(8, 'LOW')])]),
-      ifThen(and(eq(v('fan on'), 0), gt(v('temp'), 550)), set('fan on', 1)),
-      ifThen(and(eq(v('fan on'), 1), lt(v('temp'), 500)), set('fan on', 0)),
+      ifThen(and(eq(v('fan on'), 0), gt(v('temp'), 30)), set('fan on', 1)),
+      ifThen(and(eq(v('fan on'), 1), lt(v('temp'), 28)), set('fan on', 0)),
       device('fan mode', 9, [ifElse(eq(v('fan on'), 1), [ard.write(9, 'HIGH')], [ard.write(9, 'LOW')])]),
       wait(0.3))];
   // Script 2: listen. The AI's label changes a mode; when it is unsure, nothing changes.
@@ -155,13 +155,13 @@ const COMMANDS = {
     applied: 'Smart speakers, voice control in cars, homes for older people or people who cannot reach a switch.',
     realLife: 'Smart speakers turn a sentence into an “intent” (like Light on) and a device, exactly like the five commands here.',
     funFact: 'People say the same thing in many ways: one study of smart-speaker commands found dozens of ways to ask for the same song.',
-    kit: ['Your Smart Home Hub from Week 13 (LDR on A0, thermistor on A1, light LED on pin 8, fan LED or fan on pin 9)', 'Laptop with the project', 'A test table on paper: sentence / expected / what happened'],
-    wiring: [['LDR (light sensor)', 'divider with 10 kΩ', 'A0'], ['Thermistor', 'divider with 10 kΩ', 'A1'], ['Light LED', '+ → 220 Ω →', 'pin 8'], ['Fan (LED, or a motor through the driver)', 'signal', 'pin 9']],
+    kit: ['Your Smart Home Hub from Week 13 (LDR on A0, DHT11 on pin 4, light LED on pin 8, fan LED or fan on pin 9)', 'Laptop with the project', 'A test table on paper: sentence / expected / what happened'],
+    wiring: [['LDR (light sensor)', 'divider with 10 kΩ', 'A0'], ['DHT11 (temperature + humidity)', 'out (data); + to 5V, − to GND', 'pin 4'], ['Light LED', '+ → 220 Ω →', 'pin 8'], ['Fan (LED, or a motor through the driver)', 'signal', 'pin 9']],
     say: 'Hook: say “I am cold” to your partner. Your partner must do something useful without asking a question. That is what our home must learn.',
     steps: [
       '<b>Session 1, plan:</b> open the project and press the green flag. Try the starter sentences. Then, in your team, write 10 new sentences for each command (5 commands), the way people in your family really talk. Include Hindi or Assamese if you like.',
       'Press <b>T</b>, add your sentences, train, and press Done. Read the two scripts: which one is the hub, which one listens? What are <b>light mode</b> and <b>fan mode</b>?',
-      '<b>Session 2, build:</b> wire the hub (or reuse Week 13). ' + connect + ' Cover the light sensor and warm the thermistor: in auto mode the hub still works by itself.',
+      '<b>Session 2, build:</b> wire the hub (or reuse Week 13). ' + connect + ' Cover the light sensor and warm the DHT11 in your hand: in auto mode the hub still works by itself.',
       'Talk to it: “it is too bright”, “I am sweating”, “you decide”. Watch the modes on the stage and the parts on the board.',
       '<b>Session 3, test and show:</b> a different team gives your home 20 sentences it has never seen. Fill in the test table. Score: how many right out of 20? Which commands get mixed up?',
       'Improve: add examples for the mistakes, train again, test again with 10 new sentences. Did the score go up? Show your home and your test table to the class.',
@@ -174,7 +174,7 @@ const COMMANDS = {
       answer: 'The if checks for <b>Lights off</b> (with an s), but the class is called <b>Light off</b>, so it never matches. The label and the text in the if must be exactly the same.',
     },
     challenges: ['Add a sixth command: <b>Night mode</b> (light off and fan on, for sleeping).', 'Speak instead of type: use the Voice extension (AI 8) to turn your words into text first.', 'Compare with the big brain: ask the chat AI (AI 13) to choose one of the five commands for each test sentence. Which is right more often? Which is faster? Which works without internet?'],
-    troubleshoot: ['Everything is “not understood”: add more varied sentences and train again (T).', 'Commands work but the light ignores the sensor: the mode is still on/off. Say “you decide” to go back to auto.', 'Fan flickers on and off: check the two temperature numbers (550 and 500); the gap stops flickering.'],
+    troubleshoot: ['Everything is “not understood”: add more varied sentences and train again (T).', 'Commands work but the light ignores the sensor: the mode is still on/off. Say “you decide” to go back to auto.', 'Fan flickers on and off: check the two temperatures (on above 30 °C, off below 28 °C); the gap stops flickering.'],
     footer: FOOTER,
   });
 }

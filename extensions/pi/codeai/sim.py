@@ -502,7 +502,7 @@ def active():
 
 # ---- the virtual Uno ----------------------------------------------------------------------
 class VirtualUno(Uno):
-    """Answers like an Uno with CODE AI firmware 4, wired to the virtual car."""
+    """Answers like an Uno with CODE AI firmware 5, wired to the virtual car."""
 
     def __init__(self, port=None, timeout=None):
         name = None
@@ -511,7 +511,7 @@ class VirtualUno(Uno):
         self.world = world(name)
         self.world.board = self
         self.port = "virtual"
-        self.version = 4
+        self.version = 5
         self.messages = []
         self.levels, self.pwm, self.servos = {}, {}, {}
         self.analog = {}
@@ -544,7 +544,7 @@ class VirtualUno(Uno):
         self._tripped = False
         a = [int(x) for x in args]
         if cmd == "V":
-            return "CODEAI 4"
+            return "CODEAI 5"
         if cmd == "Z":
             self._off()
             return "ok"
@@ -573,6 +573,8 @@ class VirtualUno(Uno):
             return str(int(self.analog.get(pin, 512)))
         if cmd == "T":
             return "ok"
+        if cmd == "H":  # a DHT11: a mild room
+            return "27.0" if a[1] == 0 else "60.0"
         if cmd == "U":
             if (pin, a[1]) != (9, 10):
                 return "0.0"  # only the front sensor is wired in the virtual car
