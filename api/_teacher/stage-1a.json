@@ -78,6 +78,27 @@
    "url": "/lessons/stage-1a/hand-flag/",
    "symptom": "The flag goes up when your hand is DOWN, and comes down when your hand is up.",
    "answer": "The if checks <b>hand y &lt; 0</b> (the bottom half). Hand up means y is <b>above</b> 0, so it should be <b>hand y &gt; 0</b>."
+  },
+  {
+   "slug": "digital-dice",
+   "title": "Stage 1A · Inputs and outputs · Digital Dice",
+   "url": "/lessons/stage-1a/digital-dice/",
+   "symptom": "You roll and roll, but the dice never shows 6.",
+   "answer": "The roll uses <b>pick random 1 to 5</b>. A dice has six faces: it should be <b>pick random 1 to 6</b>."
+  },
+  {
+   "slug": "robot-claw",
+   "title": "Stage 1A · Moving parts · Robot Claw",
+   "url": "/lessons/stage-1a/robot-claw/",
+   "symptom": "You press O to open the claw, and it closes. C opens it.",
+   "answer": "The two angles are swapped: O sets the claw to 40 (closed) and C to 120 (open). O should set <b>120</b>, C <b>40</b>."
+  },
+  {
+   "slug": "mimic-face",
+   "title": "Stage 1A · AI + robot · Mimic Face",
+   "url": "/lessons/stage-1a/mimic-face/",
+   "symptom": "The robot opens its mouth when you smile, not when you open your mouth.",
+   "answer": "The mouth reads <b>smile</b>, not <b>mouth open</b>. Change the menu to <b>mouth open</b>."
   }
  ]
 }

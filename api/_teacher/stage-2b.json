@@ -22,6 +22,13 @@
    "url": "/lessons/stage-2b/card-coded-rover/",
    "symptom": "Holding up card 1 for a couple of seconds adds “1” to the program again and again: five, six, seven times.",
    "answer": "The <b>wait until number of tags seen = 0</b> is missing, so the loop adds the same card every 0.1 s while it is in view. Wait until the card is gone before reading another."
+  },
+  {
+   "slug": "waste-sorter",
+   "title": "Stage 2B · Project 7: Clean City · Dry/Wet Waste Sorter",
+   "url": "/lessons/stage-2b/waste-sorter/",
+   "symptom": "The wet peel goes in the dry bin, and the dry paper goes in the wet bin.",
+   "answer": "The question is <b>moisture &lt; 400</b>, but wet waste gives a <b>big</b> number. It should be <b>moisture &gt; 400</b>."
   }
  ]
 }

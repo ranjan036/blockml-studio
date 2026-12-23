@@ -216,7 +216,7 @@ try {
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
   const kickers = await js(`return [...document.querySelectorAll('main section .kicker')].map(k => k.textContent)`);
-  check('index: 25 lessons in 30 sessions, the three new ones included', links.length === 25 && ['hand-follow-camera/', 'voice-rover/', 'card-coded-rover/'].every((h) => links.includes(h)) && /Session 30 /.test(kickers.at(-1)), `${links.length}: ${kickers.at(-1)}`);
+  check('index: 24 lessons in 30 sessions, the four new ones included', links.length === 24 && ['hand-follow-camera/', 'voice-rover/', 'card-coded-rover/', 'waste-sorter/'].every((h) => links.includes(h)) && /Session 30 /.test(kickers.at(-1)), `${links.length}: ${kickers.at(-1)}`);
   let bad = [];
   for (const h of links) if (!(await js(`return fetch(new URL(${JSON.stringify(h)}, location.href)).then(r => r.ok)`))) bad.push(h);
   check('index: every link opens a lesson', !bad.length, bad.join(' '));

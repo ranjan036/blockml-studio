@@ -241,7 +241,7 @@ try {
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-1a/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
-  check('index: 16 lessons, the unplugged start first, 4 from Fundamental Robotics', links.length === 16 && links[0] === 'thinking-like-a-robot/' && links.filter((h) => h.startsWith('../robotics/')).length === 4, links.join(' '));
+  check('index: 19 lessons, the unplugged start first, 4 from Fundamental Robotics', links.length === 19 && ['digital-dice/', 'robot-claw/', 'mimic-face/'].every((h) => links.includes(h)) && links[0] === 'thinking-like-a-robot/' && links.filter((h) => h.startsWith('../robotics/')).length === 4, links.join(' '));
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-1a/thinking-like-a-robot/` });
   await until('unplugged lesson', `return document.querySelector('h1') && document.querySelector('h1').textContent === 'Thinking Like a Robot'`);
   const un = await js(`return { svg: !!document.querySelector('svg[aria-label="Flowchart of a night lamp"]'), cards: (document.body.innerText.match(/FORWARD 1 step|TURN LEFT|REPEAT/g) || []).length, sessions: [...document.querySelectorAll('h2')].filter(h => /^Session [12]:/.test(h.textContent)).length }`);

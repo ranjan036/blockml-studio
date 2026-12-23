@@ -309,7 +309,7 @@ try {
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-1b/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
-  check('index: 14 lessons, 4 from Fundamental Robotics', links.length === 14 && links.filter((h) => h.startsWith('../robotics/')).length === 4, links.join(' '));
+  check('index: 16 lessons, 4 from Fundamental Robotics', links.length === 16 && ['face-lock/', 'robot-pet/'].every((h) => links.includes(h)) && links.filter((h) => h.startsWith('../robotics/')).length === 4, links.join(' '));
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/` });
   await until('lessons index', `return document.body.innerText.includes('Stage 1B robotics')`);
   check('the lessons page links to Stage 1B', true);

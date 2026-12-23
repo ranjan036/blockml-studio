@@ -239,6 +239,48 @@ const carKit = ['Your robot car from Stage 1B or Week 17 (2 motors, L298N, batte
   });
 }
 
+// ---- Dry/Wet Waste Sorter (2026-12-24): replaces the touchless lid of Weeks 21 and 23 ------
+// (Level 1 already built a smart dustbin lid.) Week 22's gas sensor stays: it tells the sorter
+// when the wet bin needs emptying.
+{
+  const tip = define('tip flap to %s', ['angle'], ard.servo(11, arg('angle')), wait(0.8), ard.servo(11, 90), wait(0.5));
+  const sorter = (wetIsHigh) => [flag, ard.setup('A1', 'soil moisture sensor'), ard.setup('A0', 'gas sensor (MQ)'),
+    ard.setup(5, 'green LED'), ard.setup(6, 'blue LED'), ard.setup(8, 'red LED'), ard.setup(7, 'buzzer'),
+    ard.servo(11, 90), set('wet', 0), set('dry', 0),
+    forever(
+      set('distance', ard.distance(9, 10)),
+      ifThen(and(gt(v('distance'), 0), lt(v('distance'), 8)),
+        wait(1), set('moisture', ard.analogRead('A1')),
+        ifElse(wetIsHigh ? gt(v('moisture'), 400) : lt(v('moisture'), 400),
+          [ard.write(5, 'HIGH'), call('tip flap to %s', { angle: 20 }), change('wet', 1), ard.write(5, 'LOW'), ard.print(join2('WET waste. Wet total: ', v('wet')))],
+          [ard.write(6, 'HIGH'), call('tip flap to %s', { angle: 160 }), change('dry', 1), ard.write(6, 'LOW'), ard.print(join2('DRY waste. Dry total: ', v('dry')))])),
+      set('gas', ard.analogRead('A0')),
+      ifElse(gt(v('gas'), 400), [ard.write(8, 'HIGH'), ard.write(7, 'HIGH')], [ard.write(8, 'LOW'), ard.write(7, 'LOW')]),
+      wait(0.2))];
+  write('waste-sorter', 'project.sb3', project([sorter(true), tip], { variables: ['wet', 'dry', 'moisture', 'distance', 'gas'] }));
+  write('waste-sorter', 'fix-the-bug.sb3', project([sorter(false), tip], { variables: ['wet', 'dry', 'moisture', 'distance', 'gas'] }));
+  cards.push({
+    number: 4, slug: 'waste-sorter', kicker: 'Stage 2B · Project 7: Clean City', title: 'Dry/Wet Waste Sorter', session: 'Two sessions: build, then test and improve',
+    objective: 'I can build a machine that senses whether a piece of waste is wet or dry and tips it into the right bin, counts each kind, and warns when the wet bin smells.',
+    about: 'Cities ask us to put wet waste (food, peels) and dry waste (paper, plastic) in different bins, because wet waste becomes compost and dry waste can be recycled. People forget. Your sorter does not: drop the waste on the flap, the distance sensor sees it, two moisture probes under the flap feel whether it is wet, and a servo tips the flap left (wet bin) or right (dry bin). It counts both, and the gas sensor from Week 22 sounds the alarm when the wet bin starts to smell.',
+    learn: ['A sorting machine is sense → decide → act, again and again', 'The moisture probes: wet waste lets electricity through, so the number goes up', 'Choosing a threshold (400) by testing real waste, not guessing', 'A My Block <b>tip flap to (angle)</b>: one job, used for both bins', 'Two counters and a report on the Serial Monitor'],
+    applied: 'Municipal waste sorting, recycling plants, smart bins in housing societies and schools.',
+    realLife: 'Big recycling plants sort waste with air jets, magnets and cameras; Indian cities like Indore became famous for strict wet/dry separation at home.',
+    funFact: 'More than half of the waste from Indian homes is wet waste. Composted, it becomes food for plants instead of a smelly landfill.',
+    kit: ['Arduino Uno + USB cable', 'Breadboard', 'HC-SR04 distance sensor', 'Soil moisture sensor (its two probes go under the flap)', 'MQ gas sensor (from Week 22)', 'SG90 servo (the flap)', 'Green, blue and red LEDs + 3 × 220 Ω', 'Buzzer', 'Jumper wires', 'Two small boxes (bins), a cardboard flap, test waste: a wet peel, a damp tissue, paper, a plastic wrapper'],
+    wiring: [['Distance sensor', 'Trig / Echo', 'pins 9 / 10'], ['Moisture sensor', 'signal', 'A1'], ['Gas sensor', 'signal', 'A0'], ['Flap servo', 'signal (orange)', 'pin 11'], ['Green (wet) / blue (dry) LED', '+ → 220 Ω →', 'pins 5 / 6'], ['Red LED / buzzer (smell alarm)', '+', 'pins 8 / 7']],
+    say: 'Hook: tip a mixed bag of clean pretend waste on the table. Sort it into wet and dry with your eyes shut, by touch only. That is what the machine does.',
+    steps: ['Test first: open the project, put the moisture probes on a dry paper, then a wet peel. Write the numbers on the Serial Monitor (or the variable). Choose a threshold between them.', 'On the virtual board: move the distance slider under 8 cm and the A1 slider above or below 400; watch the flap servo tip and the counters.', 'Build: a flap on the servo horn over two bins, the probes taped under the flap, the distance sensor looking down at the flap.', 'Unplug USB and wire it (the table above).', connect + ' Then <b>Save to board</b>: the sorter works without the laptop.', 'Sort 10 pieces of test waste. How many went in the right bin? Change the threshold or the probes until it is 10 out of 10.'],
+    bug: {
+      symptom: 'The wet peel goes in the dry bin, and the dry paper goes in the wet bin.',
+      hints: ['Is the moisture number big or small for wet waste?', 'Read the question in the <b>if</b>.'],
+      answer: 'The question is <b>moisture &lt; 400</b>, but wet waste gives a <b>big</b> number. It should be <b>moisture &gt; 400</b>.',
+    },
+    challenges: ['A third bin for metal: add a reed switch or a magnet sensor and tip the flap straight down.', 'Report: every 10 pieces, print the percentage that was wet.', 'Bin full: a second distance sensor in each bin; when it is full, flash the bin\'s LED and stop sorting into it.'],
+    troubleshoot: ['Everything is “dry”: the probes must touch the waste; put them on top of the flap, close together.', 'Everything is “wet”: the probes are still wet from the last piece; wipe them, or wait a little longer before reading.', 'The flap tips too far and the board resets: power the servo from a separate 5 V supply with a shared GND.'],
+  });
+}
+
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
 // ---- The Stage 2B plan -------------------------------------------------------------------
@@ -248,7 +290,7 @@ const own = (slug, sessions = 1) => ({ href: `${slug}/`, title: cards.find((c) =
 const MODULES = [
   ['Project 6: Sentinel', 'Motion sensing and your first state machine: armed or disarmed.', [adv('week-18', 'Week 18: Detecting Motion: the PIR Sensor'), adv('week-19', 'Week 19: Armed or Disarmed: Your First State Machine'), adv('week-20', 'Week 20: PROJECT 6 BUILD: Sentinel')]],
   ['AI controls a robot (1)', 'The camera AI moves real parts: a head that follows your hand, and tags the camera can read.', [own('hand-follow-camera'), ai('ai06-apriltag-tracker', 'AI 6: AprilTag Tracker')]],
-  ['Project 7: Clean City', 'A touchless servo lid and an air-quality sensor.', [adv('week-21', 'Week 21: The Touchless Lid: Servo Motors'), adv('week-22', 'Week 22: Sensing the Air'), adv('week-23', 'Week 23: PROJECT 7 BUILD: Clean City')]],
+  ['Project 7: Clean City', 'An air-quality sensor, then a machine that sorts wet and dry waste into the right bins.', [adv('week-22', 'Week 22: Sensing the Air'), { ...own('waste-sorter'), sessions: 2 }]],
   ['Project 8: Guide Bot', 'An assistive cane: distance turned into vibration with map.', [adv('week-24', 'Week 24: Haptic Feedback'), adv('week-25', 'Week 25: Distance-to-Vibration Mapping'), adv('week-26', 'Week 26: PROJECT 8 BUILD: Guide Bot')]],
   ['Project 9: Rescue Alert', 'A flood early-warning device with alerts that escalate.', [adv('week-27', 'Week 27: Sensing Rising Water'), adv('week-28', 'Week 28: Escalating Alerts'), adv('week-29', 'Week 29: PROJECT 9 BUILD: Rescue Alert')]],
   ['AI words and responsibility', 'The AI vocabulary check, then a deeper look at fairness, privacy and safety, now with robots.', [ai('ai19-vocabulary-checkpoint', 'AI 19: Vocabulary Checkpoint'), ai('ai20-responsible-ai', 'AI 20: Responsible AI Reflection')]],

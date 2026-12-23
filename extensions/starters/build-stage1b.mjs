@@ -16,7 +16,7 @@ import path from 'node:path';
 import { v, op, bool } from './sb3.mjs';
 import { roboticsPage, roboticsIndexPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
-import { flag, forever, ifThen, ifElse, set, change, say, wait, waitUntil, eq, lt, gt, and, or, not, keyPressed, join2, img } from './blocks.mjs';
+import { flag, forever, ifThen, ifElse, set, change, say, wait, waitUntil, eq, lt, gt, and, or, not, sub, keyPressed, join2, img } from './blocks.mjs';
 import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
@@ -43,6 +43,8 @@ const LAPTOP_NOTE = (what) => `<section><h2>Why this one stays on the laptop</h2
 
 const cards = [];
 const card = (c) => cards.push({ footer: FOOTER, ...c });
+// "pressed" for a button wired to GND with the board's own pull-up resistor (no resistor needed).
+const pressed = (pin) => eq(ard.digitalRead(pin), 0);
 
 // The car: setup, and My Blocks shared by the car lessons.
 const carSetup = [ard.setupMotor('A', 11, 6, 7), ard.setupMotor('B', 3, 5, 4)];
@@ -427,6 +429,92 @@ const stopCar = call(STOP);
   });
 }
 
+// ---- Face-Lock Door: an image AI you train opens a servo lock ------------------------------
+{
+  const door = (relocks) => [flag, ard.setup(5, 'red LED'), ard.setup(6, 'green LED'), ard.setup(8, 'buzzer'), ard.servo(9, 0), set('visitors', 0),
+    img.camera(), img.transparency(75),
+    ifThen(not(img.trained()), say('Train me first: Me, Someone else, Nobody.'), img.openTrainer(), waitUntil(img.trained())),
+    say('Locked. Look at the camera.'),
+    forever(
+      img.classify(),
+      ifElse(and(eq(img.label(), 'Me'), gt(img.confidence('Me'), 90)),
+        [ard.write(6, 'HIGH'), ard.write(5, 'LOW'), say('Welcome home!'), ard.tone(8, 880), wait(0.15), ard.tone(8, 1320), wait(0.15), ard.noTone(8),
+          ard.servo(9, 90), wait(3), ...(relocks ? [ard.servo(9, 0), ard.write(6, 'LOW'), say('Locked.')] : [])],
+        [ifElse(and(eq(img.label(), 'Someone else'), gt(img.confidence('Someone else'), 80)),
+          [ard.write(5, 'HIGH'), ard.write(6, 'LOW'), change('visitors', 1), say('Sorry, I do not know you.'), ard.tone(8, 220), wait(0.4), ard.noTone(8), wait(1.5), ard.write(5, 'LOW')],
+          [ard.write(5, 'LOW')])]))];
+  const make = (relocks) => {
+    const p = withExt(project([door(relocks)], { variables: ['visitors'] }), 'blockmlImage', 'image.js');
+    p.extensionStorage.blockmlImage = { version: 1, classes: ['Me', 'Someone else', 'Nobody'].map((name) => ({ name, samples: [] })) };
+    return p;
+  };
+  write('face-lock', 'project.sb3', make(true));
+  write('face-lock', 'fix-the-bug.sb3', make(false));
+  card({
+    number: 11, slug: 'face-lock', kicker: 'Stage 1B · AI + robot', title: 'Face-Lock Door', session: 'One session',
+    objective: 'I can train an AI to know my face and make it unlock a cardboard door with a servo, and I can explain how it can be fooled.',
+    about: 'Phones unlock when they see their owner. Here you teach the image AI three classes: <b>Me</b>, <b>Someone else</b> and <b>Nobody</b>. When the AI is more than 90% sure it is you, the green light comes on, a happy tune plays and the servo lock turns open for 3 seconds. Someone else gets a red light and a low beep. Then the class tries to fool it, because a lock that a photo can open is not a good lock.',
+    learn: ['Training your own AI on <b>your</b> face: three classes, including Nobody', 'A high confidence for opening (90%): a wrong “yes” is worse than a wrong “no”', 'A servo as a lock: 0° locked, 90° open, and always lock again', 'Counting visitors with a variable', 'Testing like a security engineer: a photo, a twin, a hat, the dark'],
+    applied: 'Phone face unlock, office doors and attendance machines, airport gates that compare your face with your passport.',
+    realLife: 'Many phones unlock with your face; the best ones use a 3D depth camera, so a flat photo cannot fool them.',
+    funFact: 'Identical twins sometimes unlock each other\'s phones. Face AI looks at shapes, and twins share their shapes.',
+    kit: ['Laptop with a webcam', 'Arduino Uno + USB cable', 'Breadboard', 'SG90 servo (the lock bolt)', 'Red and green LEDs + 2 × 220 Ω', 'Buzzer', 'Jumper wires', 'A cardboard door in a frame, an ice-cream-stick bolt'],
+    wiring: [['Servo (lock)', 'signal (orange)', 'pin 9'], ['Servo', 'red / brown', '5V / GND'], ['Red LED', '+ → 220 Ω →', 'pin 5'], ['Green LED', '+ → 220 Ω →', 'pin 6'], ['Buzzer', '+ / −', 'pin 8 / GND']],
+    say: 'Hook: how does your phone, or a parent\'s, know it is them? Can it be fooled? Today we build a lock and then try to break it.',
+    steps: [common.first + ' The trainer opens: 30+ photos of <b>Me</b> (turn a little, near and far), 30+ of <b>Someone else</b> (classmates who agree), 30+ of <b>Nobody</b> (the empty background). Train, test, Done.', 'Look at the camera: green, tune, the servo dial turns to 90 and back. Let a friend look: red.', 'Save the project: the trained model is inside it.', 'Build the door: the servo horn with a stick is the bolt behind the cardboard door.', common.connect, 'Fool test: a printed photo of you, a cap and glasses, a dark room. Write what happened and how a real lock should defend.'],
+    extraSections: LAPTOP_NOTE('image AI (on the camera)'),
+    bug: {
+      symptom: 'After it opens once, the door never locks again.',
+      hints: ['What happens after <b>wait 3 seconds</b>?', 'Which angle is locked?'],
+      answer: 'After opening, the program waits 3 seconds and then does nothing: the servo stays at 90°. Add <b>servo on pin 9 to 0 degrees</b> and the green light off after the wait.',
+    },
+    challenges: ['A secret second key: open only for your face AND a button pressed at the same time (two-factor).', 'Three wrong faces in a row: a long alarm.', 'Change 90% to 60%. Who gets in now? Why do real locks choose a high number?'],
+    troubleshoot: ['It never opens for you: more photos of Me in the same light as the door, then train again.', 'It opens for friends: more photos of Someone else, with different people.', 'It opens for the empty room: train Nobody with the empty background.'],
+  });
+}
+
+// ---- Robot Pet: moods as states -------------------------------------------------------------
+{
+  const eyes = define('eyes %s', ['brightness'], ard.pwm(5, arg('brightness')), ard.pwm(6, arg('brightness')));
+  const wag = define('wag tail %s', ['times'], repeat(arg('times'), ard.servo(9, 60), wait(0.15), ard.servo(9, 120), wait(0.15)), ard.servo(9, 90));
+  const pet = (sleepWhenBright) => [flag, ard.setup(2, 'input pull-up'), ard.setup(5, 'LED'), ard.setup(6, 'LED'), ard.setup(12, 'buzzer'), ard.setup('A0', 'light sensor (LDR)'),
+    ard.servo(9, 90), set('mood', 0), set('last seen', ard.millis()),
+    forever(
+      set('distance', ard.distance(7, 8)), set('light', ard.analogRead('A0')),
+      ifElse(sleepWhenBright ? gt(v('light'), 300) : lt(v('light'), 300),
+        [set('mood', 1), call('eyes %s', { brightness: 10 }), ard.servo(9, 90), ard.tone(12, 110), wait(0.3), ard.noTone(12), wait(1.5)],
+        [ifElse(pressed(2),
+          [set('mood', 2), call('eyes %s', { brightness: 255 }), repeat(3, ard.tone(12, 523), wait(0.1), ard.tone(12, 784), wait(0.1)), ard.noTone(12), call('wag tail %s', { times: 4 }), set('last seen', ard.millis())],
+          [ifElse(and(gt(v('distance'), 0), lt(v('distance'), 30)),
+            [set('mood', 3), call('eyes %s', { brightness: 200 }), call('wag tail %s', { times: 2 }), set('last seen', ard.millis())],
+            [ifElse(gt(sub(ard.millis(), v('last seen')), 20000),
+              [set('mood', 4), call('eyes %s', { brightness: 40 }), ard.servo(9, 150), wait(0.5)],
+              [set('mood', 0), call('eyes %s', { brightness: 120 }), ard.servo(9, 90), wait(0.2)])])])]))];
+  const make = (bug) => project([pet(bug), eyes, wag], { variables: ['mood', 'distance', 'light'], hidden: ['last seen'] });
+  write('robot-pet', 'project.sb3', make(false));
+  write('robot-pet', 'fix-the-bug.sb3', make(true));
+  card({
+    number: 12, slug: 'robot-pet', kicker: 'Stage 1B · Robots with feelings', title: 'Robot Pet', session: 'Two sessions',
+    objective: 'I can build a cardboard robot pet with moods: happy when I come near, loved when I pat it, sleepy in the dark and bored when I ignore it.',
+    about: 'A pet is not a remote-control toy: it has <b>moods</b>, and its mood decides what it does. Your pet has a distance sensor (it sees you coming), a light sensor (it knows when it is night), a button on its head (a pat), a servo tail, two glowing eyes and a buzzer voice. The program keeps its mood as a number in a variable (on the board, variables hold numbers) and checks the senses in order of importance: night first, then a pat, then someone near, then how long it has been alone.',
+    learn: ['Moods as <b>states</b>: one variable holds a number for the mood now (0 calm, 1 sleepy, 2 loved, 3 happy, 4 bored)', 'Order matters: the first question that is true wins (night beats everything)', 'The <b>millis</b> block as a stopwatch: “alone for more than 20 seconds”', 'My Blocks with inputs: <b>eyes (brightness)</b> and <b>wag tail (times)</b>', 'Three sensors and three outputs on one board, running alone with Save to board'],
+    applied: 'Robot pets and companion robots for children and older people, toys that react, social robots in hospitals.',
+    realLife: 'Robot dogs sold as toys wag their tails, sleep and ask for attention, using the same idea: sensors, moods and rules.',
+    funFact: 'A furry robot seal called Paro is used in some care homes: it purrs and moves when stroked, and it helps people feel calm.',
+    kit: ['Arduino Uno + USB cable', 'Breadboard', 'HC-SR04 distance sensor', 'Light sensor (LDR) + 10 kΩ', 'Push button', 'SG90 servo (tail)', '2 LEDs + 2 × 220 Ω (eyes)', 'Buzzer', 'Jumper wires', 'A cardboard box body, a pipe-cleaner tail, markers'],
+    wiring: [['Distance sensor', 'Trig / Echo', 'pins 7 / 8'], ['Light sensor', 'divider with 10 kΩ', 'A0'], ['Button (head)', 'one leg / other leg', 'pin 2 / GND'], ['Tail servo', 'signal (orange)', 'pin 9'], ['Eye LEDs', '+ → 220 Ω →', 'pins 5 and 6'], ['Buzzer', '+ / −', 'pin 12 / GND']],
+    say: 'Hook: act like a pet dog. What do you do when your owner comes home? When they pat you? At night? When nobody plays with you all day? Each one is a mood.',
+    steps: [common.first + ' On the panel: cover the light sensor (sleepy), press the button (loved), move the distance slider under 30 (happy), then wait 20 seconds (bored). Watch the <b>mood</b> number: 0 calm, 1 sleepy, 2 loved, 3 happy, 4 bored.', 'Draw the pet\'s mood chart: four boxes (sleepy, loved, happy, bored) and what makes it move between them.', 'Build the body: a box with eyes cut for the LEDs, the sensor as its nose, the button on its head, the servo inside with the tail on its horn.', 'Unplug USB and wire it (the table above).', common.connect + ' Then <b>Save to board</b> and run the pet from a power bank: it lives without the laptop.', 'Pet show: each team shows all four moods, and a classmate guesses the mood from what the pet does.'],
+    bug: {
+      symptom: 'The pet falls asleep when you switch the light on, and wakes up in the dark.',
+      hints: ['Which question decides <b>sleepy</b>?', 'Is the light number big or small in the dark?'],
+      answer: 'The first question is <b>light &gt; 300</b>, so bright light makes it sleepy. The light sensor gives a <b>small</b> number in the dark: it should be <b>light &lt; 300</b>.',
+    },
+    challenges: ['A new mood, <b>scared</b>: something comes very close very fast (closer than 8 cm) → eyes flash and a high squeak.', 'Hunger: every 2 minutes it gets hungry and beeps until you press its button twice.', 'Add the face AI from Mimic Face: when it sees you smile, it is extra happy (laptop needed).'],
+    troubleshoot: ['Always sleepy: check the light sensor wiring and the number in a bright room; change 300 to suit your room.', 'Always happy: the distance sensor sees the table; point its nose a little up.', 'The tail jitters while it is calm: that is normal for cheap servos; a short wait helps.'],
+  });
+}
+
 // ---- Pages -------------------------------------------------------------------------------
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
@@ -439,12 +527,12 @@ const strand = [
   reuse('r6-parking-barrier', 'Stage 1B · Sensing · from Fundamental Robotics', 'Automatic Parking Barrier', 'Distance sensor + servo: a gate that opens for cars.'),
   by('plant-alarm'), by('smart-dustbin'),
   by('motor-driver'), by('robot-car'), by('robot-dance'), by('remote-control'), by('line-follower'), by('obstacle-car'),
-  by('hand-sign-driver'), by('sorter-arm'),
+  by('hand-sign-driver'), by('face-lock'), by('robot-pet'), by('sorter-arm'),
 ];
 const intro = `<section><h2>Stage 1B robotics: three modules</h2><ul>
 <li><b>Sensing</b> (6 sessions): distance, flame, soil and the smart dustbin: robots that notice the world.</li>
 <li><b>Robots that move</b> (8 sessions): a motor driver, then your own two-wheel robot car: squares, a dance, remote control, a line follower and an obstacle-avoiding car that runs without the laptop.</li>
-<li><b>AI + robot</b> (4 sessions): hand signs drive the car; an AI you train sorts apples with a servo arm.</li></ul>
+<li><b>AI + robot</b> (7 sessions): hand signs drive the car; an AI you train opens a face-lock door; a robot pet with moods; an AI you train sorts apples with a servo arm.</li></ul>
 <p class="small">No car yet? The car lessons put a <b>virtual car</b> on the stage, driven by the same blocks. With a car: Arduino Uno on USB, Chrome or Edge, <b>Connect Arduino board</b>. Safety: lift the car (wheels in the air) for the first test of every program; the teacher checks the battery wiring.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(strand, intro, {
   title: 'Stage 1B robotics', kicker: 'BlockML Studio · CODE AI Level 1 · Stage 1B (Class 6)', h1: 'Stage 1B robotics: robots that sense and move',

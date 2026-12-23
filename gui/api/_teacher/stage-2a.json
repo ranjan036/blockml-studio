@@ -15,6 +15,20 @@
    "url": "/lessons/stage-2a/talk-to-smart-home/",
    "symptom": "“Switch off the light” shows the command <b>Light off</b> on the stage, but the light stays on.",
    "answer": "The if checks for <b>Lights off</b> (with an s), but the class is called <b>Light off</b>, so it never matches. The label and the text in the if must be exactly the same."
+  },
+  {
+   "slug": "simon-says",
+   "title": "Stage 2A · Programs that grow · Simon Says Memory Game",
+   "url": "/lessons/stage-2a/simon-says/",
+   "symptom": "You can press anything after the first colour and still win every round.",
+   "answer": "The check stops when <b>step &gt; 1</b>, so only the first colour is checked. It should stop when <b>step &gt; length of sequence</b> (or at the first mistake)."
+  },
+  {
+   "slug": "buzz-wire",
+   "title": "Stage 2A · Electricity · Buzz Wire Game",
+   "url": "/lessons/stage-2a/buzz-wire/",
+   "symptom": "One touch of the wire adds 10 or 20 touches to the score.",
+   "answer": "After counting, the program goes straight round again while the wand is still touching, so one touch counts many times. Add <b>wait until digital read pin 2 = 1</b> (the wand let go) after the buzz."
   }
  ]
 }

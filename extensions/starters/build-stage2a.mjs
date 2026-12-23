@@ -1,10 +1,11 @@
 // Builds CODE AI Level 2, Stage 2A (Class 7 by default) into ../gui/static/lessons/stage-2a/
 // (published at /lessons/stage-2a/): a 32-session plan that puts the existing Intermediate
-// Robotics weeks (Bridge 1-3, Weeks 1-17) and AI 12-18 in teaching order, plus two new
-// lessons where the AI the children train drives real parts:
+// Robotics weeks (Weeks 3-17) and AI 12-18 in teaching order, plus four new lessons:
+//   Simon Says, Buzz Wire  the first projects (new to Level 2: no traffic light again)
+// and two where the AI the children train drives real parts:
 //   Mood Lamp            the Mood Reader's label → an RGB light and a servo mouth
 //   Talk to Your Smart Home   (end-of-stage project) everyday sentences → the Smart Home Hub
-// Both run on the laptop (the text AI is in Studio). Level 2 is blocks only: the weeks link to the
+// Those two run on the laptop (the text AI is in Studio). Level 2 is blocks only: the weeks link to the
 // blocks-only copies that build-advanced.mjs writes next to this page (stage-2a/<week>/).
 // The projects ship with starter example sentences, so they work at once; children add their own.
 //
@@ -14,8 +15,8 @@ import path from 'node:path';
 import { v, op, bool } from './sb3.mjs';
 import { roboticsPage, roboticsIndexPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
-import { flag, forever, ifThen, ifElse, set, say, wait, waitUntil, eq, lt, gt, and, not, join2, whenKey } from './blocks.mjs';
-import { ard, arduinoProject } from './arduino-blocks.mjs';
+import { flag, forever, ifThen, ifElse, set, change, say, wait, waitUntil, repeatUntil, eq, lt, gt, and, or, not, join2, whenKey, random, addTo, sub, div, round } from './blocks.mjs';
+import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
 const OUT = path.join('..', 'gui', 'static', 'lessons', 'stage-2a');
@@ -178,6 +179,100 @@ const COMMANDS = {
   });
 }
 
+// ---- New first projects (2026-12-24): Level 2 starts where Level 1 ends ---------------------
+// Simon Says replaces the traffic light of the Bridge weeks (built in Level 1 already), and the
+// Buzz Wire game replaces Blink and SOS in Week 1, so Level 2 opens with projects that are new.
+const pressedPin = (pin) => eq(ard.digitalRead(pin), 0);
+const item = (list, index) => op('data_itemoflist', { INDEX: index }, { LIST: list });
+const listLength = (list) => op('data_lengthoflist', {}, { LIST: list });
+const clearList = (list) => ({ op: 'data_deletealloflist', fields: { LIST: list } });
+
+// ---- Simon Says: plan, repeat, My Blocks and a list ------------------------------------------
+{
+  const LED = [3, 4, 5, 6], BUTTON = [8, 9, 10, 11], NOTE = [262, 330, 392, 523];
+  // My Block "flash (colour)": colour 1-4 lights its LED and plays its note.
+  const flash = define('flash %s', ['colour'], ...LED.map((pin, i) => ifThen(eq(arg('colour'), i + 1),
+    ard.write(pin, 'HIGH'), ard.tone(12, NOTE[i]), wait(0.35), ard.write(pin, 'LOW'), ard.noTone(12))), wait(0.15));
+  // My Block "wait for a press": sets "pressed" to the button's colour, then waits for it to be let go.
+  const waitPress = define('wait for a press', [], set('pressed', 0),
+    repeatUntil(gt(v('pressed'), 0), ...BUTTON.map((pin, i) => ifThen(pressedPin(pin), set('pressed', i + 1)))),
+    call('flash %s', { colour: v('pressed') }),
+    waitUntil(and(and(eq(ard.digitalRead(8), 1), eq(ard.digitalRead(9), 1)), and(eq(ard.digitalRead(10), 1), eq(ard.digitalRead(11), 1)))));
+  const game = (checkAll) => [flag, ...LED.map((p) => ard.setup(p, 'LED')), ...BUTTON.map((p) => ard.setup(p, 'input pull-up')), ard.setup(12, 'buzzer'),
+    clearList('sequence'), set('score', 0), ard.print('Simon Says! Watch, then copy.'), wait(1),
+    forever(
+      addTo('sequence', random(1, 4)),
+      set('step', 1), repeat(listLength('sequence'), call('flash %s', { colour: item('sequence', v('step')) }), change('step', 1)),
+      set('step', 1), set('right', 1),
+      repeatUntil(or(gt(v('step'), checkAll ? listLength('sequence') : 1), eq(v('right'), 0)),
+        call('wait for a press'),
+        ifThen(not(eq(v('pressed'), item('sequence', v('step')))), set('right', 0)),
+        change('step', 1)),
+      ifElse(eq(v('right'), 1),
+        [set('score', listLength('sequence')), ard.print(join2('Well done! Score: ', v('score'))), wait(0.6)],
+        [ard.tone(12, 110), wait(1), ard.noTone(12), ard.print(join2('Game over. Score: ', v('score'))), clearList('sequence'), set('score', 0), wait(2)]))];
+  const make = (checkAll) => project([game(checkAll), flash, waitPress], { variables: ['score', 'step', 'pressed'], hidden: ['right'] });
+  write('simon-says', 'project.sb3', (() => { const p = make(true); p.list('sequence'); return p; })());
+  write('simon-says', 'fix-the-bug.sb3', (() => { const p = make(false); p.list('sequence'); return p; })());
+  cards.push({
+    number: 3, slug: 'simon-says', kicker: 'Stage 2A · Programs that grow', title: 'Simon Says Memory Game', session: 'Two sessions',
+    objective: 'I can plan a game on paper, then build it with My Blocks, a repeat and a list: four lights play a pattern that grows, and I copy it with four buttons.',
+    about: 'In Level 1 you built a traffic light: one fixed pattern. Simon Says is a pattern that <b>grows</b>: each round the board adds one random colour, plays the whole pattern, and you copy it with the buttons. One mistake and the game is over. It is a real arcade game, and it is too big to build without a plan, so you plan it first, as engineers do: a flowchart, then two My Blocks (<b>flash (colour)</b> and <b>wait for a press</b>), then the main loop.',
+    learn: ['Plan before you build: a flowchart of one round', 'A <b>list</b> remembers the pattern: add one random colour each round', 'A <b>repeat</b> plays every colour in the list, with a counter <b>step</b>', 'Two My Blocks keep the main loop short and readable', 'Comparing what you pressed with item <b>step</b> of the list'],
+    applied: 'Memory games and toys, pattern locks, training games used by doctors for memory.',
+    realLife: 'Simon was an electronic toy from 1978 with four coloured buttons; it became one of the best-selling toys of its time.',
+    funFact: 'Most people can remember about 7 things in a row. Can you beat 7 in Simon Says?',
+    kit: ['Arduino Uno + USB cable', 'Breadboard', '4 LEDs (red, green, blue, yellow) + 4 × 220 Ω', '4 push buttons', 'Buzzer', 'Jumper wires'],
+    wiring: [['LEDs red, green, blue, yellow', 'long leg → 220 Ω →', 'pins 3, 4, 5, 6'], ['Buttons 1-4', 'one leg / other leg', 'pins 8, 9, 10, 11 / GND'], ['Buzzer', '+ / −', 'pin 12 / GND']],
+    say: 'Hook: play Simon Says with your voice: I say a colour, you repeat; I say two, you repeat… How long before someone gets it wrong? Now let a board be Simon.',
+    steps: ['Plan first: draw the flowchart of one round (add a colour → play the list → check each press → right? next round : game over).', 'Open the project. With no board, it runs on the virtual board: press the green flag, watch the lights, then click the buttons on the panel in the same order.', 'Find the two My Blocks. Read <b>flash (colour)</b>: why four ifs?', 'Unplug USB and wire 4 LEDs, 4 buttons and the buzzer (each button to GND; the board\'s pull-up does the rest).', connect + ' Play! Then <b>Save to board</b> and play from a power bank.', 'Tournament: highest score in the class, and the score printed on the Serial Monitor as proof.'],
+    bug: {
+      symptom: 'You can press anything after the first colour and still win every round.',
+      hints: ['How many presses does the program check each round?', 'Read the <b>repeat until</b>: when does it stop?'],
+      answer: 'The check stops when <b>step &gt; 1</b>, so only the first colour is checked. It should stop when <b>step &gt; length of sequence</b> (or at the first mistake).',
+    },
+    challenges: ['Speed up: make the flash shorter every 5 rounds.', 'A high score that stays even after a game over (a second variable).', 'Two-player mode: players take turns adding one colour each, with no random.'],
+    troubleshoot: ['A button lights the wrong colour: check which pin it is on; buttons are 8, 9, 10, 11 in the order red, green, blue, yellow.', 'One press counts twice: the program waits for every button to be let go; check no button is stuck.', 'The pattern gets too long: the board\'s lists hold 20 colours. Score 20 and you have won the game!'],
+  });
+}
+
+// ---- Buzz Wire: a circuit closes when metal touches -------------------------------------------
+{
+  const game = (waitsForRelease) => [flag, ard.setup(2, 'input pull-up'), ard.setup(3, 'input pull-up'), ard.setup(4, 'input pull-up'),
+    ard.setup(9, 'red LED'), ard.setup(10, 'green LED'), ard.setup(8, 'buzzer'),
+    forever(
+      ard.print('Rest the wand on the start post.'), set('touches', 0), ard.write(10, 'LOW'),
+      waitUntil(pressedPin(3)), waitUntil(eq(ard.digitalRead(3), 1)), set('start', ard.millis()), ard.print('Go!'),
+      repeatUntil(pressedPin(4),
+        ifThen(pressedPin(2), change('touches', 1), ard.write(9, 'HIGH'), ard.tone(8, 150), wait(0.15), ard.noTone(8), ard.write(9, 'LOW'),
+          ...(waitsForRelease ? [waitUntil(eq(ard.digitalRead(2), 1))] : []))),
+      set('time', round(div(sub(ard.millis(), v('start')), 100))),
+      ard.write(10, 'HIGH'), ard.tone(8, 880), wait(0.3), ard.noTone(8),
+      ard.print(join2('Finished! Tenths of a second: ', v('time'))), ard.print(join2('Touches: ', v('touches'))), wait(3))];
+  write('buzz-wire', 'project.sb3', project([game(true)], { variables: ['touches', 'time'], hidden: ['start'] }));
+  write('buzz-wire', 'fix-the-bug.sb3', project([game(false)], { variables: ['touches', 'time'], hidden: ['start'] }));
+  cards.push({
+    number: 4, slug: 'buzz-wire', kicker: 'Stage 2A · Electricity', title: 'Buzz Wire Game', session: 'Two sessions (with Measuring Electricity)',
+    objective: 'I can build a steady-hand buzz wire game, explain it as a circuit that closes when metal touches, and check it with a multimeter.',
+    about: 'A bent bare wire, a wand with a metal loop, and a steady hand: guide the loop from start to finish without touching the wire. Every touch closes a circuit: the buzzer buzzes, a red light flashes and the board counts it. The board also times you. Before you play, you check every part with the multimeter: continuity (beep), the LED\'s current, and why it needs 220 Ω.',
+    learn: ['A switch is just two pieces of metal that touch: the wire and the wand', 'The board\'s <b>pull-up</b>: an open circuit reads 1, a touch to GND reads 0', 'Timing a game with the <b>millis</b> block (in tenths of a second)', 'Counting each touch <b>once</b>: wait until the wand lets go', 'Using the multimeter: continuity beep, volts across the LED, current in mA'],
+    applied: 'Fair games at funfairs, quality tests in factories (does this wire connect?), alarm loops on doors and windows.',
+    realLife: 'Electricians use the multimeter\'s continuity beep every day to find which wire goes where.',
+    funFact: 'Surgeons practise steady hands on games like this, because some operations need movements smaller than a millimetre.',
+    kit: ['Arduino Uno + USB cable', 'Breadboard', '1 m of thick bare copper or aluminium wire', 'A wand: a pen with a small wire loop on its end', '2 bolts or foil pads (start and finish posts)', 'Red and green LEDs + 2 × 220 Ω', 'Buzzer', 'Multimeter', 'Jumper wires, a cardboard base'],
+    wiring: [['The wand', 'its loop', 'GND'], ['The bent wire', 'one end', 'pin 2'], ['Start post', 'foil or bolt', 'pin 3'], ['Finish post', 'foil or bolt', 'pin 4'], ['Red LED / green LED', '+ → 220 Ω →', 'pin 9 / pin 10'], ['Buzzer', '+ / −', 'pin 8 / GND']],
+    say: 'Hook: try to draw a line between two close lines with your eyes shut… now with a shaking hand. A buzz wire turns a steady hand into a score.',
+    steps: ['Measure first: multimeter on the continuity (beep) setting. Touch the wand to the wire: beep! Apart: silence. That is the whole circuit.', 'Open the project. On the virtual board, click pin 3 (start), then pin 2 a few times (touches), then pin 4 (finish). Read the Serial Monitor.', 'Bend the wire into a wiggly path and fix both ends in the cardboard base. Add the start and finish posts.', 'Unplug USB. Wire the wand to GND, the wire to pin 2, the posts to pins 3 and 4, and the LEDs and buzzer.', connect + ' Play: who finishes with the fewest touches? Fastest time breaks a tie.', 'Measure again with the game running: the volts across the red LED and the current through it (Ohm\'s law check).'],
+    bug: {
+      symptom: 'One touch of the wire adds 10 or 20 touches to the score.',
+      hints: ['How long does a touch last, compared with how fast the loop runs?', 'What does the program do after counting a touch?'],
+      answer: 'After counting, the program goes straight round again while the wand is still touching, so one touch counts many times. Add <b>wait until digital read pin 2 = 1</b> (the wand let go) after the buzz.',
+    },
+    challenges: ['Three lives: the third touch ends the game with a sad tune.', 'A harder level: a second, tighter wire section that counts double.', 'Show the time on the Serial Monitor in seconds with one decimal (time ÷ 10).'],
+    troubleshoot: ['It buzzes all the time: the wand is touching the wire, or the wand is not on GND (check the wire to GND).', 'It never counts: the bent wire must be bare metal where it touches; scrape any coating off.', 'It never starts: rest the wand on the start post, then lift it: the timer starts when you leave the start.'],
+  });
+}
+
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
 // ---- The Stage 2A plan: 32 sessions -------------------------------------------------------
@@ -185,7 +280,7 @@ const adv = (w, title) => ({ href: `${w}/`, title });
 const ai = (d, title) => ({ href: `../ai/${d}/`, title });
 const own = (slug) => ({ href: `${slug}/`, title: cards.find((c) => c.slug === slug).title });
 const MODULES = [
-  ['Programs that grow', 'Plan before you build, repeat instead of copying, and the electricity behind every circuit.', [adv('bridge-1', 'Bridge 1: Traffic Light: Plan It, Build It'), adv('bridge-2', 'Bridge 2: Traffic Light + Buzzer Alarm'), adv('bridge-3', 'Bridge 3: Automatic Boom Barrier'), adv('week-01', 'Week 1: Your First Circuit, Your First Program (Ohm\'s law, multimeter)')]],
+  ['Programs that grow', 'Plan before you build, a memory game that grows with a list, and the electricity behind every circuit (Ohm\'s law, the multimeter).', [{ ...own('simon-says'), sessions: 2 }, { ...own('buzz-wire'), sessions: 2 }]],
   ['Project 1: Blink & Beat', 'Read a button reliably (pull-down, debouncing) and build a reaction-time arcade game.', [adv('week-03', 'Week 3: Press-to-Play: Reading a Button Reliably'), adv('week-04', 'Week 4: PROJECT 1 BUILD: The Reaction-Time Arcade Game')]],
   ['Project 2: AgriBot', 'Analog input and a real soil sensor: a self-watering system.', [adv('week-05', 'Week 5: Analog Input'), adv('week-06', 'Week 6: Sensing Real Soil'), adv('week-07', 'Week 7: PROJECT 2 BUILD: AgriBot')]],
   ['AI: words and chat', 'Train a sentiment AI, then meet a chat AI: what it can do, and where it goes wrong.', [ai('ai12-mood-reader', 'AI 12: Mood Reader, Train Your Own Sentiment AI'), ai('ai13-ask-the-chatbot', 'AI 13: Ask a ChatGPT-Style Chatbot Anything'), ai('ai14-translator', 'AI 14: Chatbot Translator')]],
@@ -210,7 +305,7 @@ if (n !== 29) throw new Error(`Stage 2A plan has ${n} sessions, expected 29 (+3 
 const intro = `<section><h2>Stage 2A: 32 sessions, one school year</h2>
 <p>Level 2 builds <b>bigger programs with blocks</b>: plan first, use repeat, variables and your own My Blocks, and test like an engineer. Projects solve real problems (farming, health, homes, cars) and the AI lessons go deeper into words and chat. The stage ends with a home you can talk to.</p>
 <ul><li><b>Sessions 1–29:</b> the lessons below, in order.</li><li><b>Session 30:</b> catch-up and portfolio (photos, saved projects, journal).</li><li><b>Session 31:</b> Stage 2A check (practical: build and explain one small project).</li><li><b>Session 32:</b> showcase for parents.</li></ul>
-<p class="small"><b>Came from Level 1?</b> You already know the traffic light, the motor driver and the car: Week 2 is skipped, and Weeks 15 and 16 are one session. <b>New to CODE AI?</b> Do <a href="week-02/">Week 2: Traffic Light Sequencer</a> after Week 1, and Weeks 15 and 16 as two sessions (use the catch-up session). Lessons keep their Intermediate Robotics week numbers.</p>
+<p class="small"><b>Came from Level 1?</b> You already know the traffic light, the motor driver and the car: Week 2 is skipped, and Weeks 15 and 16 are one session. <b>New to CODE AI?</b> Do <a href="week-01/">Week 1: Your First Circuit</a> and <a href="week-02/">Week 2: Traffic Light Sequencer</a> before Simon Says, and Weeks 15 and 16 as two sessions (use the catch-up session). Lessons keep their Intermediate Robotics week numbers.</p>
 <p class="small">No board? Every robotics project runs on the virtual board. With a board: Arduino Uno on USB, Chrome or Edge, <b>Connect Arduino board</b>. Unplug USB before changing wires; every LED gets a 220 Ω resistor.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
   title: 'Stage 2A', kicker: 'BlockML Studio · CODE AI Level 2 (Creator) · Stage 2A (Class 7)', h1: 'Stage 2A: programs that solve problems',

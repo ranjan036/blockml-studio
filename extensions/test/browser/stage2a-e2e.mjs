@@ -173,13 +173,13 @@ try {
   check('smart home bug: …but the light mode stays on', (await stageVar('light mode')) === 'on', await stageVar('light mode'));
   await stop();
 
-  // The Stage 2A plan: 28 entries (Week 16 shares a session), sessions 1-29, links to the blocks-only
+  // The Stage 2A plan: 26 entries (Week 16 shares a session), sessions 1-29, links to the blocks-only
 // copies of the Intermediate weeks (Level 2 is blocks only) and to the AI lessons.
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-2a/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
   const kickers = await js(`return [...document.querySelectorAll('main section .kicker')].map(k => k.textContent)`);
-  check('index: 28 lessons in 29 sessions (19 blocks-only weeks, AI 12-18, two new)', links.length === 28 && links.filter((h) => /^(week|bridge)-\d+\/$/.test(h)).length === 19 && links.filter((h) => h.startsWith('../ai/')).length === 7 && /Sessions 27–29/.test(kickers.at(-1)), links.join(' '));
+  check('index: 26 lessons in 29 sessions (15 blocks-only weeks, AI 12-18, four new)', links.length === 26 && links[0] === 'simon-says/' && links[1] === 'buzz-wire/' && links.filter((h) => /^(week|bridge)-\d+\/$/.test(h)).length === 15 && links.filter((h) => h.startsWith('../ai/')).length === 7 && /Sessions 27–29/.test(kickers.at(-1)), links.join(' '));
   for (const h of links) {
     const ok = await js(`return fetch(new URL(${JSON.stringify(h)}, location.href)).then(r => r.ok)`);
     if (!ok) check(`index link works: ${h}`, false);

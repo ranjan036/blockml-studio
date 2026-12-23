@@ -11,7 +11,7 @@ import path from 'node:path';
 import { v, op, bool } from './sb3.mjs';
 import { roboticsPage, roboticsIndexPage, unpluggedPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
-import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, waitUntil, eq, lt, gt, and, mul, join2 } from './blocks.mjs';
+import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, waitUntil, eq, lt, gt, and, mul, add, join2, random, face } from './blocks.mjs';
 import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
@@ -458,6 +458,119 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
 }
 
 // ---- Pages -------------------------------------------------------------------------------
+// ===== New projects (2026-12-24): each lesson is named after what children make ==========
+
+// ---- Digital Dice: a button, pick random, six LEDs ---------------------------------------
+{
+  const LEDS = [3, 4, 5, 6, 7, 8];
+  // My Block "show (number)": LED k lights when number ≥ k, so 4 lights the first four.
+  const show = define('show %s', ['number'], ...LEDS.map((pin, i) => ifElse(lt(arg('number'), i + 1), [ard.write(pin, 'LOW')], [ard.write(pin, 'HIGH')])));
+  const dice = (top) => [flag, ard.setup(2, 'input pull-up'), ...LEDS.map((pin) => ard.setup(pin, 'LED')), ard.setup(9, 'buzzer'), call('show %s', { number: 0 }), say('Press the button to roll!'),
+    forever(
+      waitUntil(pressed(2)), say('Rolling…'),
+      repeat(12, call('show %s', { number: random(1, 6) }), ard.tone(9, 1200), wait(0.03), ard.noTone(9), wait(0.05)),
+      set('dice', random(1, top)), call('show %s', { number: v('dice') }),
+      ard.tone(9, 660), wait(0.2), ard.noTone(9), say(join2('You rolled ', v('dice'))),
+      waitUntil(eq(ard.digitalRead(2), 1)))];
+  write('digital-dice', 'project.sb3', project([dice(6), show], { variables: ['dice'] }));
+  write('digital-dice', 'fix-the-bug.sb3', project([dice(5), show], { variables: ['dice'] }));
+  card({
+    number: 12, slug: 'digital-dice', kicker: 'Stage 1A · Inputs and outputs', title: 'Digital Dice', session: 'One session',
+    objective: 'I can build an electronic dice: press the button and six LEDs roll a number from 1 to 6.',
+    about: 'Lost the dice for a board game? Build one. Press the button: the lights flicker like a rolling dice, a tick sounds, and then 1 to 6 LEDs stay on. The board picks the number with <b>pick random</b>, the same block that makes games surprising. A My Block called <b>show</b> lights the right number of LEDs.',
+    learn: ['<b>pick random 1 to 6</b>: the computer chooses, like a real dice', 'A My Block with an input: <b>show (4)</b> lights four LEDs', 'Comparing numbers: LED 3 lights when the number is <b>not less than 3</b>', 'A short animation (12 quick random numbers) makes it feel like rolling', 'Wait until the button is let go, so one press is one roll'],
+    applied: 'Electronic games, lucky draws, random choices in apps and games.',
+    realLife: 'Ludo and Snakes and Ladders apps roll a pretend dice with the same kind of random number.',
+    funFact: 'A computer cannot really throw a dice. It uses a clever sum, changed by the time you press, to make numbers that look random.',
+    kit: ['Arduino Uno + USB cable', 'Breadboard', '6 LEDs + 6 × 220 Ω', 'Push button', 'Buzzer', 'Jumper wires'],
+    wiring: [['LEDs 1 to 6', 'long leg → 220 Ω →', 'pins 3, 4, 5, 6, 7, 8'], ['All LEDs', 'short legs', 'GND'], ['Button', 'one leg / other leg', 'pin 2 / GND'], ['Buzzer', '+ / −', 'pin 9 / GND']],
+    say: 'Hook: roll a real dice ten times and write the numbers. Can you guess the next one? A good dice is fair and surprising. Can a computer be both?',
+    steps: [common.first + ' Click the button on the virtual board (or press it on the panel). Roll 20 times and tally how often each number comes.', 'Find the <b>show</b> My Block. Why does LED 3 check “number &lt; 3”?', 'Unplug USB. Wire the six LEDs in a row, then the button and the buzzer.', common.connect, 'Play a quick race game with a partner: first to 20 points with your dice.'],
+    bug: {
+      symptom: 'You roll and roll, but the dice never shows 6.',
+      hints: ['Which block chooses the number?', 'What are the two numbers inside it?'],
+      answer: 'The roll uses <b>pick random 1 to 5</b>. A dice has six faces: it should be <b>pick random 1 to 6</b>.',
+    },
+    challenges: ['A two-player dice: the first press is player 1, the next is player 2, and the bigger number lights a green LED.', 'A cheating dice that rolls 6 more often. How would you make it? Is that fair?', 'Count how many times each number came in 60 rolls. Are they about 10 each?'],
+    troubleshoot: ['One LED never lights: check its long leg and its pin; swap it with a working LED to test.', 'One press rolls twice: the program must wait until the button is let go (it does; check the button is on pin 2 and GND).', 'All LEDs are dim: each LED needs its own 220 Ω resistor.'],
+  });
+}
+
+// ---- Robot Claw: two servos pick things up ------------------------------------------------
+{
+  const pick = define('pick up', [],
+    say('Picking up…'),
+    set('claw', 120), ard.servo(10, v('claw')), wait(0.5),
+    repeat(6, change('arm', -10), ard.servo(9, v('arm')), wait(0.1)),
+    set('claw', 40), ard.servo(10, v('claw')), wait(0.5),
+    repeat(6, change('arm', 10), ard.servo(9, v('arm')), wait(0.1)), say('Got it!'));
+  const setupClaw = [flag, set('arm', 120), set('claw', 40), ard.servo(9, v('arm')), ard.servo(10, v('claw')), say('↑ ↓ arm, O open, C close, P pick up')];
+  const armKey = (key, by, limitOk) => [whenKey(key), ifThen(limitOk, change('arm', by), ard.servo(9, v('arm')))];
+  const clawKeys = (open, close) => [[whenKey('o'), set('claw', open), ard.servo(10, v('claw'))], [whenKey('c'), set('claw', close), ard.servo(10, v('claw'))]];
+  const scripts = (open, close) => [setupClaw, armKey('up arrow', 10, lt(v('arm'), 180)), armKey('down arrow', -10, gt(v('arm'), 60)), ...clawKeys(open, close), [whenKey('p'), call('pick up')], pick];
+  write('robot-claw', 'project.sb3', project(scripts(120, 40), { variables: ['arm', 'claw'] }));
+  write('robot-claw', 'fix-the-bug.sb3', project(scripts(40, 120), { variables: ['arm', 'claw'] }));
+  card({
+    number: 13, slug: 'robot-claw', kicker: 'Stage 1A · Moving parts', title: 'Robot Claw', session: 'One or two sessions',
+    objective: 'I can build a cardboard robot claw with two servos and make it pick up a paper ball.',
+    about: 'Factory robots pick things up with a <b>gripper</b>: one motor lifts the arm, another opens and closes the claw. Yours is cardboard and two servos. Drive it with the keys, then press P and a My Block does the whole pick-up by itself: open, lower, grab, lift.',
+    learn: ['Two servos, two jobs: the <b>arm</b> (up and down) and the <b>claw</b> (open and close)', 'A variable remembers each angle, so a key can change it a little', 'Limits: the arm never goes below 60° or above 180°, so it cannot crash', 'A My Block for a whole job: <b>pick up</b>', 'Moving slowly (10° at a time) so the claw does not drop things'],
+    applied: 'Factory robot arms, warehouse pickers, claw machines in game arcades, robots that defuse bombs.',
+    realLife: 'Car factories use robot arms with grippers to lift doors and windscreens into place.',
+    funFact: 'Some robot grippers are soft like a balloon so they can pick up an egg or a strawberry without breaking it.',
+    kit: ['Arduino Uno + USB cable', '2 × SG90 servos', 'Jumper wires', 'Cardboard, ice-cream sticks, rubber bands, glue, a paper ball'],
+    wiring: [['Arm servo', 'signal (orange)', 'pin 9'], ['Claw servo', 'signal (orange)', 'pin 10'], ['Both servos', 'red / brown', '5V / GND']],
+    say: 'Hook: pick up a pencil with two fingers, very slowly. Say each move out loud: open, lower, close, lift. That list is the program.',
+    steps: [common.first + ' Use the arrow keys and O and C, then press P. Watch the two servo dials.', 'Find the <b>pick up</b> My Block. Read it as four steps. Which step lowers the arm?', 'Build the claw: two ice-cream-stick fingers, one fixed, one glued to the claw servo horn. Fix the claw servo on the end of a card arm; the arm is on the arm servo.', 'Unplug USB and wire the two servos.', common.connect, 'Claw challenge: how many paper balls can you move into a cup in 1 minute?'],
+    bug: {
+      symptom: 'You press O to open the claw, and it closes. C opens it.',
+      hints: ['Find the scripts for keys O and C.', 'Which angle is open (120) and which is closed (40)?'],
+      answer: 'The two angles are swapped: O sets the claw to 40 (closed) and C to 120 (open). O should set <b>120</b>, C <b>40</b>.',
+    },
+    challenges: ['Add a third servo that turns the whole arm left and right (a base).', 'A <b>put down</b> My Block that lowers the arm and opens the claw.', 'Make the claw squeeze gently: close to 60 for soft things, 40 for hard ones.'],
+    troubleshoot: ['The claw cannot hold the ball: add rubber bands to the fingers for grip.', 'The board restarts when both servos move: power the servos from a 5 V supply (shared GND).', 'The arm moves the wrong way: turn the servo horn round on its shaft.'],
+  });
+}
+
+// ---- Mimic Face: the face AI moves the animatronic face -----------------------------------
+{
+  const mimic = (mouthFrom) => [flag, ard.setup(5, 'red LED'), ard.setup(6, 'red LED'), face.camera(), face.transparency(50),
+    forever(
+      ifElse(gt(face.count(), 0),
+        [set('mouth', face.value(mouthFrom)), set('tilt', face.value('head tilt')),
+          ard.servo(10, mul(v('mouth'), 0.9)),
+          ard.servo(9, add(90, mul(v('tilt'), 2))),
+          ifElse(gt(face.value('left eye open'), 30), [ard.write(5, 'HIGH')], [ard.write(5, 'LOW')]),
+          ifElse(gt(face.value('right eye open'), 30), [ard.write(6, 'HIGH')], [ard.write(6, 'LOW')]),
+          say('')],
+        [ard.servo(10, 0), ard.servo(9, 90), ard.write(5, 'LOW'), ard.write(6, 'LOW'), say('Where are you?')]),
+      wait(0.05))];
+  const make = (mouthFrom) => withExt(project([mimic(mouthFrom)], { variables: ['mouth', 'tilt'] }), 'blockmlFace', 'face.js');
+  write('mimic-face', 'project.sb3', make('mouth open'));
+  write('mimic-face', 'fix-the-bug.sb3', make('smile'));
+  card({
+    number: 14, slug: 'mimic-face', kicker: 'Stage 1A · AI + robot', title: 'Mimic Face', session: 'One session',
+    objective: 'I can make a cardboard face copy my face: it opens its mouth, tilts its brows and blinks when I do.',
+    about: 'The Animatronic Face showed moods when you pressed keys. Now the face AI watches <b>you</b>. When you open your mouth, the robot opens its mouth. Tilt your head and its eyebrows tilt. Close your eyes and its LED eyes go dark. The AI gives numbers; a little maths turns each number into an angle.',
+    learn: ['Three numbers from the face AI: <b>mouth open</b> (0–100), <b>head tilt</b> (degrees) and <b>eye open</b> (0–100)', 'Scaling: mouth open × 0.9 gives 0–90°; 90 + tilt × 2 tilts the brows', 'A decision for each eye: open more than 30 → LED on', 'A safe default: no face → mouth shut, brows straight, eyes off', 'The camera is a mirror: your left eye may be on the robot\'s right'],
+    applied: 'Puppets and film characters moved by an actor\'s face, video-call avatars, robots that copy people to learn.',
+    realLife: 'Video apps that put a cartoon mask on your face move the mask\'s mouth and eyes from the same kind of face points.',
+    funFact: 'Film studios glue dots on actors\' faces and film them; computers turn the dots into a dragon\'s or an alien\'s face.',
+    kit: ['Laptop with a webcam', 'The Animatronic Face (Chapter 15): Arduino Uno, 2 servos, 2 red LEDs + 2 × 220 Ω', 'Jumper wires'],
+    wiring: [['Eyebrow servo', 'signal (orange)', 'pin 9'], ['Mouth servo', 'signal (orange)', 'pin 10'], ['Left eye LED', '+ → 220 Ω →', 'pin 5'], ['Right eye LED', '+ → 220 Ω →', 'pin 6']],
+    say: 'Hook: play the mirror game with a partner. One leads slowly, the other copies. Hard to copy fast moves? Robots find it hard too.',
+    steps: [common.first + ' Allow the camera. Open your mouth, tilt your head, close one eye: watch the servo dials and the eye LEDs.', 'Find <b>mouth × 0.9</b>. What angle does a wide-open mouth (100) give?', 'Make the AI fail: hand over your mouth, turn sideways, dim the light.', 'Plug in the Animatronic Face (same wiring as Chapter 15).', common.connect, 'Mirror show: say a sentence slowly and let the robot “talk” with you.'],
+    extraSections: LAPTOP_NOTE('face AI (on the camera)'),
+    bug: {
+      symptom: 'The robot opens its mouth when you smile, not when you open your mouth.',
+      hints: ['Which face number goes into the <b>mouth</b> variable?', 'Look at the menu in the first <b>set</b> block.'],
+      answer: 'The mouth reads <b>smile</b>, not <b>mouth open</b>. Change the menu to <b>mouth open</b>.',
+    },
+    challenges: ['Swap the eyes so they match like a mirror: your left eye → the robot\'s left eye.', 'Smile → a green nose LED glows brighter (smile × 2.55, as in Smile Light).', 'Make the movements smoother: add 0.1 seconds of wait, or move only when the number changes by more than 5.'],
+    troubleshoot: ['“Where are you?”: face the camera with light on your face.', 'The servos shake: the AI numbers jump a little; this is normal. Try a bigger wait.', 'Eyes never turn off: blink slowly and fully; the AI needs to see the eye closed.'],
+  });
+}
+
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
 // ---- Start: Thinking Like a Robot (unplugged, two sessions) ------------------------------
@@ -546,18 +659,18 @@ const strand = [
   { slug: thinking.slug, kicker: 'Stage 1A · Start (unplugged, 2 sessions)', title: thinking.title, objective: thinking.objective },
   reuse('r1-led-blink', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'LED Blinking', 'Your first real program controlling a physical LED.'),
   reuse('r2-traffic-light', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'Traffic Light System', 'Control 3 LEDs in the correct real-world sequence.'),
-  by('push-button'), by('colour-mixer'), by('buzzer-piano'),
+  by('push-button'), by('digital-dice'), by('colour-mixer'), by('buzzer-piano'),
   reuse('r7-street-light', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'Night Lamp (Automatic Street Light)', 'Use a light sensor to switch a light on in darkness.'),
   by('knob-dimmer'),
   reuse('r4-servo', 'Stage 1A · Moving parts · from Fundamental Robotics', 'Servo Motor', 'Control precise motor movement between 0–180°.'),
-  by('waving-robot'), by('animatronic-face'), by('railway-crossing'), by('weather-dial'),
-  by('smile-light'), by('voice-light'), by('hand-flag'),
+  by('robot-claw'), by('waving-robot'), by('animatronic-face'), by('railway-crossing'), by('weather-dial'),
+  by('smile-light'), by('voice-light'), by('mimic-face'), by('hand-flag'),
 ];
 const intro = `<section><h2>Stage 1A robotics: a start and three modules</h2><ul>
 <li><b>Start: Thinking Like a Robot</b> (2 sessions, unplugged): sense, think and act; exact steps, bugs, loops and flowcharts, with no computer.</li>
-<li><b>Inputs and outputs</b> (8 sessions): lights, a button, colours, music, a light sensor and a knob.</li>
-<li><b>Moving parts</b> (5 sessions): servos and cardboard mechanisms: a waving robot, a face with feelings, a lever gate, a weather dial.</li>
-<li><b>AI + robot</b> (4 sessions): the AI from the games controls real parts: a smile, a voice and a raised hand. The last session is your own AI robot: plan, build, test, show.</li></ul>
+<li><b>Inputs and outputs</b> (9 sessions): lights, a button, a digital dice, colours, music, a light sensor and a knob.</li>
+<li><b>Moving parts</b> (6 sessions): servos and cardboard mechanisms: a robot claw, a waving robot, a face with feelings, a lever gate, a weather dial.</li>
+<li><b>AI + robot</b> (5 sessions): the AI from the games controls real parts: a smile, a voice, a face the robot copies and a raised hand. The last session is your own AI robot: plan, build, test, show.</li></ul>
 <p class="small">No board? Every project runs on the virtual board in the Arduino panel. With a board: Arduino Uno on USB, Chrome or Edge, <b>Connect Arduino board</b> (the first time: <b>Prepare board</b>). Safety: unplug USB before changing wires; every LED gets a 220 Ω resistor.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(strand, intro, {
   title: 'Stage 1A robotics', kicker: 'BlockML Studio · CODE AI Level 1 · Stage 1A (Class 5)', h1: 'Stage 1A robotics: my first circuits',

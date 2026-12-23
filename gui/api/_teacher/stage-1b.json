@@ -71,6 +71,20 @@
    "url": "/lessons/stage-1b/sorter-arm/",
    "symptom": "The arm pushes the GOOD apples off the belt and keeps the bad ones.",
    "answer": "The first if checks for <b>Good apple</b>, so good apples get pushed. It should check <b>Bad apple</b> (and the green light for Good apple)."
+  },
+  {
+   "slug": "face-lock",
+   "title": "Stage 1B · AI + robot · Face-Lock Door",
+   "url": "/lessons/stage-1b/face-lock/",
+   "symptom": "After it opens once, the door never locks again.",
+   "answer": "After opening, the program waits 3 seconds and then does nothing: the servo stays at 90°. Add <b>servo on pin 9 to 0 degrees</b> and the green light off after the wait."
+  },
+  {
+   "slug": "robot-pet",
+   "title": "Stage 1B · Robots with feelings · Robot Pet",
+   "url": "/lessons/stage-1b/robot-pet/",
+   "symptom": "The pet falls asleep when you switch the light on, and wakes up in the dark.",
+   "answer": "The first question is <b>light &gt; 300</b>, so bright light makes it sleepy. The light sensor gives a <b>small</b> number in the dark: it should be <b>light &lt; 300</b>."
   }
  ]
 }
