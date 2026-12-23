@@ -477,27 +477,29 @@ const stopCar = call(STOP);
 {
   const eyes = define('eyes %s', ['brightness'], ard.pwm(5, arg('brightness')), ard.pwm(6, arg('brightness')));
   const wag = define('wag tail %s', ['times'], repeat(arg('times'), ard.servo(9, 60), wait(0.15), ard.servo(9, 120), wait(0.15)), ard.servo(9, 90));
+  // Each mood is a My Block, so the main loop reads like the pet's mood chart.
+  const mood = (name, n, ...body) => define(name, [], set('mood', n), ...body);
+  const sleepy = mood('be sleepy', 1, call('eyes %s', { brightness: 10 }), ard.servo(9, 90), ard.tone(12, 110), wait(0.3), ard.noTone(12), wait(1.5));
+  const loved = mood('be loved', 2, call('eyes %s', { brightness: 255 }), repeat(3, ard.tone(12, 523), wait(0.1), ard.tone(12, 784), wait(0.1)), ard.noTone(12), call('wag tail %s', { times: 4 }), set('last seen', ard.millis()));
+  const happy = mood('be happy', 3, call('eyes %s', { brightness: 200 }), call('wag tail %s', { times: 2 }), set('last seen', ard.millis()));
+  const bored = mood('be bored', 4, call('eyes %s', { brightness: 40 }), ard.servo(9, 150), wait(0.5));
+  const calm = mood('be calm', 0, call('eyes %s', { brightness: 120 }), ard.servo(9, 90), wait(0.2));
   const pet = (sleepWhenBright) => [flag, ard.setup(2, 'input pull-up'), ard.setup(5, 'LED'), ard.setup(6, 'LED'), ard.setup(12, 'buzzer'), ard.setup('A0', 'light sensor (LDR)'),
     ard.servo(9, 90), set('mood', 0), set('last seen', ard.millis()),
     forever(
       set('distance', ard.distance(7, 8)), set('light', ard.analogRead('A0')),
-      ifElse(sleepWhenBright ? gt(v('light'), 300) : lt(v('light'), 300),
-        [set('mood', 1), call('eyes %s', { brightness: 10 }), ard.servo(9, 90), ard.tone(12, 110), wait(0.3), ard.noTone(12), wait(1.5)],
-        [ifElse(pressed(2),
-          [set('mood', 2), call('eyes %s', { brightness: 255 }), repeat(3, ard.tone(12, 523), wait(0.1), ard.tone(12, 784), wait(0.1)), ard.noTone(12), call('wag tail %s', { times: 4 }), set('last seen', ard.millis())],
-          [ifElse(and(gt(v('distance'), 0), lt(v('distance'), 30)),
-            [set('mood', 3), call('eyes %s', { brightness: 200 }), call('wag tail %s', { times: 2 }), set('last seen', ard.millis())],
-            [ifElse(gt(sub(ard.millis(), v('last seen')), 20000),
-              [set('mood', 4), call('eyes %s', { brightness: 40 }), ard.servo(9, 150), wait(0.5)],
-              [set('mood', 0), call('eyes %s', { brightness: 120 }), ard.servo(9, 90), wait(0.2)])])])]))];
-  const make = (bug) => project([pet(bug), eyes, wag], { variables: ['mood', 'distance', 'light'], hidden: ['last seen'] });
+      ifElse(sleepWhenBright ? gt(v('light'), 300) : lt(v('light'), 300), [call('be sleepy')],
+        [ifElse(pressed(2), [call('be loved')],
+          [ifElse(and(gt(v('distance'), 0), lt(v('distance'), 30)), [call('be happy')],
+            [ifElse(gt(sub(ard.millis(), v('last seen')), 20000), [call('be bored')], [call('be calm')])])])]))];
+  const make = (bug) => project([pet(bug), sleepy, loved, happy, bored, calm, eyes, wag], { variables: ['mood', 'distance', 'light'], hidden: ['last seen'] });
   write('robot-pet', 'project.sb3', make(false));
   write('robot-pet', 'fix-the-bug.sb3', make(true));
   card({
     number: 12, slug: 'robot-pet', kicker: 'Stage 1B · Robots with feelings', title: 'Robot Pet', session: 'Two sessions',
     objective: 'I can build a cardboard robot pet with moods: happy when I come near, loved when I pat it, sleepy in the dark and bored when I ignore it.',
     about: 'A pet is not a remote-control toy: it has <b>moods</b>, and its mood decides what it does. Your pet has a distance sensor (it sees you coming), a light sensor (it knows when it is night), a button on its head (a pat), a servo tail, two glowing eyes and a buzzer voice. The program keeps its mood as a number in a variable (on the board, variables hold numbers) and checks the senses in order of importance: night first, then a pat, then someone near, then how long it has been alone.',
-    learn: ['Moods as <b>states</b>: one variable holds a number for the mood now (0 calm, 1 sleepy, 2 loved, 3 happy, 4 bored)', 'Order matters: the first question that is true wins (night beats everything)', 'The <b>millis</b> block as a stopwatch: “alone for more than 20 seconds”', 'My Blocks with inputs: <b>eyes (brightness)</b> and <b>wag tail (times)</b>', 'Three sensors and three outputs on one board, running alone with Save to board'],
+    learn: ['Moods as <b>states</b>: one variable holds a number for the mood now (0 calm, 1 sleepy, 2 loved, 3 happy, 4 bored)', 'Order matters: the first question that is true wins (night beats everything)', 'The <b>millis</b> block as a stopwatch: “alone for more than 20 seconds”', 'A My Block for each mood (<b>be happy</b>, <b>be sleepy</b>…), and My Blocks with inputs: <b>eyes (brightness)</b>, <b>wag tail (times)</b>', 'Three sensors and three outputs on one board, running alone with Save to board'],
     applied: 'Robot pets and companion robots for children and older people, toys that react, social robots in hospitals.',
     realLife: 'Robot dogs sold as toys wag their tails, sleep and ask for attention, using the same idea: sensors, moods and rules.',
     funFact: 'A furry robot seal called Paro is used in some care homes: it purrs and moves when stroked, and it helps people feel calm.',

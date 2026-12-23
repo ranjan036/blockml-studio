@@ -198,37 +198,40 @@ const clearList = (list) => ({ op: 'data_deletealloflist', fields: { LIST: list 
     repeatUntil(gt(v('pressed'), 0), ...BUTTON.map((pin, i) => ifThen(pressedPin(pin), set('pressed', i + 1)))),
     call('flash %s', { colour: v('pressed') }),
     waitUntil(and(and(eq(ard.digitalRead(8), 1), eq(ard.digitalRead(9), 1)), and(eq(ard.digitalRead(10), 1), eq(ard.digitalRead(11), 1)))));
-  const game = (checkAll) => [flag, ...LED.map((p) => ard.setup(p, 'LED')), ...BUTTON.map((p) => ard.setup(p, 'input pull-up')), ard.setup(12, 'buzzer'),
-    clearList('sequence'), set('score', 0), ard.print('Simon Says! Watch, then copy.'), wait(1),
+  // The main loop is the flowchart; each box is a My Block.
+  const setupBoard = define('set up the board', [], ...LED.map((p) => ard.setup(p, 'LED')), ...BUTTON.map((p) => ard.setup(p, 'input pull-up')), ard.setup(12, 'buzzer'));
+  const playPattern = define('play the pattern', [], set('step', 1), repeat(listLength('sequence'), call('flash %s', { colour: item('sequence', v('step')) }), change('step', 1)));
+  const checkPlayer = (checkAll) => define('check the player', [], set('step', 1), set('right', 1),
+    repeatUntil(or(gt(v('step'), checkAll ? listLength('sequence') : 1), eq(v('right'), 0)),
+      call('wait for a press'),
+      ifThen(not(eq(v('pressed'), item('sequence', v('step')))), set('right', 0)),
+      change('step', 1)));
+  const game = [flag, call('set up the board'), clearList('sequence'), set('score', 0), ard.print('Simon Says! Watch, then copy.'), wait(1),
     forever(
       addTo('sequence', random(1, 4)),
-      set('step', 1), repeat(listLength('sequence'), call('flash %s', { colour: item('sequence', v('step')) }), change('step', 1)),
-      set('step', 1), set('right', 1),
-      repeatUntil(or(gt(v('step'), checkAll ? listLength('sequence') : 1), eq(v('right'), 0)),
-        call('wait for a press'),
-        ifThen(not(eq(v('pressed'), item('sequence', v('step')))), set('right', 0)),
-        change('step', 1)),
+      call('play the pattern'),
+      call('check the player'),
       ifElse(eq(v('right'), 1),
         [set('score', listLength('sequence')), ard.print(join2('Well done! Score: ', v('score'))), wait(0.6)],
         [ard.tone(12, 110), wait(1), ard.noTone(12), ard.print(join2('Game over. Score: ', v('score'))), clearList('sequence'), set('score', 0), wait(2)]))];
-  const make = (checkAll) => project([game(checkAll), flash, waitPress], { variables: ['score', 'step', 'pressed'], hidden: ['right'] });
+  const make = (checkAll) => project([game, setupBoard, playPattern, checkPlayer(checkAll), flash, waitPress], { variables: ['score', 'step', 'pressed'], hidden: ['right'] });
   write('simon-says', 'project.sb3', (() => { const p = make(true); p.list('sequence'); return p; })());
   write('simon-says', 'fix-the-bug.sb3', (() => { const p = make(false); p.list('sequence'); return p; })());
   cards.push({
     number: 3, slug: 'simon-says', kicker: 'Stage 2A · Programs that grow', title: 'Simon Says Memory Game', session: 'Two sessions',
     objective: 'I can plan a game on paper, then build it with My Blocks, a repeat and a list: four lights play a pattern that grows, and I copy it with four buttons.',
-    about: 'In Level 1 you built a traffic light: one fixed pattern. Simon Says is a pattern that <b>grows</b>: each round the board adds one random colour, plays the whole pattern, and you copy it with the buttons. One mistake and the game is over. It is a real arcade game, and it is too big to build without a plan, so you plan it first, as engineers do: a flowchart, then two My Blocks (<b>flash (colour)</b> and <b>wait for a press</b>), then the main loop.',
-    learn: ['Plan before you build: a flowchart of one round', 'A <b>list</b> remembers the pattern: add one random colour each round', 'A <b>repeat</b> plays every colour in the list, with a counter <b>step</b>', 'Two My Blocks keep the main loop short and readable', 'Comparing what you pressed with item <b>step</b> of the list'],
+    about: 'In Level 1 you built a traffic light: one fixed pattern. Simon Says is a pattern that <b>grows</b>: each round the board adds one random colour, plays the whole pattern, and you copy it with the buttons. One mistake and the game is over. It is a real arcade game, and it is too big to build without a plan, so you plan it first, as engineers do: a flowchart, then My Blocks (<b>flash (colour)</b>, <b>wait for a press</b>, <b>play the pattern</b>, <b>check the player</b>), then a short main loop that reads like the flowchart.',
+    learn: ['Plan before you build: a flowchart of one round', 'A <b>list</b> remembers the pattern: add one random colour each round', 'A <b>repeat</b> plays every colour in the list, with a counter <b>step</b>', 'My Blocks keep the main loop short: it reads like the flowchart', 'Comparing what you pressed with item <b>step</b> of the list'],
     applied: 'Memory games and toys, pattern locks, training games used by doctors for memory.',
     realLife: 'Simon was an electronic toy from 1978 with four coloured buttons; it became one of the best-selling toys of its time.',
     funFact: 'Most people can remember about 7 things in a row. Can you beat 7 in Simon Says?',
     kit: ['Arduino Uno + USB cable', 'Breadboard', '4 LEDs (red, green, blue, yellow) + 4 × 220 Ω', '4 push buttons', 'Buzzer', 'Jumper wires'],
     wiring: [['LEDs red, green, blue, yellow', 'long leg → 220 Ω →', 'pins 3, 4, 5, 6'], ['Buttons 1-4', 'one leg / other leg', 'pins 8, 9, 10, 11 / GND'], ['Buzzer', '+ / −', 'pin 12 / GND']],
     say: 'Hook: play Simon Says with your voice: I say a colour, you repeat; I say two, you repeat… How long before someone gets it wrong? Now let a board be Simon.',
-    steps: ['Plan first: draw the flowchart of one round (add a colour → play the list → check each press → right? next round : game over).', 'Open the project. With no board, it runs on the virtual board: press the green flag, watch the lights, then click the buttons on the panel in the same order.', 'Find the two My Blocks. Read <b>flash (colour)</b>: why four ifs?', 'Unplug USB and wire 4 LEDs, 4 buttons and the buzzer (each button to GND; the board\'s pull-up does the rest).', connect + ' Play! Then <b>Save to board</b> and play from a power bank.', 'Tournament: highest score in the class, and the score printed on the Serial Monitor as proof.'],
+    steps: ['Plan first: draw the flowchart of one round (add a colour → play the list → check each press → right? next round : game over).', 'Open the project. With no board, it runs on the virtual board: press the green flag, watch the lights, then click the buttons on the panel in the same order.', 'Find the My Blocks. Read <b>flash (colour)</b>: why four ifs? Then read the main loop: it is the flowchart.', 'Unplug USB and wire 4 LEDs, 4 buttons and the buzzer (each button to GND; the board\'s pull-up does the rest).', connect + ' Play! Then <b>Save to board</b> and play from a power bank.', 'Tournament: highest score in the class, and the score printed on the Serial Monitor as proof.'],
     bug: {
       symptom: 'You can press anything after the first colour and still win every round.',
-      hints: ['How many presses does the program check each round?', 'Read the <b>repeat until</b>: when does it stop?'],
+      hints: ['How many presses does the program check each round?', 'Read the <b>repeat until</b> in <b>check the player</b>: when does it stop?'],
       answer: 'The check stops when <b>step &gt; 1</b>, so only the first colour is checked. It should stop when <b>step &gt; length of sequence</b> (or at the first mistake).',
     },
     challenges: ['Speed up: make the flash shorter every 5 rounds.', 'A high score that stays even after a game over (a second variable).', 'Two-player mode: players take turns adding one colour each, with no random.'],
