@@ -12,13 +12,12 @@ import { v, op, bool } from './sb3.mjs';
 import { roboticsPage, roboticsIndexPage, unpluggedPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
 import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, waitUntil, eq, lt, gt, and, mul, join2 } from './blocks.mjs';
-import { ard, repeat, define, call, arg, arduinoProject, cppFor as cppForProject } from './arduino-blocks.mjs';
+import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
 const OUT = path.join('..', 'gui', 'static', 'lessons', 'stage-1a');
 
 const project = (scripts, opts) => arduinoProject(BASE, scripts, opts);
-const cppFor = (p) => cppForProject(p).code;
 const withExt = (p, id, file) => { p.useExtension(id, BASE + file); return p; };
 
 function write(slug, file, content) {
@@ -31,11 +30,10 @@ function write(slug, file, content) {
 const common = {
   first: 'Open the project. With no board connected, it runs on the <b>virtual board</b> (the Arduino panel): press the green flag and watch.',
   connect: 'Plug in the Arduino Uno and press <b>Connect Arduino board</b> (in the Arduino blocks). The first time on a board, press <b>Prepare board</b> when Studio asks (about 3 seconds).',
-  cpp: 'Press <b>Show Arduino C++</b>. Find your blocks in the code: what is in <code>setup()</code>, what is in <code>loop()</code>?',
 };
 const FOOTER = 'Part of CODE AI Level 1, Stage 1A (robotics), built with BlockML Studio. <a href="../">Stage 1A robotics</a> · <a href="../../">All lessons</a>';
 // AI and weather projects need the laptop: they can't be saved to the board, and their C++ has no AI.
-const LAPTOP_NOTE = (what) => `<section><h2>Why this one stays on the laptop</h2><p>The ${what} runs in BlockML Studio on the laptop; only the lights and motors are on the Arduino. So this project needs the USB cable: <b>Save to board</b> and the Arduino IDE can't take it (the Arduino has no camera, microphone or internet). Real products work the same way: a smart speaker's light is switched by a computer that listens.</p></section>`;
+const LAPTOP_NOTE = (what) => `<section><h2>Why this one stays on the laptop</h2><p>The ${what} runs in BlockML Studio on the laptop; only the lights and motors are on the Arduino. So this project needs the USB cable: <b>Save to board</b> can't take it (the Arduino has no camera, microphone or internet). Real products work the same way: a smart speaker's light is switched by a computer that listens.</p></section>`;
 
 const cards = [];
 const card = (c) => cards.push({ footer: FOOTER, ...c });
@@ -64,8 +62,7 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     kit: ['Arduino Uno + USB cable', 'Breadboard', '1 push button', '1 LED + 220 Ω resistor', 'Jumper wires'],
     wiring: [['Button', 'one leg', 'pin 2'], ['Button', 'the leg diagonally opposite', 'GND'], ['LED', 'long leg (+) → 220 Ω →', 'pin 8'], ['LED', 'short leg (−)', 'GND']],
     say: 'Hook: is a light switch an input or an output? And the bulb? Sort ten things in the room into “tells” and “does”.',
-    steps: [common.first + ' On the board panel, click the button card (<b>not pressed</b> → <b>pressed</b>): the LED comes on.', 'Watch the number under the button: <b>reads 1</b> when not pressed, <b>reads 0</b> when pressed. Why is it that way round? (The board pulls pin 2 up to 1; the button joins it to GND, 0.)', 'Unplug USB. Put the button across the middle gap of the breadboard, then wire it and the LED.', common.connect, 'Press the real button: the real LED lights.', 'Press <b>C</b> on the keyboard and count 5 presses. Find the <b>wait until</b> blocks: what would happen without the second one?', common.cpp + ' Find <code>INPUT_PULLUP</code>.', 'Exit question: name three machines at home that have buttons.'],
-    cpp: cppFor(p),
+    steps: [common.first + ' On the board panel, click the button card (<b>not pressed</b> → <b>pressed</b>): the LED comes on.', 'Watch the number under the button: <b>reads 1</b> when not pressed, <b>reads 0</b> when pressed. Why is it that way round? (The board pulls pin 2 up to 1; the button joins it to GND, 0.)', 'Unplug USB. Put the button across the middle gap of the breadboard, then wire it and the LED.', common.connect, 'Press the real button: the real LED lights.', 'Press <b>C</b> on the keyboard and count 5 presses. Find the <b>wait until</b> blocks: what would happen without the second one?', 'Exit question: name three machines at home that have buttons.'],
     bug: {
       symptom: 'The light is ON all the time, and goes OFF when you press the button.',
       hints: ['Look at the number under the button on the board panel: what does it read when pressed?', 'Which number does the <b>if</b> check?'],
@@ -101,8 +98,7 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     kit: ['Arduino Uno + USB cable', 'Breadboard', '1 RGB LED (common cathode: the longest leg goes to GND)', '3 × 220 Ω resistors', 'Jumper wires', 'A white paper cup or tissue to spread the light'],
     wiring: [['RGB LED', 'red leg → 220 Ω →', 'pin 9'], ['RGB LED', 'longest leg (−)', 'GND'], ['RGB LED', 'green leg → 220 Ω →', 'pin 10'], ['RGB LED', 'blue leg → 220 Ω →', 'pin 11']],
     say: 'Hook: shine a red and a green torch on the same spot of white paper (or show a photo): what colour do you see? Then predict: what will red + blue make?',
-    steps: [common.first + ' The three LEDs on the panel are the three colours inside the RGB LED.', 'Before you press, write down your guess for red + green, green + blue, red + blue.', 'Press R, G, B, O and space. Find the <b>colour red () green () blue ()</b> My Block: how does it work?', 'Unplug USB. Wire the RGB LED: longest leg to GND, the other three through resistors.', common.connect, 'Put a paper cup over the LED and watch the rainbow. Were your guesses right?', 'Make your own colour: change the numbers for orange (255, 60, 0) until it looks right to you.', common.cpp + ' The My Block became a <code>void</code> function.'],
-    cpp: cppFor(p),
+    steps: [common.first + ' The three LEDs on the panel are the three colours inside the RGB LED.', 'Before you press, write down your guess for red + green, green + blue, red + blue.', 'Press R, G, B, O and space. Find the <b>colour red () green () blue ()</b> My Block: how does it work?', 'Unplug USB. Wire the RGB LED: longest leg to GND, the other three through resistors.', common.connect, 'Put a paper cup over the LED and watch the rainbow. Were your guesses right?', 'Make your own colour: change the numbers for orange (255, 60, 0) until it looks right to you.'],
     bug: {
       symptom: 'When the LED says “yellow”, it shows purple.',
       hints: ['Which two lights make yellow?', 'Read the three numbers in the yellow colour block.'],
@@ -137,8 +133,7 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     kit: ['Arduino Uno + USB cable', 'Breadboard', 'Passive buzzer (open bottom, no sticker)', '1 push button', 'Jumper wires'],
     wiring: [['Buzzer', '+', 'pin 8'], ['Buzzer', '−', 'GND'], ['Button', 'one leg', 'pin 2'], ['Button', 'diagonal leg', 'GND']],
     say: 'Hook: put your fingers on your throat and hum a low note, then a high one. What changes? (Faster shaking = higher note.)',
-    steps: [common.first + ' It plays “Twinkle, Twinkle”. Find the notes in the script.', 'Play the keys A S D F G H J K: a piano! Which key is the highest note?', 'Unplug USB. Wire the buzzer and the button.', common.connect, 'Press the real button: ding-dong, a doorbell.', 'Compose: change the green flag melody into a tune you know (Happy Birthday starts C C D C F E).', common.cpp + ' Find <code>tone()</code> and <code>noTone()</code>.'],
-    cpp: cppFor(p),
+    steps: [common.first + ' It plays “Twinkle, Twinkle”. Find the notes in the script.', 'Play the keys A S D F G H J K: a piano! Which key is the highest note?', 'Unplug USB. Wire the buzzer and the button.', common.connect, 'Press the real button: ding-dong, a doorbell.', 'Compose: change the green flag melody into a tune you know (Happy Birthday starts C C D C F E).'],
     bug: {
       symptom: 'After you press G, the note never stops, even when you play other keys.',
       hints: ['Compare the G script with the A script, block by block.', 'Which block makes a tone stop?'],
@@ -172,8 +167,7 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     kit: ['Arduino Uno + USB cable', 'Breadboard', '1 potentiometer (10 kΩ)', '1 LED + 220 Ω resistor', 'Jumper wires'],
     wiring: [['Potentiometer', 'left leg', 'GND'], ['Potentiometer', 'middle leg', 'A0'], ['Potentiometer', 'right leg', '5V'], ['LED', 'long leg (+) → 220 Ω →', 'pin 9'], ['LED', 'short leg (−)', 'GND']],
     say: 'Hook: a light switch vs a fan regulator. Which one has only two answers? Which has many?',
-    steps: [common.first + ' Slide the potentiometer on the panel. Watch <b>knob</b> and <b>brightness</b> on the stage.', 'Fill in the table: knob 0 → brightness ?, knob 512 → ?, knob 1023 → ?', 'Unplug USB. Wire the knob (three legs) and the LED.', common.connect, 'Turn the real knob slowly. Watch the Serial Monitor.', common.cpp + ' Find <code>map(</code>.', 'Exit question: why can\'t we just send the knob number straight to the LED?'],
-    cpp: cppFor(p),
+    steps: [common.first + ' Slide the potentiometer on the panel. Watch <b>knob</b> and <b>brightness</b> on the stage.', 'Fill in the table: knob 0 → brightness ?, knob 512 → ?, knob 1023 → ?', 'Unplug USB. Wire the knob (three legs) and the LED.', common.connect, 'Turn the real knob slowly. Watch the Serial Monitor.', 'Exit question: why can\'t we just send the knob number straight to the LED?'],
     bug: {
       symptom: 'Turning the knob to the right makes the lamp darker, not brighter.',
       hints: ['Read the five numbers in the <b>map</b> block. Where does knob 0 go? Where does 1023 go?'],
@@ -207,8 +201,7 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     kit: ['Arduino Uno + USB cable', 'SG90 servo with a horn (arm)', '1 push button', 'Jumper wires', 'A small cardboard box, an ice-cream stick for the arm, glue or tape, markers'],
     wiring: [['Servo', 'brown / black', 'GND'], ['Servo', 'red', '5V'], ['Servo', 'orange / yellow', 'pin 9'], ['Button (in the hand)', 'one leg / diagonal leg', 'pin 2 / GND']],
     say: 'Hook: wave at your partner. Now do it like a robot: what exactly does your arm do, step by step? Write the steps.',
-    steps: [common.first + ' Click the button card on the panel (that is shaking hands): the servo waves.', 'Find the <b>wave () times</b> My Block. Change 45 and 135: a big wave? a small shy wave?', 'Build: decorate the box, tape the servo inside a hole in its side, stick the ice-cream-stick arm to the horn. Put the button where its hand is.', 'Unplug USB, wire the servo and the button.', common.connect, 'Shake its hand! Press H for a high five.', common.cpp],
-    cpp: cppFor(p),
+    steps: [common.first + ' Click the button card on the panel (that is shaking hands): the servo waves.', 'Find the <b>wave () times</b> My Block. Change 45 and 135: a big wave? a small shy wave?', 'Build: decorate the box, tape the servo inside a hole in its side, stick the ice-cream-stick arm to the horn. Put the button where its hand is.', 'Unplug USB, wire the servo and the button.', common.connect, 'Shake its hand! Press H for a high five.'],
     bug: {
       symptom: 'When you shake its hand, the arm only twitches a little instead of waving.',
       hints: ['Look inside the <b>wave () times</b> My Block.', 'How long does the servo have to get from 45° to 135°?'],
@@ -249,8 +242,7 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     kit: ['Arduino Uno + USB cable', 'Breadboard', '2 × SG90 servos', '2 red LEDs + 2 × 220 Ω', 'Jumper wires', 'Card, paper strips, glue, split pins, markers'],
     wiring: [['Eyebrow servo', 'signal (orange)', 'pin 9'], ['Mouth servo', 'signal (orange)', 'pin 10'], ['Both servos', 'red / brown', '5V / GND'], ['Left eye LED', '+ → 220 Ω →', 'pin 5'], ['Right eye LED', '+ → 220 Ω →', 'pin 6']],
     say: 'Hook: make a happy face, then an angry face. What did your eyebrows do? Your mouth? Now describe it in numbers.',
-    steps: [common.first + ' Press 1, 2, 3, 4 and watch the two servo dials and the eye LEDs.', 'Design a fifth mood (confused? excited?) on paper: brows ?, mouth ?, eyes ?. Add it on key 5.', 'Build the face: draw it on card, cut the eyebrow and the jaw, join them to the servo arms with paper strips (a lever).', 'Unplug USB, wire the two servos and the two eye LEDs.', common.connect, 'Act a short scene: your partner says a sentence, you press the mood that fits.', common.cpp],
-    cpp: cppFor(p),
+    steps: [common.first + ' Press 1, 2, 3, 4 and watch the two servo dials and the eye LEDs.', 'Design a fifth mood (confused? excited?) on paper: brows ?, mouth ?, eyes ?. Add it on key 5.', 'Build the face: draw it on card, cut the eyebrow and the jaw, join them to the servo arms with paper strips (a lever).', 'Unplug USB, wire the two servos and the two eye LEDs.', common.connect, 'Act a short scene: your partner says a sentence, you press the mood that fits.'],
     bug: {
       symptom: 'When you press 2 (angry), the eyebrows jump but the mouth never moves.',
       hints: ['Find the script for key 2. Which My Block does it use?', 'Which pin is the mouth servo on? Which pins does that block use?'],
@@ -289,8 +281,7 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     kit: ['Arduino Uno + USB cable', 'Breadboard', 'SG90 servo', '2 red LEDs + 2 × 220 Ω', 'Passive buzzer', '1 push button (the train sensor)', 'Jumper wires', 'Ice-cream sticks, a split pin or pencil for the pivot, card, glue, a toy train or car'],
     wiring: [['Servo', 'signal (orange)', 'pin 3'], ['Servo', 'red / brown', '5V / GND'], ['Left light', '+ → 220 Ω →', 'pin 5'], ['Right light', '+ → 220 Ω →', 'pin 6'], ['Buzzer', '+ / −', 'pin 8 / GND'], ['Button', 'one leg / diagonal leg', 'pin 2 / GND']],
     say: 'Hook: play “level crossing”: one child is the gate, two are the lights, one is the bell. The train comes; act it out. What must happen first? Why?',
-    steps: ['Draw the flowchart: train sensed → lights and bell → gate down → wait → gate up → lights off.', common.first + ' Click the button card (the train): watch the lights, listen for the bell, watch the servo dial come down.', 'Build the lever: the gate arm is a long ice-cream stick with a pivot near one end. A short card link joins the servo arm to the short end.', 'Measure: when the servo arm moves 1 cm, how far does the tip of the gate move? That is the lever\'s magic.', 'Unplug USB and wire everything.', common.connect, 'Run a toy train over the button.', common.cpp],
-    cpp: cppFor(p),
+    steps: ['Draw the flowchart: train sensed → lights and bell → gate down → wait → gate up → lights off.', common.first + ' Click the button card (the train): watch the lights, listen for the bell, watch the servo dial come down.', 'Build the lever: the gate arm is a long ice-cream stick with a pivot near one end. A short card link joins the servo arm to the short end.', 'Measure: when the servo arm moves 1 cm, how far does the tip of the gate move? That is the lever\'s magic.', 'Unplug USB and wire everything.', common.connect, 'Run a toy train over the button.'],
     bug: {
       symptom: 'The gate comes down BEFORE the lights and the bell warn anyone. A car could be trapped under it!',
       hints: ['Follow the script after <b>wait until</b>: what happens first?', 'In real life, what must people see and hear before the gate moves?'],
@@ -333,7 +324,6 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     wiring: [['Servo', 'brown / black', 'GND'], ['Servo', 'red', '5V'], ['Servo', 'orange / yellow', 'pin 9']],
     say: 'Hook: look out of the window. Sunny, cloudy or rain? Can it be cloudy and rainy at the same time? Can it rain with no clouds?',
     steps: ['Draw the dial with a protractor: mark 30° sunny, 90° cloudy, 150° rain.', common.first + ' Type your town (Rangia, Guwahati, Nalbari…). The servo dial points to today\'s weather.', 'Press 1, 2, 3 to test each position without waiting for the weather.', 'Unplug USB, wire the servo and fix the pointer to it, over your dial.', common.connect, 'Try towns far away: Cherrapunji, Delhi, London. Which one is raining?'],
-    cpp: null,
     extraSections: LAPTOP_NOTE('weather (from the internet)'),
     bug: {
       symptom: 'On a rainy day the dial points to “cloudy”, never to rain.',
@@ -374,7 +364,6 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     wiring: [['Lamp LED', 'long leg → 220 Ω →', 'pin 9'], ['Green LED', 'long leg → 220 Ω →', 'pin 8'], ['Both LEDs', 'short legs', 'GND']],
     say: 'Hook: give your partner a small smile, a medium one and a huge one. Guess each as a number out of 100. Now let the AI do it.',
     steps: [common.first + ' Allow the camera. Smile: watch the <b>smile</b> number and the lamp on the panel.', 'Find <b>smile × 2.55</b>. Why 2.55? (100 × 2.55 = 255, the brightest.)', 'Make the AI fail: cover your mouth, turn your head, dim the lights, show a photo of a smiling face.', 'Unplug USB and wire the two LEDs.', common.connect, 'Smile at the real lamp! Who in the class can light the green LED?'],
-    cpp: null,
     extraSections: LAPTOP_NOTE('face AI (on the camera)'),
     bug: {
       symptom: 'Even with your biggest smile, the lamp only gets a little bright.',
@@ -416,7 +405,6 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     wiring: [['White LED', 'long leg → 220 Ω →', 'pin 8'], ['White LED', 'short leg', 'GND']],
     say: 'Hook: who has seen a voice assistant? What does it do with your voice? Where do you think the words go?',
     steps: [common.first + ' Allow the microphone. The first time, the voice AI (40 MB) takes a moment to load.', 'Say “on”, “off”, “blink”. Watch the LED on the panel.', 'Find <b>listen only for words (on off blink)</b>. Why only three words?', 'Make it fail: whisper, shout, say “gone” or “long”, talk with music playing.', 'Unplug USB and wire the white LED.', common.connect, 'Control the real light with your voice.'],
-    cpp: null,
     extraSections: LAPTOP_NOTE('voice AI (on the microphone)'),
     bug: {
       symptom: 'After you say “blink”, the light keeps blinking for ever and won\'t switch off.',
@@ -458,7 +446,6 @@ const pressed = (pin) => eq(ard.digitalRead(pin), 0);
     wiring: [['Servo', 'brown / black', 'GND'], ['Servo', 'red', '5V'], ['Servo', 'orange / yellow', 'pin 9']],
     say: 'Hook: teacher says “hands up!” and “hands down!”. How would a computer know whose hand is up?',
     steps: [common.first + ' Allow the camera. Dots appear on your hand. Raise and lower it: watch <b>hand y</b> and the servo dial.', 'Where is the line between up and down? (y = 0, the middle of the picture.)', 'Make the AI fail: a fist, the back of your hand, a hand very close, two hands.', 'Unplug USB, wire the servo, tape the flag to its arm.', common.connect, 'Classroom game: the teacher asks yes/no questions; raise your hand for yes. Whose flag goes up?'],
-    cpp: null,
     extraSections: LAPTOP_NOTE('hand AI (on the camera)'),
     bug: {
       symptom: 'The flag goes up when your hand is DOWN, and comes down when your hand is up.',

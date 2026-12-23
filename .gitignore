@@ -10,5 +10,6 @@ debug.html
 
 # Student booklets (PDF) made by extensions/starters/build-booklets.mjs: local files only, not on the website.
 /booklets/
+/old-booklets/
 extensions/.venv-pi/
 __pycache__/

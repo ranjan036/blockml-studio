@@ -83,7 +83,9 @@ function courses() {
     ['Part 1: Games and coding', 'Five bigger games with variables, clones and messages, including the apple sorter you train yourself.', [game(2), game(5), game(6), game(7), game(8)]],
     ['Part 2: Train your own AI', 'Teach the computer with your own examples: objects, hand signs and your voice. Then a game where AI decides who to save.', [aiSession(9), aiSession(11), aiSession(8), aiSession(21)]],
     ['Part 3: Robotics', 'Sensors that notice the world, then your own two-wheel robot car: squares, dances, remote control, line following and avoiding obstacles. Last, AI drives the car and sorts apples with a servo arm.', strand('stage-1b')]);
-  const roboticsStart = beforeYouStart(roboticsIndex);
+  // Levels 1 and 2 are blocks only: no list item about C++ in their booklets.
+  const noCpp = (html) => html.replace(/<li>[\s\S]*?<\/li>/g, (li) => (/C\+\+/.test(li) ? '' : li));
+  const roboticsStart = noCpp(beforeYouStart(roboticsIndex));
   // Stage 2A: modules as the stage page lists them ("Stage 2A · Session 5 · Module 2: Project 1: Blink & Beat").
   const stageFromPage = (stage) => {
     const html = read(`${stage}/index.html`);
@@ -107,10 +109,10 @@ function courses() {
       blurb: 'Games, AI and robotics for one school year: make games, use AI that is already trained, and build your first circuits and moving machines.', lessons: stage1a, before: roboticsStart },
     { file: 'CODE-AI-Level-1-Stage-1B-Student-Booklet.pdf', name: 'Level 1 · Stage 1B: Robots that sense and move', kicker: 'CODE AI Level 1 (Explorer) · Stage 1B · Class 6',
       blurb: 'Bigger games, AI you train yourself, sensors, and your own robot car that drives by itself and obeys your hand signs.', lessons: stage1b, before: roboticsStart },
-    { file: 'CODE-AI-Level-2-Stage-2A-Student-Booklet.pdf', name: 'Level 2 · Stage 2A: From blocks to real code', kicker: 'CODE AI Level 2 (Creator) · Stage 2A · Class 7',
-      blurb: 'Arduino C++ behind every block, sensors for farms, health, homes and cars, chat and sentiment AI, and AI that controls real parts.', lessons: stage2a, before: beforeYouStart(advIndex) },
+    { file: 'CODE-AI-Level-2-Stage-2A-Student-Booklet.pdf', name: 'Level 2 · Stage 2A: Programs that solve problems', kicker: 'CODE AI Level 2 (Creator) · Stage 2A · Class 7',
+      blurb: 'Bigger block programs, sensors for farms, health, homes and cars, chat and sentiment AI, and AI that controls real parts.', lessons: stage2a, before: noCpp(beforeYouStart(advIndex)) },
     { file: 'CODE-AI-Level-2-Stage-2B-Student-Booklet.pdf', name: 'Level 2 · Stage 2B: Robots that decide', kicker: 'CODE AI Level 2 (Creator) · Stage 2B · Class 8',
-      blurb: 'State machines and timers, projects for safety, cities, health and rescue, the Mars Rover mission, AI that controls robots, and your own invention.', lessons: stage2b, before: beforeYouStart(advIndex) },
+      blurb: 'State machines and timers, projects for safety, cities, health and rescue, the Mars Rover mission, AI that controls robots, and your own invention.', lessons: stage2b, before: noCpp(beforeYouStart(advIndex)) },
     { file: 'CODE-AI-Level-3-Stage-3A-Student-Booklet.pdf', name: 'Level 3 · Stage 3A: Python and data', kicker: 'CODE AI Level 3 (Python Innovator) · Stage 3A · Class 9',
       blurb: 'Real Python from the first program to files, pandas tables and honest charts, the AI project cycle, and Arduino sensor data that Python studies.', lessons: stage3a,
       howTo: '<li>Your teacher gives you each program: it opens in the <b>BlockML Python Lab</b>, with its data. Press <b>Run</b>.</li><li>Your changes stay on your computer; <b>Save .py</b> takes a copy home. The data logger lessons open in BlockML Studio.</li><li>Every lesson\'s program is printed in this booklet: try it, change it, then do the challenges.</li>' },

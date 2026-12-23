@@ -107,7 +107,7 @@ export function indexPage(cards) {
 <section><div class="kicker" style="color:var(--navy)">Sessions 42–51</div><h2><a href="robotics/" style="color:inherit">Fundamental Robotics (Arduino)</a></h2><p class="small">Seven Arduino projects and the showcase, with a virtual board for home practice and the C++ behind every program.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 1 · Stage 1A (Class 5)</div><h2><a href="stage-1a/" style="color:inherit">Stage 1A robotics: my first circuits</a></h2><p class="small">Buttons, colours, music, knobs, servos and cardboard mechanisms, and AI from the games controlling real parts: 11 new projects plus four from Fundamental Robotics.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 1 · Stage 1B (Class 6)</div><h2><a href="stage-1b/" style="color:inherit">Stage 1B robotics: robots that sense and move</a></h2><p class="small">A soil alarm and a smart dustbin, then your own two-wheel robot car: squares, a dance, remote control, a line follower, an obstacle-avoiding car, and AI that drives and sorts. 10 new projects plus four from Fundamental Robotics.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 2 · Stage 2A (Class 7)</div><h2><a href="stage-2a/" style="color:inherit">Stage 2A: from blocks to real code</a></h2><p class="small">A 32-session year: Arduino C++ behind every block, AgriBot, Health Guard, Smart Home and Park Assist, chat and sentiment AI, a Mood Lamp, and a smart home you can talk to.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 2 · Stage 2A (Class 7)</div><h2><a href="stage-2a/" style="color:inherit">Stage 2A: programs that solve problems</a></h2><p class="small">A 32-session year: bigger block programs, AgriBot, Health Guard, Smart Home and Park Assist, chat and sentiment AI, a Mood Lamp, and a smart home you can talk to.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 2 · Stage 2B (Class 8)</div><h2><a href="stage-2b/" style="color:inherit">Stage 2B: robots that decide</a></h2><p class="small">State machines and timers, Sentinel, Clean City, Guide Bot, Rescue Alert and the Mars Rover mission, AI that controls robots (a hand-following camera, a voice-driven rover, a card-coded rover), and your own invention.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 3 · Stage 3A (Class 9)</div><h2><a href="stage-3a/" style="color:inherit">Stage 3A: Python and data</a></h2><p class="small">Real Python in the BlockML Python Lab: basics to files, pandas tables and honest charts, the AI project cycle with a model tested fairly, privacy, and an Arduino data logger whose readings Python studies. Ends with a data story from your own sensors.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Level 3 · Stage 3B (Class 10)</div><h2><a href="stage-3b/" style="color:inherit">Stage 3B: machine learning, honestly</a></h2><p class="small">Python's libraries, then machine learning with scikit-learn: classifiers, decision trees, a flood alarm's two kinds of mistake, overfitting, clustering, a spam filter and biased data. Then a model trained on your own labelled sensor data runs on the Arduino, tested in real rooms. Ends with your own ML project and its model card.</p></section>
@@ -414,9 +414,13 @@ const ADV_CODE = [
  * One session page (a Bridge session or a week).
  * s: a session from curriculum.json; project: its project (or null for the Bridge Module);
  * starter: {cpp} when there is a Studio project, else null; nav: {prev, next} [{id, label}].
+ * blocks: for the Level 2 copies (stage-2a/2b), which are blocks only: {home, fields, title, drop}:
+ * no C++ sections, the fields in blocks.fields replace the session's, and "All weeks" becomes home.
  */
-export function advancedSessionPage(s, project, starter, nav) {
-  const f = s.fields;
+export function advancedSessionPage(s, project, starter, nav, blocks = null) {
+  const f = blocks ? { ...s.fields, ...blocks.fields } : s.fields;
+  const keep = ([k]) => !blocks || !blocks.drop.includes(k);
+  const title = (blocks && blocks.title) || s.title;
   const t = (x) => esc(studioText(x));
   const box = (title, text) => (text ? `<h3>${title}</h3><p>${t(text)}</p>` : '');
   const kicker = project ? `Project ${project.number}: ${project.title} · ${project.sector} · Week ${s.number}` : `Bridge Module · Session ${s.number} (before Week 1)`;
@@ -424,13 +428,13 @@ export function advancedSessionPage(s, project, starter, nav) {
     ? `<div class="buttons"><a class="btn ai" data-project="project.sb3" target="_blank" rel="noopener">▶ Open in BlockML Studio</a></div>
 <p class="small">Runs on the <b>virtual board</b> without a board, or on your Arduino Uno: press <b>Connect Arduino board</b> (Chrome or Edge). Download: <a href="project.sb3" download="${s.id}.sb3">${s.id}.sb3</a></p>
 ${starter.note ? `<p class="say">${starter.note}</p>` : ''}
-<details><summary>The Arduino C++ behind these blocks</summary><pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:13px">${esc(starter.cpp)}</pre></details>`
-    : '<p class="small">No starter project for this session: build your own with the Arduino blocks (Add Extension → Arduino), or write the C++ in the Arduino IDE.</p>';
+${blocks ? '' : `<details><summary>The Arduino C++ behind these blocks</summary><pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:13px">${esc(starter.cpp)}</pre></details>`}`
+    : `<p class="small">No starter project for this session: build your own with the Arduino blocks (Add Extension → Arduino)${blocks ? '' : ', or write the C++ in the Arduino IDE'}.</p>`;
   const navLinks = [nav.prev ? `<a href="../${nav.prev.id}/">← ${esc(nav.prev.label)}</a>` : '', nav.next ? `<a href="../${nav.next.id}/">${esc(nav.next.label)} →</a>` : ''].filter(Boolean).join(' · ');
-  return `${HEAD(`${s.key}: ${s.title}`)}<body>
+  return `${HEAD(`${s.key}: ${title}`)}<body>
 <header><div class="wrap">
 <div class="kicker">${esc(kicker)}</div>
-<h1>${esc(s.key)}: ${t(s.title)}</h1>
+<h1>${esc(s.key)}: ${t(title)}</h1>
 <p class="objective">${t(f.build)}</p>
 </div></header>
 <main>
@@ -439,12 +443,12 @@ ${starter.note ? `<p class="say">${starter.note}</p>` : ''}
 <div><h2>Components</h2><p>${t(f.components)}</p></div>
 <div><h2>Circuit (wire it first)</h2><p>${t(f.circuit)}</p><p class="small">Unplug USB before changing wires. Every LED gets a 220 Ω resistor.</p></div>
 </section>
-<section>${ADV_FIELDS.map(([k, title]) => box(title, f[k])).join('')}</section>
+<section>${ADV_FIELDS.filter(keep).map(([k, title]) => box(blocks && k === 'stage1' ? 'Build it in blocks' : title, f[k])).join('')}</section>
 ${ADV_CONCEPTS.some(([k]) => f[k]) ? `<section><h2>What you just discovered</h2>${ADV_CONCEPTS.map(([k, title]) => box(title, f[k])).join('')}</section>` : ''}
-<section><h2>Coding</h2>${ADV_CODE.map(([k, title]) => box(title, f[k])).join('')}</section>
+<section><h2>Coding</h2>${ADV_CODE.filter(keep).map(([k, title]) => box(blocks && k === 'codeIt' ? 'Build it' : title, f[k])).join('')}</section>
 ${f.debugging ? `<section><h2>If it doesn't work…</h2><p>${t(f.debugging)}</p></section>` : ''}
 <section>${box('Skills you just levelled up', f.skills)}${box('Take-home challenge (optional)', f.takeHome)}${box('Build log entry (never graded)', f.buildLog)}<p class="say"><b>Show your family:</b> ${t(f.showFamily)}</p></section>
-<p class="small">${navLinks}${navLinks ? ' · ' : ''}<a href="../">All weeks</a> · Teachers: reference code and teaching notes on the <a href="/lessons/teacher/#project-${project ? project.number : 0}">teacher page</a> (password).</p>
+<p class="small">${navLinks}${navLinks ? ' · ' : ''}<a href="../">${blocks ? esc(blocks.home) : 'All weeks'}</a> · Teachers: reference code and teaching notes on the <a href="/lessons/teacher/#project-${project ? project.number : 0}">teacher page</a> (password).</p>
 </main>${OPEN_SCRIPT.replace("'../../editor", "'../../../editor")}</body></html>`;
 }
 

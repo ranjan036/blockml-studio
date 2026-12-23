@@ -3,9 +3,10 @@
 // (Weeks 18-36), AI 6, 19 and 20, plus three new lessons where AI controls a robot, each also
 // teaching one Stage 2B coding idea:
 //   Hand-Follow Camera   hand AI → two servos; map + proportional smoothing (gain)
-//   Voice-Driven Rover   voice AI → the car; a state machine with millis() safety timers
-//   Card-Coded Rover     AprilTag cards → a list (array) the rover records, then runs
-// All three need the laptop (the AI is in Studio), so they have no C++ section.
+//   Voice-Driven Rover   voice AI → the car; a state machine with millis safety timers
+//   Card-Coded Rover     AprilTag cards → a list the rover records, then runs
+// All three need the laptop (the AI is in Studio). Level 2 is blocks only: the weeks link to the
+// blocks-only copies that build-advanced.mjs writes next to this page (stage-2b/<week>/).
 // The car uses the Stage 1B / Intermediate Week 16-17 wiring.
 //
 // Extension URLs point at the production site by default; set STARTER_BASE to test locally.
@@ -34,7 +35,7 @@ const lengthOf = (list) => op('data_lengthoflist', {}, { LIST: list });
 const clearList = (list) => ({ op: 'data_deletealloflist', fields: { LIST: list } });
 
 const FOOTER = 'Part of CODE AI Level 2, Stage 2B, built with BlockML Studio. <a href="../">Stage 2B</a> · <a href="../../">All lessons</a>';
-const LAPTOP_NOTE = (what) => `<section><h2>Why this one stays on the laptop</h2><p>The ${what} runs in BlockML Studio on the laptop; only the motors, servos and lights are on the Arduino. So this project needs the USB cable: <b>Save to board</b> and the Arduino IDE can't take it. For the car, use a long USB cable, drive slowly, and test first with the wheels lifted off the table.</p></section>`;
+const LAPTOP_NOTE = (what) => `<section><h2>Why this one stays on the laptop</h2><p>The ${what} runs in BlockML Studio on the laptop; only the motors, servos and lights are on the Arduino. So this project needs the USB cable: <b>Save to board</b> can't take it. For the car, use a long USB cable, drive slowly, and test first with the wheels lifted off the table.</p></section>`;
 const connect = 'Plug in the Arduino Uno and press <b>Connect Arduino board</b>. The first time on a board, press <b>Prepare board</b> when Studio asks.';
 const cards = [];
 
@@ -138,8 +139,8 @@ const carKit = ['Your robot car from Stage 1B or Week 17 (2 motors, L298N, batte
   cards.push({
     number: 2, slug: 'voice-rover', kicker: 'Stage 2B · AI controls a robot', title: 'Voice-Driven Rover', session: 'Two sessions',
     objective: 'I can drive my robot car by voice, safely: a state machine with timers stops it if the AI mishears or nobody speaks.',
-    about: 'Say <b>forward</b>, <b>back</b>, <b>left</b>, <b>right</b> or <b>stop</b> and the car obeys. But a voice AI can mishear “stop” in a noisy classroom, so the car must be safe on its own. The program is a <b>state machine</b>: the car is always in one state (stopped, forward, back, left, right). A word changes the state and starts a timer with <b>millis()</b>. Every state has a time limit: a turn lasts 0.35 s, going back 1 s, and forward stops by itself after 3 s without a new word. The distance sensor brakes in front of anything, whatever was said.',
-    learn: ['A <b>state machine</b>: one state at a time, words are the events that change it (Sentinel, Week 19, did the same with a keypad)', '<b>millis()</b> timers: time = millis − since; no wait blocks, so the car keeps listening', 'Layers of safety: a timeout, an obstacle brake, and stop as the default', 'Speech recognition with a short word list is more reliable than any words', 'Testing safety: what if the AI hears nothing? the wrong word?'],
+    about: 'Say <b>forward</b>, <b>back</b>, <b>left</b>, <b>right</b> or <b>stop</b> and the car obeys. But a voice AI can mishear “stop” in a noisy classroom, so the car must be safe on its own. The program is a <b>state machine</b>: the car is always in one state (stopped, forward, back, left, right). A word changes the state and starts a timer with the <b>millis</b> block. Every state has a time limit: a turn lasts 0.35 s, going back 1 s, and forward stops by itself after 3 s without a new word. The distance sensor brakes in front of anything, whatever was said.',
+    learn: ['A <b>state machine</b>: one state at a time, words are the events that change it (Sentinel, Week 19, did the same with a keypad)', '<b>millis</b> timers: time = millis − since; no wait blocks, so the car keeps listening', 'Layers of safety: a timeout, an obstacle brake, and stop as the default', 'Speech recognition with a short word list is more reliable than any words', 'Testing safety: what if the AI hears nothing? the wrong word?'],
     applied: 'Voice control in cars and wheelchairs; any machine people control must be safe when the command is lost.',
     realLife: 'Trains have a “dead man\'s switch”: if the driver stops pressing it, the train brakes by itself. Our 3-second timeout is the same idea.',
     funFact: 'The voice AI here runs on the laptop with no internet: it knows only the five words you give it, which makes it far more accurate.',
@@ -209,8 +210,8 @@ const carKit = ['Your robot car from Stage 1B or Week 17 (2 motors, L298N, batte
   cards.push({
     number: 3, slug: 'card-coded-rover', kicker: 'Stage 2B · AI controls a robot', title: 'Card-Coded Rover', session: 'Two sessions',
     objective: 'I can program a rover by showing it cards: the camera reads each AprilTag, the steps go into a list, and the rover runs the list.',
-    about: 'In Stage 1A you were the robot and followed command cards. Now the robot reads the cards itself. Hold an AprilTag card up to the camera: tag 1 means forward, 2 left, 3 right, 4 back. Each card is added to a <b>list</b> called <b>program</b> (an <b>array</b> in C++). Card 5 runs the program step by step; card 6 clears it. The rover waits until each card is taken away before it reads the next one, so one card is one step.',
-    learn: ['A <b>list</b> (array): add items, count them (length), read item number i', 'Loop over a list: repeat length times, step = 1, 2, 3…', 'A My Block with an input: <b>do step (card)</b>', 'Fiducial markers: AprilTags are built to be read quickly and reliably by cameras', 'Waiting for an event to end (card gone) so it counts once'],
+    about: 'In Stage 1A you were the robot and followed command cards. Now the robot reads the cards itself. Hold an AprilTag card up to the camera: tag 1 means forward, 2 left, 3 right, 4 back. Each card is added to a <b>list</b> called <b>program</b>. Card 5 runs the program step by step; card 6 clears it. The rover waits until each card is taken away before it reads the next one, so one card is one step.',
+    learn: ['A <b>list</b>: add items, count them (length), read item number i', 'Loop over a list: repeat length times, step = 1, 2, 3…', 'A My Block with an input: <b>do step (card)</b>', 'Fiducial markers: AprilTags are built to be read quickly and reliably by cameras', 'Waiting for an event to end (card gone) so it counts once'],
     applied: 'Warehouse robots read markers on the floor; drones land on marker pads; museum guides react to marker cards.',
     realLife: 'Some warehouse robots drive over a grid of floor stickers, reading each one to know exactly where they are.',
     funFact: 'AprilTags were invented at the University of Michigan for robots; they still read correctly when the card is tilted or far away.',
@@ -241,7 +242,7 @@ const carKit = ['Your robot car from Stage 1B or Week 17 (2 motors, L298N, batte
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
 // ---- The Stage 2B plan -------------------------------------------------------------------
-const adv = (w, title, sessions = 1) => ({ href: `../advanced/${w}/`, title, sessions });
+const adv = (w, title, sessions = 1) => ({ href: `${w}/`, title, sessions });
 const ai = (d, title) => ({ href: `../ai/${d}/`, title });
 const own = (slug, sessions = 1) => ({ href: `${slug}/`, title: cards.find((c) => c.slug === slug).title, sessions });
 const MODULES = [
@@ -267,7 +268,7 @@ for (const [i, [name, about, lessons]] of MODULES.entries()) {
 }
 if (n !== 30) throw new Error(`Stage 2B plan has ${n} sessions, expected 30 (+2 for catch-up and the Level 2 check)`);
 const intro = `<section><h2>Stage 2B: 32 sessions, one school year</h2>
-<p>The second half of Level 2: state machines, timers with millis(), map and arrays, in projects for safety, cities, health and rescue, the Mars Rover mission, and new lessons where <b>AI controls a robot</b>. It ends with your own invention and the Level 2 certificate.</p>
+<p>The second half of Level 2: state machines, timers with the millis block, map and lists, in projects for safety, cities, health and rescue, the Mars Rover mission, and new lessons where <b>AI controls a robot</b>. It ends with your own invention and the Level 2 certificate.</p>
 <ul><li><b>Sessions 1–30:</b> the lessons below, in order.</li><li><b>Plus one catch-up session</b> after the Mars Rover (portfolio, unfinished builds).</li><li><b>Plus the Level 2 check</b> (practical: build and explain a small project) before the final showcase.</li></ul>
 <p class="small">The car lessons use the robot car from Stage 1B or Week 17. Lessons keep their Intermediate Robotics week numbers. No board? Every project runs on the virtual board and the virtual car. Unplug USB before changing wires; lift the car for the first test of every program.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {

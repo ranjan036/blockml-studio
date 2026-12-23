@@ -173,19 +173,24 @@ try {
   check('smart home bug: …but the light mode stays on', (await stageVar('light mode')) === 'on', await stageVar('light mode'));
   await stop();
 
-  // The Stage 2A plan: 28 entries (Week 16 shares a session), sessions 1-29, links to Intermediate and AI lessons.
+  // The Stage 2A plan: 28 entries (Week 16 shares a session), sessions 1-29, links to the blocks-only
+// copies of the Intermediate weeks (Level 2 is blocks only) and to the AI lessons.
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-2a/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
   const kickers = await js(`return [...document.querySelectorAll('main section .kicker')].map(k => k.textContent)`);
-  check('index: 28 lessons in 29 sessions (19 Intermediate, AI 12-18, two new)', links.length === 28 && links.filter((h) => h.startsWith('../advanced/')).length === 19 && links.filter((h) => h.startsWith('../ai/')).length === 7 && /Sessions 27–29/.test(kickers.at(-1)), links.join(' '));
+  check('index: 28 lessons in 29 sessions (19 blocks-only weeks, AI 12-18, two new)', links.length === 28 && links.filter((h) => /^(week|bridge)-\d+\/$/.test(h)).length === 19 && links.filter((h) => h.startsWith('../ai/')).length === 7 && /Sessions 27–29/.test(kickers.at(-1)), links.join(' '));
   for (const h of links) {
     const ok = await js(`return fetch(new URL(${JSON.stringify(h)}, location.href)).then(r => r.ok)`);
     if (!ok) check(`index link works: ${h}`, false);
+    if (/^(week|bridge)-/.test(h)) {
+      const text = await js(`return fetch(new URL(${JSON.stringify(h)}, location.href)).then(r => r.text())`);
+      if (/C\+\+|Arduino IDE|digitalWrite|millis\(\)/.test(text)) check(`blocks only, no C++: ${h}`, false);
+    }
   }
   check('index: every link opens a lesson', true);
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/` });
-  await until('lessons index', `return document.body.innerText.includes('Stage 2A: from blocks to real code')`);
+  await until('lessons index', `return document.body.innerText.includes('Stage 2A: programs that solve problems')`);
   check('the lessons page links to Stage 2A', true);
 } catch (err) {
   check('test ran to the end', false, err.message);

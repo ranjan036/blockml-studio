@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { v } from './sb3.mjs';
 import { advancedSessionPage, advancedIndexPage } from './lesson-pages.mjs';
+import { STAGE_WEEKS, CPP_FIELDS, BLOCKS_FIELDS, BLOCKS_TITLES } from './level2-blocks.mjs';
 import { flag, forever, ifThen, ifElse, set, change, wait, waitUntil, eq, lt, gt, and, or, not, sub, add, mul, div, join2, random, round, addTo } from './blocks.mjs';
 import { op } from './sb3.mjs';
 import { ard, repeat, define, defineFast, call, arg, arduinoProject, cppFor } from './arduino-blocks.mjs';
@@ -343,6 +344,24 @@ sessions.forEach((s, i) => {
   const nav = { prev: sessions[i - 1] && { id: sessions[i - 1].id, label: label(sessions[i - 1]) }, next: sessions[i + 1] && { id: sessions[i + 1].id, label: label(sessions[i + 1]) } };
   write(s.id, 'index.html', advancedSessionPage(s, project, starter, nav));
 });
+
+// Level 2 is blocks only: Stage 2A and 2B get blocks-only copies of their weeks, next to the stage page.
+for (const [stage, ids] of Object.entries(STAGE_WEEKS)) {
+  const home = stage === 'stage-2a' ? 'Stage 2A' : 'Stage 2B';
+  ids.forEach((id, i) => {
+    const s = sessions.find((x) => x.id === id);
+    if (!s) throw new Error(`${stage}: no session ${id}`);
+    const near = (x) => x && { id: x, label: label(sessions.find((y) => y.id === x)) };
+    const dir = path.join(OUT, '..', stage, id);
+    fs.mkdirSync(dir, { recursive: true });
+    if (STARTERS[id]) fs.copyFileSync(path.join(OUT, id, 'project.sb3'), path.join(dir, 'project.sb3'));
+    const project = curriculum.projects.find((p) => p.number === s.project) || null;
+    const page = advancedSessionPage(s, project, STARTERS[id] ? { note: NOTES[id] } : null, { prev: near(ids[i - 1]), next: near(ids[i + 1]) },
+      { home, fields: BLOCKS_FIELDS[id] || {}, title: BLOCKS_TITLES[id], drop: CPP_FIELDS });
+    fs.writeFileSync(path.join(dir, 'index.html'), page);
+  });
+  console.log(`${stage}: ${ids.length} blocks-only week pages`);
+}
 fs.writeFileSync(path.join(OUT, 'index.html'), advancedIndexPage(curriculum, (id) => !!STARTERS[id]));
 if (unsupported.length) throw new Error(`blocks with no Arduino version in: ${unsupported.join('; ')}`);
 console.log(`advanced: ${sessions.length} session pages, ${starters} starter projects`);

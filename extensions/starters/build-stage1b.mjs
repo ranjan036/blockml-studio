@@ -17,13 +17,12 @@ import { v, op, bool } from './sb3.mjs';
 import { roboticsPage, roboticsIndexPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
 import { flag, forever, ifThen, ifElse, set, change, say, wait, waitUntil, eq, lt, gt, and, or, not, keyPressed, join2, img } from './blocks.mjs';
-import { ard, repeat, define, call, arg, arduinoProject, cppFor as cppForProject } from './arduino-blocks.mjs';
+import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
 const OUT = path.join('..', 'gui', 'static', 'lessons', 'stage-1b');
 
 const project = (scripts, opts) => arduinoProject(BASE, scripts, opts);
-const cppFor = (p) => cppForProject(p).code;
 const withExt = (p, id, file) => { p.useExtension(id, BASE + file); return p; };
 
 function write(slug, file, content) {
@@ -37,11 +36,10 @@ const common = {
   first: 'Open the project. With no board connected, it runs on the <b>virtual board</b> (the Arduino panel): press the green flag and watch.',
   car: 'Open the project. The <b>virtual car</b> is on the stage (motor A = left wheel, motor B = right wheel): press the green flag and watch it drive.',
   connect: 'Plug in the Arduino Uno and press <b>Connect Arduino board</b> (in the Arduino blocks). The first time on a board, press <b>Prepare board</b> when Studio asks (about 3 seconds).',
-  cpp: 'Press <b>Show Arduino C++</b>. Find your blocks in the code: what is in <code>setup()</code>, what is in <code>loop()</code>?',
   save: 'Press <b>Save to board</b>, unplug the USB cable and switch on the car\'s battery: it drives on its own.',
 };
 const FOOTER = 'Part of CODE AI Level 1, Stage 1B (robotics), built with BlockML Studio. <a href="../">Stage 1B robotics</a> · <a href="../../">All lessons</a>';
-const LAPTOP_NOTE = (what) => `<section><h2>Why this one stays on the laptop</h2><p>The ${what} runs in BlockML Studio on the laptop; only the motors, lights and servo are on the Arduino. So this project needs the USB cable: <b>Save to board</b> and the Arduino IDE can't take it. For a car, use a long USB cable and drive slowly, or lift the car on a box so the wheels spin in the air.</p></section>`;
+const LAPTOP_NOTE = (what) => `<section><h2>Why this one stays on the laptop</h2><p>The ${what} runs in BlockML Studio on the laptop; only the motors, lights and servo are on the Arduino. So this project needs the USB cable: <b>Save to board</b> can't take it. For a car, use a long USB cable and drive slowly, or lift the car on a box so the wheels spin in the air.</p></section>`;
 
 const cards = [];
 const card = (c) => cards.push({ footer: FOOTER, ...c });
@@ -84,8 +82,7 @@ const stopCar = call(STOP);
     kit: ['Arduino Uno + USB cable', 'Breadboard', 'Soil-moisture sensor (with its small board)', 'Red and green LEDs + 2 × 220 Ω', 'Passive buzzer', 'Jumper wires', 'A pot of soil and a cup of water'],
     wiring: [['Soil sensor', 'VCC / GND', '5V / GND'], ['Soil sensor', 'AO (analog out)', 'A0'], ['Red LED', '+ → 220 Ω →', 'pin 5'], ['Green LED', '+ → 220 Ω →', 'pin 6'], ['Buzzer', '+ / −', 'pin 8 / GND']],
     say: 'Hook: how do you know when a plant needs water? Push a finger into the soil. Today a sensor does the same.',
-    steps: [common.first + ' Move the soil-moisture slider from dry to wet and watch the lights.', 'Unplug USB and wire the sensor, the LEDs and the buzzer.', common.connect, 'Measure: sensor in the air, in dry soil, in wet soil, in a cup of water. Write the four numbers.', 'Choose your threshold between “dry soil” and “wet soil” and change 300.', common.cpp, common.save.replace('car\'s battery', 'power bank') + ' Leave it in a pot in the classroom.'],
-    cpp: cppFor(p),
+    steps: [common.first + ' Move the soil-moisture slider from dry to wet and watch the lights.', 'Unplug USB and wire the sensor, the LEDs and the buzzer.', common.connect, 'Measure: sensor in the air, in dry soil, in wet soil, in a cup of water. Write the four numbers.', 'Choose your threshold between “dry soil” and “wet soil” and change 300.', common.save.replace('car\'s battery', 'power bank') + ' Leave it in a pot in the classroom.'],
     bug: {
       symptom: 'The plant cries “Water me!” when the soil is wet, and is happy when it is dry.',
       hints: ['Slide the sensor to wet: does the number go up or down?', 'Read the comparison in the <b>if</b>.'],
@@ -126,8 +123,7 @@ const stopCar = call(STOP);
     kit: ['Arduino Uno + USB cable', 'Breadboard', 'HC-SR04 ultrasonic sensor', 'SG90 servo', 'Red LED + 220 Ω', '1 push button', 'Jumper wires', 'A small box with a card lid, tape, an ice-cream stick to lift the lid'],
     wiring: [['HC-SR04', 'Trig / Echo', 'pin 7 / pin 8'], ['HC-SR04', 'VCC / GND', '5V / GND'], ['Servo (lid)', 'signal (orange)', 'pin 3'], ['Red LED', '+ → 220 Ω →', 'pin 5'], ['Button (empty)', 'one leg / diagonal leg', 'pin 2 / GND']],
     say: 'Hook: why do hospitals use bins you open with your foot? Today we make one you don\'t touch at all.',
-    steps: ['Draw the flowchart: hand near? → open, count, wait for the hand to go → close. Full? → red light, stay shut.', common.first + ' Slide the distance below 15 cm, then back above 25: open, count, close.', 'Do it 10 times: the red “full” light comes on. Click the button card to empty the bin.', 'Build: tape the servo to the box so its arm lifts the lid; put the sensor at the front, looking up or out.', 'Unplug USB and wire everything.', common.connect, common.cpp, common.save.replace('car\'s battery', 'power bank')],
-    cpp: cppFor(p),
+    steps: ['Draw the flowchart: hand near? → open, count, wait for the hand to go → close. Full? → red light, stay shut.', common.first + ' Slide the distance below 15 cm, then back above 25: open, count, close.', 'Do it 10 times: the red “full” light comes on. Click the button card to empty the bin.', 'Build: tape the servo to the box so its arm lifts the lid; put the sensor at the front, looking up or out.', 'Unplug USB and wire everything.', common.connect, common.save.replace('car\'s battery', 'power bank')],
     bug: {
       symptom: 'If you keep your hand over the bin, it counts 5 or 6 uses instead of one, and the lid flaps.',
       hints: ['After the lid opens and the bin waits 2 seconds, what happens if your hand is still there?', 'What should the bin wait for before closing?'],
@@ -162,8 +158,7 @@ const stopCar = call(STOP);
     kit: ['Arduino Uno + USB cable', 'L298N motor driver', '1 TT gear motor (with a wheel or a paper flag on it)', 'Battery pack with a switch', '1 potentiometer', '1 push button', 'Jumper wires'],
     wiring: [['L298N', 'ENA / IN1 / IN2', 'pin 11 / 6 / 7'], ['L298N', 'OUT1 / OUT2', 'motor wires'], ['L298N', '12V / GND', 'battery + / battery − and Arduino GND'], ['Potentiometer', 'left / middle / right', 'GND / A1 / 5V'], ['Button (reverse)', 'one leg / diagonal leg', 'pin 2 / GND']],
     say: 'Hook: can an Arduino pin light an LED? Yes. Can it spin a motor? Try to guess, then find out why not.',
-    steps: [common.first + ' Turn the potentiometer slider: the motor card shows forward and the speed bar. Click and hold the button card: backward.', 'Find the speed where a real motor starts turning: guess first (Stage 1B kits usually start between 60 and 90).', 'Unplug USB and the battery. Wire the driver, the motor, the battery, the knob and the button. <b>Teacher checks before the battery goes on.</b>', common.connect, 'Switch the battery on. Turn the knob slowly: at what speed does the wheel start? Write it down: it is your car\'s <b>stall speed</b>.', common.cpp, common.save.replace(', switch on the car\'s battery: it drives on its own', ': the knob and the button still work, with no laptop')],
-    cpp: cppFor(p),
+    steps: [common.first + ' Turn the potentiometer slider: the motor card shows forward and the speed bar. Click and hold the button card: backward.', 'Find the speed where a real motor starts turning: guess first (Stage 1B kits usually start between 60 and 90).', 'Unplug USB and the battery. Wire the driver, the motor, the battery, the knob and the button. <b>Teacher checks before the battery goes on.</b>', common.connect, 'Switch the battery on. Turn the knob slowly: at what speed does the wheel start? Write it down: it is your car\'s <b>stall speed</b>.', common.save.replace(', switch on the car\'s battery: it drives on its own', ': the knob and the button still work, with no laptop')],
     bug: {
       symptom: 'Even with the knob turned all the way, the motor only hums and turns very slowly.',
       hints: ['Watch <b>speed</b> on the stage with the knob at full: what is the biggest number?', 'What is the biggest speed a motor can be given?'],
@@ -193,8 +188,7 @@ const stopCar = call(STOP);
     kit: carKit,
     wiring: carWiring,
     say: 'Hook: one child is the car. Two children hold its hands as “wheels”. How do they make it turn left without a steering wheel?',
-    steps: ['Session 1: build the chassis. Motors on, wheels on, castor on, battery pack and driver on top, Arduino on top of that.', 'Wire the driver to the motors, the battery and the Arduino (as in Motor & Driver, now with two motors). Teacher checks.', common.car + ' It drives a square on the stage.', common.connect, 'Session 2: lift the car (wheels in the air), press the green flag: do both wheels turn forward together? If one turns backward, swap its two motor wires.', 'Put it on the floor. Does it make a square? Change the turn wait (0.3 on the virtual car) until the corners are 90° for <b>your</b> car: a real car is different.', common.cpp, common.save],
-    cpp: cppFor(p),
+    steps: ['Session 1: build the chassis. Motors on, wheels on, castor on, battery pack and driver on top, Arduino on top of that.', 'Wire the driver to the motors, the battery and the Arduino (as in Motor & Driver, now with two motors). Teacher checks.', common.car + ' It drives a square on the stage.', common.connect, 'Session 2: lift the car (wheels in the air), press the green flag: do both wheels turn forward together? If one turns backward, swap its two motor wires.', 'Put it on the floor. Does it make a square? Change the turn wait (0.3 on the virtual car) until the corners are 90° for <b>your</b> car: a real car is different.', common.save],
     bug: {
       symptom: 'The car drives in a long straight line and never turns.',
       hints: ['Read what both motors do in the second part of the repeat.', 'How do the wheels move for a turn on the spot?'],
@@ -231,7 +225,6 @@ const stopCar = call(STOP);
     wiring: [...carWiring, ['LED', '+ → 220 Ω →', 'pin 12']],
     say: 'Hook: teach your partner a 4-step dance using only the words forward, back, left, right. That list is a program.',
     steps: [common.car + ' It dances on the stage.', 'Find the four move My Blocks. Which numbers make a spin left?', 'Plan your own dance on paper: 6–10 moves and their seconds.', 'Build it from the My Blocks. Test on the stage first.', common.connect, 'Lift the car to test, then dance on the floor. Add music on a phone next to it!', common.save],
-    cpp: cppFor(p),
     bug: {
       symptom: 'At the end of the dance the car does not stop: it spins away and crashes.',
       hints: ['What is the last move of the dance? What do the motors do after it?', 'Which My Block ends a dance?'],
@@ -264,7 +257,6 @@ const stopCar = call(STOP);
     wiring: carWiring,
     say: 'Hook: obstacle course in the classroom (books and bags). Who can drive the car through it?',
     steps: [common.car + ' Click the stage, then drive the virtual car with the arrow keys.', 'Let go of all keys: it stops. Find the block that makes that happen.', common.connect, 'With a long USB cable, drive the real car slowly through the obstacle course.', 'Race: who gets through fastest without touching anything?'],
-    cpp: null,
     extraSections: LAPTOP_NOTE('keyboard (the arrow keys)'),
     bug: {
       symptom: 'When you let go of the keys, the car keeps driving and crashes into the wall.',
@@ -296,8 +288,7 @@ const stopCar = call(STOP);
     kit: [...carKit, '1 IR line sensor module (with an AO pin)', 'Black electrical tape and a white chart paper or floor'],
     wiring: [...carWiring, ['IR line sensor', 'VCC / GND / AO', '5V / GND / A0'], ['IR line sensor', 'where', 'front of the car, 5–10 mm above the floor']],
     say: 'Hook: walk along a line on the floor with your eyes on your feet: when you step off, which way do you step back?',
-    steps: [common.car + ' It follows the oval track drawn on the stage. Watch the <b>line</b> number.', 'Drag the car off the line and let go: does it find the line again?', 'Make the track: a big oval of black tape on white chart paper (bends gentle, tape 2 cm wide).', 'Fit the sensor at the front, close to the floor. Wire it.', common.connect, 'Measure: sensor over white, sensor over black. Choose a threshold between them and change 500.', 'Put the car on the line and press the green flag. Tune the speeds (150 and 30) until it follows smoothly.', common.cpp, common.save],
-    cpp: cppFor(p),
+    steps: [common.car + ' It follows the oval track drawn on the stage. Watch the <b>line</b> number.', 'Drag the car off the line and let go: does it find the line again?', 'Make the track: a big oval of black tape on white chart paper (bends gentle, tape 2 cm wide).', 'Fit the sensor at the front, close to the floor. Wire it.', common.connect, 'Measure: sensor over white, sensor over black. Choose a threshold between them and change 500.', 'Put the car on the line and press the green flag. Tune the speeds (150 and 30) until it follows smoothly.', common.save],
     bug: {
       symptom: 'The car leaves the line and drives round and round in a small circle.',
       hints: ['Watch <b>line</b>: does the car do something different on black and on white?', 'Compare the motor blocks in the <b>if</b> and in the <b>else</b>: which wheel is fast in each?'],
@@ -335,8 +326,7 @@ const stopCar = call(STOP);
     kit: [...carKit, 'HC-SR04 ultrasonic sensor (on the front of the car)'],
     wiring: [...carWiring, ['HC-SR04', 'Trig / Echo', 'pin 9 / pin 10'], ['HC-SR04', 'VCC / GND', '5V / GND']],
     say: 'Hook: walk across the room with your eyes closed and your hands in front. What do you do when your hands touch something?',
-    steps: [common.car + ' It drives towards the wall and the grey rock, and turns away before touching them.', 'Drag the rock into its way while it drives. Drag the wall closer.', 'Change 20 to 10 and to 40: what changes?', 'Fit the sensor on the front of the real car, looking straight ahead. Wire it.', common.connect, 'Test on the floor with books as walls.', common.save, common.cpp],
-    cpp: cppFor(p),
+    steps: [common.car + ' It drives towards the wall and the grey rock, and turns away before touching them.', 'Drag the rock into its way while it drives. Drag the wall closer.', 'Change 20 to 10 and to 40: what changes?', 'Fit the sensor on the front of the real car, looking straight ahead. Wire it.', common.connect, 'Test on the floor with books as walls.', common.save],
     bug: {
       symptom: 'In an open space with nothing in front, the car keeps stopping, backing up and turning, again and again.',
       hints: ['What distance does the sensor give when nothing is in front (no echo)?', 'Is 0 less than 20?'],
@@ -379,7 +369,6 @@ const stopCar = call(STOP);
     wiring: carWiring,
     say: 'Hook: give your partner directions with fingers only, no words. Agree on what 1, 2, 3 and a fist mean.',
     steps: [common.car + ' Allow the camera. Show 1, 2, 3 fingers and a fist: the virtual car drives.', 'Take your hand away: the car stops. Find the block that makes sure.', 'Make the AI fail: fingers sideways, hand far away, two hands, bad light. When does it count wrong?', common.connect, 'Lift the car on a box first. Then, with a long cable, drive it slowly on the floor.'],
-    cpp: null,
     extraSections: LAPTOP_NOTE('hand AI (on the camera)'),
     bug: {
       symptom: 'When your hand leaves the camera, the car keeps driving in the last direction.',
@@ -427,7 +416,6 @@ const stopCar = call(STOP);
     wiring: [['Servo (arm)', 'signal (orange)', 'pin 9'], ['Servo', 'red / brown', '5V / GND'], ['Red LED', '+ → 220 Ω →', 'pin 5'], ['Green LED', '+ → 220 Ω →', 'pin 6']],
     say: 'Hook: sort a pile of apple cards by hand as fast as you can. Boring? Tiring? That is why factories build sorting machines.',
     steps: [common.first + ' The trainer opens: record 20+ photos each of good apples, bad apples and Nothing (the empty belt). Train, test, Done.', 'Hold up a bad apple card: the red LED lights and the servo dial pushes. A good apple card: green.', 'Save the project (File → Save to your computer): the trained model is inside.', 'Build the belt: a strip of card under the camera, the servo arm at its side, able to sweep a card off.', common.connect, 'Slide cards along the belt under the camera. Count: how many did it sort right out of 20?'],
-    cpp: null,
     extraSections: LAPTOP_NOTE('image AI (on the camera)'),
     bug: {
       symptom: 'The arm pushes the GOOD apples off the belt and keeps the bad ones.',

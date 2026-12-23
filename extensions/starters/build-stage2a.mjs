@@ -4,7 +4,8 @@
 // lessons where the AI the children train drives real parts:
 //   Mood Lamp            the Mood Reader's label → an RGB light and a servo mouth
 //   Talk to Your Smart Home   (end-of-stage project) everyday sentences → the Smart Home Hub
-// Both run on the laptop (the text AI is in Studio), so they have no C++ section.
+// Both run on the laptop (the text AI is in Studio). Level 2 is blocks only: the weeks link to the
+// blocks-only copies that build-advanced.mjs writes next to this page (stage-2a/<week>/).
 // The projects ship with starter example sentences, so they work at once; children add their own.
 //
 // Extension URLs point at the production site by default; set STARTER_BASE to test locally.
@@ -48,7 +49,7 @@ const trainFirst = [say('Learning from the example sentences…'), textAI.train,
 const trainerKey = [whenKey('t'), textAI.openTrainer];
 
 const FOOTER = 'Part of CODE AI Level 2, Stage 2A, built with BlockML Studio. <a href="../">Stage 2A</a> · <a href="../../">All lessons</a>';
-const LAPTOP_NOTE = `<section><h2>Why this one stays on the laptop</h2><p>The text AI runs in BlockML Studio on the laptop, and only the lights, servo and fan are on the Arduino. So this project needs the USB cable: <b>Save to board</b> and the Arduino IDE can't take it. Big products work the same way: a smart speaker sends what you said to a computer, and only a small signal comes back to switch the light.</p></section>`;
+const LAPTOP_NOTE = `<section><h2>Why this one stays on the laptop</h2><p>The text AI runs in BlockML Studio on the laptop, and only the lights, servo and fan are on the Arduino. So this project needs the USB cable: <b>Save to board</b> can't take it. Big products work the same way: a smart speaker sends what you said to a computer, and only a small signal comes back to switch the light.</p></section>`;
 const connect = 'Plug in the Arduino Uno and press <b>Connect Arduino board</b>. The first time on a board, press <b>Prepare board</b> when Studio asks.';
 const cards = [];
 
@@ -180,15 +181,15 @@ const COMMANDS = {
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
 // ---- The Stage 2A plan: 32 sessions -------------------------------------------------------
-const adv = (w, title) => ({ href: `../advanced/${w}/`, title });
+const adv = (w, title) => ({ href: `${w}/`, title });
 const ai = (d, title) => ({ href: `../ai/${d}/`, title });
 const own = (slug) => ({ href: `${slug}/`, title: cards.find((c) => c.slug === slug).title });
 const MODULES = [
-  ['From blocks to C++', 'See the Arduino C++ behind every block program, and the electricity behind every circuit.', [adv('bridge-1', 'Bridge 1: Traffic Light (Blocks → Code)'), adv('bridge-2', 'Bridge 2: Traffic Light + Buzzer Alarm'), adv('bridge-3', 'Bridge 3: Automatic Boom Barrier'), adv('week-01', 'Week 1: Your First Circuit, Your First Program (Ohm\'s law, multimeter)')]],
+  ['Programs that grow', 'Plan before you build, repeat instead of copying, and the electricity behind every circuit.', [adv('bridge-1', 'Bridge 1: Traffic Light: Plan It, Build It'), adv('bridge-2', 'Bridge 2: Traffic Light + Buzzer Alarm'), adv('bridge-3', 'Bridge 3: Automatic Boom Barrier'), adv('week-01', 'Week 1: Your First Circuit, Your First Program (Ohm\'s law, multimeter)')]],
   ['Project 1: Blink & Beat', 'Read a button reliably (pull-down, debouncing) and build a reaction-time arcade game.', [adv('week-03', 'Week 3: Press-to-Play: Reading a Button Reliably'), adv('week-04', 'Week 4: PROJECT 1 BUILD: The Reaction-Time Arcade Game')]],
   ['Project 2: AgriBot', 'Analog input and a real soil sensor: a self-watering system.', [adv('week-05', 'Week 5: Analog Input'), adv('week-06', 'Week 6: Sensing Real Soil'), adv('week-07', 'Week 7: PROJECT 2 BUILD: AgriBot')]],
   ['AI: words and chat', 'Train a sentiment AI, then meet a chat AI: what it can do, and where it goes wrong.', [ai('ai12-mood-reader', 'AI 12: Mood Reader, Train Your Own Sentiment AI'), ai('ai13-ask-the-chatbot', 'AI 13: Ask a ChatGPT-Style Chatbot Anything'), ai('ai14-translator', 'AI 14: Chatbot Translator')]],
-  ['Project 3: Health Guard', 'Tilt sensing and timing without delay(): millis() runs two jobs at once.', [adv('week-08', 'Week 8: Detecting a Fall'), adv('week-09', 'Week 9: The Medicine Reminder: Timing Without delay()'), adv('week-10', 'Week 10: PROJECT 3 BUILD: Health Guard')]],
+  ['Project 3: Health Guard', 'Tilt sensing and timing without freezing: the millis block runs two jobs at once.', [adv('week-08', 'Week 8: Detecting a Fall'), adv('week-09', 'Week 9: The Medicine Reminder: Timing Without Freezing'), adv('week-10', 'Week 10: PROJECT 3 BUILD: Health Guard')]],
   ['Project 4: Smart Home Hub', 'Light and temperature sensing, and hysteresis so the fan does not flicker.', [adv('week-11', 'Week 11: Automatic Room Light'), adv('week-12', 'Week 12: Sensing Temperature'), adv('week-13', 'Week 13: PROJECT 4 BUILD: Smart Home Hub')]],
   ['AI: personalities and two brains', 'Chat AI with roles, and big brain vs little brain for pictures and words.', [ai('ai15-emoji-storyteller', 'AI 15: Emoji Storyteller'), ai('ai16-personalities', 'AI 16: Meet the Personalities'), ai('ai17-big-little-vision', 'AI 17: Big Brain vs Little Brain: Vision'), ai('ai18-big-little-words', 'AI 18: Big Brain vs Little Brain: Words')]],
   ['Project 5: Park Assist', 'Measure distance with sound and build a car that brakes by itself.', [adv('week-14', 'Week 14: Measuring Distance With Sound'), adv('week-15', 'Week 15: Real Power: Motors and Motor Drivers'), { ...adv('week-16', 'Week 16: Building the Car: Chassis and Drivetrain'), shared: true }, adv('week-17', 'Week 17: PROJECT 5 BUILD: Park Assist, Auto-Brake Car')]],
@@ -201,19 +202,19 @@ for (const [i, [name, , lessons]] of MODULES.entries()) {
     const k = l.shared ? 0 : l.sessions || 1;
     const s = l.shared ? `Session ${n} (with Week 15)` : k > 1 ? `Sessions ${n + 1}–${n + k}` : `Session ${n + 1}`;
     n += k;
-    const objective = l.shared ? 'Came from Stage 1B? You built a car already: do Weeks 15 and 16 together in one session, reading the C++. New to the car? Take two sessions.' : MODULES[i][1];
+    const objective = l.shared ? 'Came from Stage 1B? You built a car already: do Weeks 15 and 16 together in one session. New to the car? Take two sessions.' : MODULES[i][1];
     entries.push({ href: l.href, kicker: `Stage 2A · ${s} · Module ${i + 1}: ${name}`, title: l.title, objective });
   }
 }
 if (n !== 29) throw new Error(`Stage 2A plan has ${n} sessions, expected 29 (+3 for catch-up, check and showcase)`);
 const intro = `<section><h2>Stage 2A: 32 sessions, one school year</h2>
-<p>Level 2 moves from blocks to <b>real Arduino C++</b>: every program is still made from blocks, and every lesson shows the C++ behind them. Projects solve real problems (farming, health, homes, cars) and the AI lessons go deeper into words and chat. The stage ends with a home you can talk to.</p>
+<p>Level 2 builds <b>bigger programs with blocks</b>: plan first, use repeat, variables and your own My Blocks, and test like an engineer. Projects solve real problems (farming, health, homes, cars) and the AI lessons go deeper into words and chat. The stage ends with a home you can talk to.</p>
 <ul><li><b>Sessions 1–29:</b> the lessons below, in order.</li><li><b>Session 30:</b> catch-up and portfolio (photos, saved projects, journal).</li><li><b>Session 31:</b> Stage 2A check (practical: build and explain one small project).</li><li><b>Session 32:</b> showcase for parents.</li></ul>
-<p class="small"><b>Came from Level 1?</b> You already know the traffic light, the motor driver and the car: Week 2 is skipped, and Weeks 15 and 16 are one session. <b>New to CODE AI?</b> Do <a href="../advanced/week-02/">Week 2: Traffic Light Sequencer</a> after Week 1, and Weeks 15 and 16 as two sessions (use the catch-up session). Lessons keep their Intermediate Robotics week numbers.</p>
+<p class="small"><b>Came from Level 1?</b> You already know the traffic light, the motor driver and the car: Week 2 is skipped, and Weeks 15 and 16 are one session. <b>New to CODE AI?</b> Do <a href="week-02/">Week 2: Traffic Light Sequencer</a> after Week 1, and Weeks 15 and 16 as two sessions (use the catch-up session). Lessons keep their Intermediate Robotics week numbers.</p>
 <p class="small">No board? Every robotics project runs on the virtual board. With a board: Arduino Uno on USB, Chrome or Edge, <b>Connect Arduino board</b>. Unplug USB before changing wires; every LED gets a 220 Ω resistor.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
-  title: 'Stage 2A', kicker: 'BlockML Studio · CODE AI Level 2 (Creator) · Stage 2A (Class 7)', h1: 'Stage 2A: from blocks to real code',
-  objective: '“My code solves real problems.” Arduino C++ behind every block, sensors for farms, health and homes, chat AI and sentiment, and AI that controls real parts.',
+  title: 'Stage 2A', kicker: 'BlockML Studio · CODE AI Level 2 (Creator) · Stage 2A (Class 7)', h1: 'Stage 2A: programs that solve problems',
+  objective: '“My code solves real problems.” Bigger block programs, sensors for farms, health and homes, chat AI and sentiment, and AI that controls real parts.',
 }));
 console.log('stage-2a: index.html');
 
