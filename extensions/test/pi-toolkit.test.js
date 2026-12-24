@@ -13,7 +13,7 @@ describe.skipIf(!ready)('CODE AI toolkit', () => {
     expect(r.code, r.out + r.err).toBe(0);
     for (const re of [/\[ {2}ok {2}\] cv2 4\.\d+/, /\[ {2}ok {2}\] face model: loads and runs/, /\[ {2}ok {2}\] object model: loads and runs/,
       /\[ {2}ok {2}\] image features model: loads and runs/, /\[ {2}ok {2}\] camera: practice photos, 640x480/,
-      /\[ {2}ok {2}\] Arduino Uno: socket:\/\/127\.0\.0\.1:\d+, CODE AI firmware 5/, /All set: happy making!/]) expect(r.out).toMatch(re);
+      /\[ {2}ok {2}\] Arduino Uno: socket:\/\/127\.0\.0\.1:\d+, CODE AI firmware 6/, /All set: happy making!/]) expect(r.out).toMatch(re);
   }, 60000);
 
   it('the Uno explains wrong pins in words a student can act on', async () => {

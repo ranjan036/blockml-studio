@@ -224,6 +224,7 @@ if spec.get("driver"):
 sys.argv = [program]
 code = 0
 try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(program)))  # as "python program.py" does: import files next to it
     runpy.run_path(program, run_name="__main__")
 except KeyboardInterrupt:
     if not _ended.is_set():

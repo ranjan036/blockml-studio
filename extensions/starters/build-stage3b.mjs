@@ -1,6 +1,6 @@
 // Builds CODE AI Level 3, Stage 3B (Class 9 by default) into ../gui/static/lessons/stage-3b/
 // (published at /lessons/stage-3b/): systems design, an autonomous robot car (Raspberry Pi with
-// camera + Uno with firmware 4), and safety testing, ending with a competition or ATL-style
+// camera + Uno with firmware 6), line sensors, encoders and PID, mazes, a robot arm, chassis and soldering, and safety testing, ending with a competition or ATL-style
 // entry. The lessons are data in pi-lessons-3b.mjs; test/pi-lessons-3b.test.js runs every
 // program, most of them in the virtual world (pi/codeai/sim.py). The toolkit at /pi/ is
 // published by build-stage3a.mjs.
@@ -15,18 +15,17 @@ const FOOTER = 'Part of CODE AI Level 3, Stage 3B, with the CODE AI toolkit for 
 const FILES = { 'test-many-times': 'test_runner.py', 'autonomous-robot': 'course_robot.py' };
 const fileOf = (slug) => FILES[slug] || `${slug.replace(/-/g, '_')}.py`;
 
-// ---- the plan (level3-plan.mjs). Phase 2 adds IR line sensors, wheel encoders and PID, a maze,
-// a robot arm, chassis design and soldering, and brings it to 20 classes (PLAN §15.41).
+// ---- the plan: 20 classes of 80 minutes (level3-plan.mjs, PLAN §15.41)
 const { entries, cards, classes } = buildStage('3B', MODULES_3B, { out: OUT, footer: FOOTER, fileOf });
-if (classes !== 15) throw new Error(`Stage 3B has ${classes} classes, expected 15 until the robot arm and make-it-real modules (20 then)`);
+if (classes !== 20) throw new Error(`Stage 3B has ${classes} classes, expected 20`);
 
 const PRE = 'background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:14px';
 const intro = `<section><h2>Stage 3B: the second half of the year</h2>
-<p>Stage 3B builds one machine all year: an <b>autonomous robot car</b>. The Raspberry Pi rides on the car with its camera looking at the floor; the Uno drives the motors and reads the distance sensor. Students learn to work like engineers: write <b>requirements</b> with tests, design with <b>state machines</b>, build <b>safety layers</b> (a firmware guard, a stop button, a watchdog, health checks, a people-first rule), make the car follow lines, obey signs, avoid obstacles and map a room, and then <b>prove</b> it is safe with hazard analysis, many-run tests and fault injection. It ends with a competition course or an ATL-style entry.</p>
+<p>Stage 3B is real robotics in Python, in 20 classes. The Raspberry Pi thinks; the Uno drives the motors and servos and reads the sensors. Students work like engineers: <b>requirements</b> with tests and <b>state machines</b>; <b>line following</b> with five IR sensors and with the camera; <b>wheel encoders</b> and <b>PID</b>, so the car drives straight even when a motor weakens; <b>obstacles</b>, signs and people; a <b>wall maze</b> and a <b>line maze</b> that the car explores, shortens and races; a four-servo <b>robot arm</b> with forward and inverse kinematics and a camera that finds the blocks; a <b>chassis</b> they design themselves and a <b>soldered</b> battery monitor; and <b>safety testing</b>. It ends with Mission Day: a competition course or an ATL-style entry.</p>
 <ul><li><b>Classes of 80 minutes</b>, one a week: the lessons below, in order. Two short lessons share a class.</li><li>The Stage 3B check is part of the capstone: a robot that does its job on an unseen course, with its tests.</li></ul></section>
 <section><h2>Before you start</h2><ul>
 <li>Every Pi needs the CODE AI toolkit (Stage 3A, the Set Up lesson). Run the set-up command again to update it: Stage 3B adds <code>Car</code> and the virtual world.</li>
-<li>Every Uno needs <b>CODE AI firmware 4</b>, which adds the safety guard (the motors stop if the Pi stops talking). Once per Uno: open BlockML Studio, add the Arduino blocks, Connect, press <b>Prepare board</b>.</li>
+<li>Every Uno needs <b>CODE AI firmware 6</b>: the safety guard (the motors stop if the Pi stops talking), the line array in one message, and wheel-encoder counting. Once per Uno: open BlockML Studio, add the Arduino blocks, Connect, press <b>Prepare board</b>.</li>
 <li>Test every new program in the <b>virtual world</b> first, then with the car on a box (wheels in the air), and only then on the floor with a safety officer.</li></ul></section>
 <section><h2>The virtual car (in class and at home)</h2>
 <p>The toolkit has a virtual world: a floor with tape lines, boxes and coloured cards, and a car with real-world faults (motors that do not start below about 25%, one motor slightly weaker, a camera picture that arrives late, a noisy distance sensor). The same program drives it: write <code>Uno("virtual")</code> instead of <code>Uno()</code>, or a world by name, <code>Uno("virtual:track")</code>. A window shows the car; at the end it prints how far it drove, the bumps and the laps, and saves a map of the drive. Worlds: <b>line</b> (an oval), <b>track</b> (tight corners and a green finish strip), <b>obstacle</b> (a box on the line that moves after the car waits), <b>cards</b> (red, blue and green signs), <b>ball</b> (a rolling red ball), <b>room</b> (three boxes to explore), <b>course</b> (the capstone course), <b>maze</b> (cardboard walls, 50 cm corridors; the car has a second distance sensor on its right side, pins 12 and 13), <b>line-maze</b> (a tape maze with junctions and dead ends), <b>floor</b> (an empty test floor with a tape mark every 50 cm: at the end it says how far the car went and how far to the side). The virtual car also has the five IR line sensors (A4 left … A0 right) and the wheel encoders (pins 2 and 8).</p>

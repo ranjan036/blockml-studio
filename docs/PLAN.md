@@ -1634,3 +1634,21 @@ Lesson map (C = class of 80 min; slugs of today's lessons, NEW = to write):
     then the Mission Day competition (2).
 Build order: (1) stage swap (3A/3B ↔ 4A/4B folders, redirects, class numbering) + M1 rewrite;
 (2) the new 3B lessons; (3) the new Level 3 books; (4) the old 3A/3B books become Level 4.
+
+**Built 2026-12-24 (local commits, not pushed; the user wants Level 3 kept local for now).**
+- 3A = 20 classes as planned, except: C4 is the new **morse-messenger** (functions with
+  `def`) instead of traffic-lights, and the smart-device capstone stays as C19–20.
+- 3B = 20 classes: Systems design (3) · Line following (5: NEW ir-line-sensors, see-the-line,
+  follow-the-line, smooth-and-fast, NEW wheel-encoders, NEW pid-speed) · Obstacles and mazes
+  (4: obstacle-on-the-line, colour-signs, chase-the-ball, people-first, NEW wall-maze, NEW
+  line-maze) · The robot arm (3: NEW arm-joints, pick-and-place, camera-pick) · Make it real
+  (2: NEW chassis-design, solder-and-power) · Safety testing (1: hazards, break-it) · Mission
+  Day (2). Extra lessons, not in the 20: explore-and-map, test-many-times, explain-decisions.
+- Firmware 6: `C pin reset` (pulse counting on pin-change interrupts, up to 4 pins) and `L`
+  (A0–A5 in one message). Toolkit: `uno.count()`, `uno.analog_all()`, `car.line()`,
+  `car.counts()`, `car.right_distance_cm()`. Virtual worlds `floor`, `maze`, `line-maze`; the
+  virtual car has the IR array (A4 left … A0 right), encoders (pins 2, 8) and a right sonar (12/13).
+- New lesson data: starters/pi-lessons-3b-robotics.mjs; the plan: starters/level3-plan.mjs.
+- Arm wiring: base 3, shoulder 5, elbow 6, gripper 9 (the firmware's 4 servo slots), servos on
+  their own supply. Practice photos arm-mat-1/2.jpg are drawn by scripts/make-arm-photos.py.
+- Next: the two new Level 3 books; then the old 3A/3B books become Level 4.

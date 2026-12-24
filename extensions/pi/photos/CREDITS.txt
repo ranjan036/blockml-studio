@@ -7,3 +7,5 @@ fruit-bowl.jpg  "Apples and bananas in bowl". Public domain.
 street.jpg      "Holsteiner Ufer in Berlin on 2026-05-13". CC0.
                 https://commons.wikimedia.org/wiki/File:Holsteiner_Ufer_in_Berlin_on_2026-05-13.jpg
 (All three resized to 960 pixels wide.)
+arm-mat-1.jpg, arm-mat-2.jpg  Drawn by scripts/make-arm-photos.py (CODE AI, GPL-3.0): a mat seen
+                from above, with a red block, for the Stage 3B robot-arm lessons.

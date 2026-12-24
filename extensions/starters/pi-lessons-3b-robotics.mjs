@@ -604,4 +604,597 @@ print(f"Finished in {time.monotonic() - start:.1f} s")
   },
 ];
 
-export const ALL_ROBOTICS_3B = [...LINE_FOLLOWING, ...MAZE];
+// ---- Module 4: The robot arm ------------------------------------------------------------------
+const ARM_KIT = 'A desktop robot arm kit with 4 servos (acrylic or 3D-printed, SG90 or MG90S servos): base, shoulder, elbow and gripper';
+const ARM_POWER = 'A separate 5–6 V supply for the servos (4 × AA, or a 2 A power bank with a servo power board): four servos can pull more current than the Uno gives';
+const ARM_MAT = 'A mat with a 2 cm grid (print or draw it), and 2.5 cm cubes (wood, or folded card)';
+const ARM_WIRING = [
+  ['Base servo', 'signal (orange)', 'Uno pin 3'],
+  ['Shoulder servo', 'signal (orange)', 'Uno pin 5'],
+  ['Elbow servo', 'signal (orange)', 'Uno pin 6'],
+  ['Gripper servo', 'signal (orange)', 'Uno pin 9'],
+  ['All 4 servos', '+ (red) / − (brown)', 'the servo supply + / −, and that − also to Uno GND'],
+  ['Uno', 'USB cable', 'a USB port on the Pi (or a laptop)'],
+];
+const ARM_SAFETY = [
+  'Power the servos from their own supply. The Uno\'s 5V pin cannot give four servos enough current: the Uno restarts or the USB port shuts down. Join the grounds (supply − to Uno GND).',
+  'Fingers away from the gripper and the joints while the power is on. Switch off before you adjust anything.',
+  'Never twist a joint by hand while its servo has power: the gears strip.',
+  'Start every program at the "ready" pose, and keep a hand on the supply switch for the first run of a new program.',
+  'Every joint has limits in the program (<code>JOINTS</code>). Measure your arm\'s real limits before you use the full range.',
+];
+const ARM_FW = 'The arm needs CODE AI firmware 5 or newer on the Uno (it drives up to 4 servos). Once per Uno: BlockML Studio, Arduino blocks, Connect, <b>Prepare board</b>.';
+
+export const ARM = [
+  {
+    slug: 'arm-joints', title: 'Robot Arm: Joints and Angles', sessions: 2,
+    objective: 'I can drive a four-servo arm smoothly within safe limits, and work out where its gripper is from the joint angles (forward kinematics).',
+    about: 'A robot arm is a chain of joints: the <b>base</b> turns, the <b>shoulder</b> and <b>elbow</b> lift, the <b>gripper</b> opens and closes. Each joint is a servo, driven by the Uno while the Pi thinks. Two ideas make an arm safe and useful. First, <b>limits and smooth moves</b>: never jump to an angle, move there in small steps, and never past what the joint can do. Second, <b>forward kinematics</b>: from the angles, work out where the gripper\'s tip is, with sine and cosine. The upper arm is 8 cm, the forearm with the gripper 12 cm, the shoulder 6 cm above the table.',
+    learn: ['Joints, links and degrees of freedom', 'A class for the arm: its joints in a dictionary, its own <code>move()</code>', 'Smooth moves: many small steps, all joints together', 'Safe limits with <code>max()</code> and <code>min()</code>', 'Forward kinematics: <code>cos</code> and <code>sin</code> of the angles give the gripper\'s position'],
+    applied: 'Factory robot arms weld car bodies and pack boxes all day; surgeons use robot arms that turn a big hand movement into a tiny, steady one.',
+    realLife: 'Every robot arm\'s controller does forward kinematics hundreds of times a second, so it always knows where its tool is.',
+    funFact: 'The first industrial robot arm, Unimate, started work in a car factory in 1961, lifting hot metal parts that were dangerous for people.',
+    kit: [PI_KIT, 'Arduino Uno with CODE AI firmware', ARM_KIT, ARM_POWER],
+    wiring: ARM_WIRING,
+    safety: [...ARM_SAFETY, ARM_FW],
+    code: `# A robot arm with four servos: joints, safe limits, smooth moves, and where the gripper is
+import math
+import time
+from codeai import Uno
+
+L1, L2 = 8.0, 12.0     # cm: shoulder to elbow, elbow to the gripper's tip
+HEIGHT = 6.0           # cm: the shoulder joint above the table
+
+
+class Arm:
+    """Four servos on the Uno. Angles in degrees; every move is smooth and inside safe limits."""
+    # joint: (Uno pin, lowest, highest, start angle)
+    JOINTS = {"base": (3, 0, 180, 90), "shoulder": (5, 15, 165, 90), "elbow": (6, 0, 150, 90), "gripper": (9, 20, 70, 70)}
+    OPEN, CLOSED = 70, 20
+
+    def __init__(self, uno):
+        self.uno = uno
+        self.angle = {}
+        for name, (pin, low, high, start) in self.JOINTS.items():
+            self.angle[name] = start
+            uno.servo(pin, start)
+
+    def safe(self, name, angle):
+        """The angle, kept between the joint's limits."""
+        pin, low, high, start = self.JOINTS[name]
+        return max(low, min(high, angle))
+
+    def move(self, seconds=1.0, **targets):
+        """Move several joints together, smoothly: arm.move(base=45, elbow=90)."""
+        targets = {name: self.safe(name, a) for name, a in targets.items()}
+        start = dict(self.angle)
+        steps = max(1, int(seconds / 0.03))
+        for k in range(1, steps + 1):
+            for name, target in targets.items():
+                a = start[name] + (target - start[name]) * k / steps
+                self.uno.servo(self.JOINTS[name][0], a)
+                self.angle[name] = a
+            time.sleep(0.03)
+
+    def gripper_at(self):
+        """Forward kinematics: where is the gripper's tip? (cm forward, cm left, cm up)"""
+        s = math.radians(self.angle["shoulder"])
+        f = math.radians(self.angle["shoulder"] - self.angle["elbow"])   # the forearm's angle
+        reach = L1 * math.cos(s) + L2 * math.cos(f)
+        up = HEIGHT + L1 * math.sin(s) + L2 * math.sin(f)
+        turn = math.radians(self.angle["base"] - 90)
+        return reach * math.cos(turn), reach * math.sin(turn), up
+
+
+arm = Arm(Uno())
+poses = [("ready", dict(base=90, shoulder=90, elbow=90)),
+         ("reach forward", dict(shoulder=45, elbow=60)),
+         ("look left", dict(base=135)),
+         ("down to the table", dict(shoulder=35, elbow=80)),
+         ("elbow too far", dict(shoulder=90, elbow=200)),     # the limit stops it at 150
+         ("home", dict(base=90, shoulder=90, elbow=90))]
+for name, pose in poses:
+    arm.move(**pose)
+    x, y, z = arm.gripper_at()
+    print(f"{name:18} gripper at {x:5.1f} cm forward, {y:5.1f} cm left, {z:5.1f} cm up")
+arm.move(0.5, gripper=Arm.CLOSED)
+print("Gripper closed")
+time.sleep(2)          # hold
+`,
+    runs: [{ uno: true, speed: 4, driver: 'while True:\n    p = uno()["pulses"]\n    if 0 < p.get("9", 2000) < 800:\n        break\n    wait(0.2)\nwait(0.3)\np = uno()["pulses"]\nsay("pulses", " ".join(f"{k}={p.get(k)}" for k in ("3", "5", "6", "9")))', expect: [/ready +gripper at  12\.0 cm forward,   0\.0 cm left,  14\.0 cm up\n/, /reach forward +gripper at  17\.2 cm forward,   0\.0 cm left,   8\.6 cm up\n/, /look left +gripper at  12\.2 cm forward,  12\.2 cm left,   8\.6 cm up\n/, /elbow too far +gripper at   4\.2 cm forward,   4\.2 cm left,   3\.6 cm up\n/, /Gripper closed\n/, /DRIVER: pulses 3=14[5-9]\d 5=14[5-9]\d 6=14[5-9]\d 9=7[2-8]\d\n/] }],
+    plan: [
+      { title: 'Part 1', say: 'Four joints, four servos, one class.', steps: [
+        'Build the arm (or check it), with every servo at 90° before you fix its horn. Wire it with the servo supply off.',
+        'Read <code>JOINTS</code>: which pin is each joint on, and what are its limits? Run the program with a hand on the supply switch.',
+        'Draw the arm at "reach forward" on squared paper (8 cm and 12 cm links, the shoulder at 45°). Measure where the tip is. Does the program agree?',
+        'Change <code>move()</code> to 0.2 seconds. Then 3 seconds. Why is slow better for a real arm?',
+      ] },
+      { title: 'Part 2', say: 'From angles to a position.', steps: [
+        'Work out "ready" by hand: shoulder 90° (straight up), forearm 0° (flat). Where is the tip?',
+        'Explain the "elbow too far" line: what did <code>safe()</code> do, and where did the tip end up?',
+        'Add a pose of your own that puts the tip on the table (0 cm up). Find the angles by trying, then check with the arm.',
+        'Make the arm wave: base left and right three times, smoothly.',
+        'Open the 🐞 version. Compare its positions with yours. Which one is impossible?',
+      ] },
+    ],
+    bug: {
+      symptom: 'The arm moves exactly as before, but the printed positions are wrong: at "ready" (straight up, then flat forward) it says the tip is 8.4 cm forward and 13.2 cm up, not 12 and 14.',
+      hints: ['Python\'s <code>math.cos()</code> and <code>math.sin()</code> work in one unit. Which one?', 'Compare the two lines that work out <code>s</code> and <code>f</code>.'],
+      answer: 'The 🐞 version gives <code>math.cos()</code> the shoulder angle in <b>degrees</b>: <code>s = self.angle["shoulder"]</code>. Python\'s trigonometry works in <b>radians</b> (a full turn is 2π, about 6.28), so 90 means 90 radians, more than 14 full turns. <code>math.radians()</code> changes degrees to radians.',
+      change: ['        s = math.radians(self.angle["shoulder"])', '        s = self.angle["shoulder"]'],
+      run: { uno: true, speed: 4, expect: [/ready +gripper at   8\.4 cm forward,   0\.0 cm left,  13\.2 cm up\n/] },
+    },
+    challenges: ['Record and replay: type a letter for each joint and + or − to move it 5°, save every pose to a list, then play the list back.', 'A dance: a list of poses and times, played to music.', 'Find your arm\'s workspace: try angles in steps of 15° and plot every tip position with matplotlib.'],
+    words: [['joint', 'a part that turns: base, shoulder, elbow, gripper'], ['link', 'the rigid piece between two joints'], ['degrees of freedom', 'how many joints can move separately'], ['forward kinematics', 'angles → where the tip is'], ['radians', 'the unit for angles in Python\'s maths: 180° = π']],
+  },
+  {
+    slug: 'pick-and-place', title: 'Pick and Place: Inverse Kinematics', sessions: 2,
+    objective: 'I can work out the joint angles for a point on the table with the law of cosines, and program the arm to stack blocks.',
+    about: 'Forward kinematics answered "the angles are these, where is the tip?". A useful arm needs the opposite: <b>"I want the tip HERE: which angles?"</b> That is <b>inverse kinematics</b>. Seen from above, the base angle points the arm: <code>atan2(left, forward)</code>. Seen from the side, the shoulder, the elbow and the tip make a triangle whose three sides we know (8 cm, 12 cm, and the distance to the point), and the <b>law of cosines</b> gives its angles. A point too far away cannot be reached: the program says so instead of trying. Then the arm stacks three blocks into a tower.',
+    learn: ['Inverse kinematics: a point → the joint angles', '<code>math.atan2(y, x)</code>: an angle from two distances, the right way round', 'The law of cosines: <code>c² = a² + b² − 2ab·cos C</code>', 'Raising an error for a point out of reach, and catching it with <code>try / except</code>', 'Importing your own class from a file: <code>from arm import Arm</code>'],
+    applied: 'A pick-and-place machine puts thousands of tiny parts a minute on a phone\'s circuit board, each one found by inverse kinematics.',
+    realLife: 'Animators use inverse kinematics too: they drag a character\'s hand and the software works out the elbow and shoulder.',
+    funFact: 'The law of cosines was known more than 900 years ago: the Persian mathematician al-Kashi wrote it in the form we use, and in France it is still called "al-Kashi\'s theorem".',
+    kit: [PI_KIT, 'Arduino Uno with CODE AI firmware', ARM_KIT, ARM_POWER, ARM_MAT],
+    wiring: ARM_WIRING,
+    safety: [...ARM_SAFETY, ARM_FW],
+    code: `# Pick and place: work out the joint angles for a point (inverse kinematics), then move there
+import math
+import time
+from codeai import Uno
+from arm import Arm, L1, L2, HEIGHT
+
+
+def angles_for(forward, left, up):
+    """Inverse kinematics: the joint angles that put the gripper's tip at this point (cm)."""
+    reach = math.hypot(forward, left)                  # how far out, seen from above
+    base = 90 + math.degrees(math.atan2(left, forward))
+    z = up - HEIGHT                                    # up or down from the shoulder
+    d = math.hypot(reach, z)                           # shoulder to tip, in a straight line
+    if d > L1 + L2 or d < abs(L1 - L2):
+        raise ValueError(f"({forward}, {left}, {up}) is {d:.1f} cm from the shoulder; the arm reaches {abs(L1 - L2):.0f} to {L1 + L2:.0f} cm")
+    # the triangle shoulder - elbow - tip: the law of cosines gives its angles
+    inside = math.degrees(math.acos((L1 ** 2 + L2 ** 2 - d ** 2) / (2 * L1 * L2)))
+    lift = math.degrees(math.acos((L1 ** 2 + d ** 2 - L2 ** 2) / (2 * L1 * d)))
+    shoulder = math.degrees(math.atan2(z, reach)) + lift
+    elbow = 180 - inside
+    return base, shoulder, elbow
+
+
+def go(forward, left, up, seconds=0.8):
+    base, shoulder, elbow = angles_for(forward, left, up)
+    arm.move(seconds, base=base, shoulder=shoulder, elbow=elbow)
+    print(f"  to ({forward}, {left}, {up}): base {base:.0f}, shoulder {shoulder:.0f}, elbow {elbow:.0f}")
+
+
+arm = Arm(Uno())
+BLOCK = 2.5                                   # cm: the blocks are cubes
+spots = {"A": (14, -6), "B": (16, 0), "C": (12, 6)}
+STACK = (8, -10)
+
+for n, (name, (f, l)) in enumerate(spots.items()):
+    print(f"Block {name}")
+    arm.move(0.3, gripper=Arm.OPEN)
+    go(f, l, 6)                               # above it
+    go(f, l, 1.5)                             # down round it
+    arm.move(0.3, gripper=Arm.CLOSED)
+    go(f, l, 8)                               # lift
+    top = 1.5 + BLOCK * n                     # each block goes one higher
+    go(STACK[0], STACK[1], top + 4)
+    go(STACK[0], STACK[1], top)
+    arm.move(0.3, gripper=Arm.OPEN)           # let go
+    go(STACK[0], STACK[1], top + 4)
+try:
+    go(30, 0, 5)
+except ValueError as e:
+    print("Too far:", e)
+arm.move(base=90, shoulder=90, elbow=90)
+print("A stack of", len(spots), "blocks")
+time.sleep(2)
+`,
+    files: { 'arm.py': `"""arm.py: the robot arm from the Joints and Angles lesson (import it: from arm import Arm)."""
+import math
+import time
+
+L1, L2 = 8.0, 12.0     # cm: shoulder to elbow, elbow to the gripper's tip
+HEIGHT = 6.0           # cm: the shoulder joint above the table
+
+
+class Arm:
+    """Four servos on the Uno. Angles in degrees; every move is smooth and inside safe limits."""
+    # joint: (Uno pin, lowest, highest, start angle)
+    JOINTS = {"base": (3, 0, 180, 90), "shoulder": (5, 15, 165, 90), "elbow": (6, 0, 150, 90), "gripper": (9, 20, 70, 70)}
+    OPEN, CLOSED = 70, 20
+
+    def __init__(self, uno):
+        self.uno = uno
+        self.angle = {}
+        for name, (pin, low, high, start) in self.JOINTS.items():
+            self.angle[name] = start
+            uno.servo(pin, start)
+
+    def safe(self, name, angle):
+        """The angle, kept between the joint's limits."""
+        pin, low, high, start = self.JOINTS[name]
+        return max(low, min(high, angle))
+
+    def move(self, seconds=1.0, **targets):
+        """Move several joints together, smoothly: arm.move(base=45, elbow=90)."""
+        targets = {name: self.safe(name, a) for name, a in targets.items()}
+        start = dict(self.angle)
+        steps = max(1, int(seconds / 0.03))
+        for k in range(1, steps + 1):
+            for name, target in targets.items():
+                a = start[name] + (target - start[name]) * k / steps
+                self.uno.servo(self.JOINTS[name][0], a)
+                self.angle[name] = a
+            time.sleep(0.03)
+
+    def gripper_at(self):
+        """Forward kinematics: where is the gripper's tip? (cm forward, cm left, cm up)"""
+        s = math.radians(self.angle["shoulder"])
+        f = math.radians(self.angle["shoulder"] - self.angle["elbow"])   # the forearm's angle
+        reach = L1 * math.cos(s) + L2 * math.cos(f)
+        up = HEIGHT + L1 * math.sin(s) + L2 * math.sin(f)
+        turn = math.radians(self.angle["base"] - 90)
+        return reach * math.cos(turn), reach * math.sin(turn), up
+
+` },
+    fileNotes: 'The Arm class from the last lesson, in its own file. Keep it next to the program.',
+    runs: [{ uno: true, speed: 4, driver: 'closed = False\nwhile True:\n    p = uno()["pulses"]\n    closed = closed or 0 < p.get("9", 2000) < 800\n    if closed and all(1460 < p.get(k, 0) < 1490 for k in ("3", "5", "6")):\n        break\n    wait(0.2)\nwait(0.3)\np = uno()["pulses"]\nsay("pulses", " ".join(f"{k}={p.get(k)}" for k in ("3", "5", "6", "9")))', expect: [/Block A\n  to \(14, -6, 6\): base 67, shoulder 51, elbow 83\n  to \(14, -6, 1\.5\): base 67, shoulder 31, elbow 77\n/, /Block B\n  to \(16, 0, 6\): base 90,/, /  to \(8, -10, 6\.5\): base 39,/, /Too far: \(30, 0, 5\) is 30\.0 cm from the shoulder; the arm reaches 4 to 20 cm\n/, /A stack of 3 blocks\n/, /DRIVER: pulses 3=14[5-9]\d 5=14[5-9]\d 6=14[5-9]\d 9=12[5-8]\d\n/] }],
+    plan: [
+      { title: 'Part 1', say: 'Where is it? Which angles?', steps: [
+        'On squared paper, draw the triangle for the point (16, 0, 1.5): the shoulder 6 cm above the table, links 8 and 12 cm. Measure its angles with a protractor.',
+        'Run the program in your head for block B: does <code>angles_for()</code> give your angles? Print them to check.',
+        'Run it on the arm with three cubes on A, B and C (safety: hand on the supply switch). Does the tower stand?',
+        'Why does <code>top</code> grow by 2.5 cm for each block?',
+      ] },
+      { title: 'Part 2', say: 'The arm\'s limits are maths too.', steps: [
+        'Find the furthest point the arm can reach on the table. Then try one 1 cm further: what does the program say?',
+        'Change the spots so the blocks are in a row, and stack them in the order C, B, A.',
+        'Measure the real tip position for three points with a ruler. How far off is it? Where do the errors come from (servo horns, play in the joints)?',
+        'Open the 🐞 version. Watch where the arm goes for block B.',
+      ] },
+    ],
+    bug: {
+      symptom: 'For block B, straight in front of the arm, the base turns all the way to the left (base 180). Blocks A and C are found in the wrong places too.',
+      hints: ['Block B is at forward 16, left 0. What angle should the base turn by?', 'Look at the order of the two numbers in <code>math.atan2(...)</code>.'],
+      answer: 'The 🐞 version says <code>math.atan2(forward, left)</code>. <code>atan2</code> takes the <b>side</b> distance first and the <b>forward</b> distance second: <code>atan2(left, forward)</code>. With them swapped, a block straight ahead (left = 0) gives 90°, so the base turns a quarter turn too far. Many programmers make this mistake: always check atan2 with a point you know.',
+      change: ['    base = 90 + math.degrees(math.atan2(left, forward))', '    base = 90 + math.degrees(math.atan2(forward, left))'],
+      run: { uno: true, speed: 4, expect: [/Block B\n  to \(16, 0, 6\): base 180,/] },
+    },
+    challenges: ['Sort by colour: blocks of two colours (you tell the program which is which), red ones to one stack, blue ones to another.', 'Draw with a pen in the gripper: make the tip follow a square on the table, 1 cm at a time.', 'Elbow-down: there is a second solution of the triangle. Work it out and see which one your arm can reach.'],
+    words: [['inverse kinematics', 'where the tip should be → the angles'], ['atan2(left, forward)', 'the angle to a point, in all four directions'], ['law of cosines', 'the angles of a triangle from its three sides'], ['workspace', 'every point the arm can reach'], ['raise ValueError', 'stop with a clear message: this cannot be done']],
+  },
+  {
+    slug: 'camera-pick', title: 'The Arm Sees: Camera-Guided Picking', sessions: 2,
+    objective: 'I can calibrate a camera above the table, turn the position of a coloured block in the picture into centimetres, and make the arm pick it up wherever it is.',
+    about: 'Until now the blocks had to be exactly where the program expected. Now a camera looks down at the mat. The program finds the red block by its colour (as in the colour tracker), takes the middle of the red patch in <b>pixels</b>, and turns that into <b>centimetres from the arm\'s base</b>. That needs a <b>calibration</b>: two black dots 10 cm apart on the mat tell us how many pixels make a centimetre and where the base is. Then inverse kinematics does the rest. Put the block anywhere on the mat: the arm finds it and drops it in the blue bin.',
+    learn: ['Calibration: pixels per cm, and where the base is in the picture', 'Two coordinate systems: the picture (pixels, y goes down) and the table (cm, forward and left)', 'Finding a colour: HSV, a mask, the biggest patch, its middle', 'Putting the parts together: camera → position → angles → servos', 'Testing with practice photos before the real camera'],
+    applied: 'Fruit-picking robots, recycling sorters and warehouse arms all see where things are, turn pixels into positions and pick them up.',
+    realLife: 'Sorting machines in recycling plants use cameras and fast arms (or air jets) to pick out plastic bottles from a moving belt, many per second.',
+    funFact: 'Calibrating cameras is so important that factory robots check theirs against a printed pattern (a chessboard) every day.',
+    kit: [PI_KIT + ' with the Pi camera on a stand, 30–40 cm above the mat, looking straight down', 'Arduino Uno with CODE AI firmware', ARM_KIT, ARM_POWER, ARM_MAT + ', two black dots 10 cm and 20 cm in front of the base, a red cube and a blue bin (a box lid)'],
+    wiring: ARM_WIRING,
+    safety: [...ARM_SAFETY, ARM_FW, 'Fix the camera stand so it cannot fall onto the arm; keep its cable away from the moving joints.'],
+    code: `# The arm sees: find the red block in the camera picture, work out where it is in cm, pick it up
+import time
+import cv2
+from codeai import Uno, Camera
+from arm import Arm, pick, place
+
+PX_PER_CM = 20.0        # from calibrate.py: the two dots are 10 cm apart
+BASE_PX = (320, 460)    # where the arm's base is in the picture (from calibrate.py)
+BIN = (6, 11)           # the blue bin: 6 cm forward, 11 cm left
+
+
+def find_red(frame):
+    """The middle of the biggest red patch, in pixels, or None."""
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+    red = cv2.inRange(hsv, (0, 120, 70), (10, 255, 255)) | cv2.inRange(hsv, (170, 120, 70), (180, 255, 255))
+    contours, _ = cv2.findContours(red, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return None
+    biggest = max(contours, key=cv2.contourArea)
+    if cv2.contourArea(biggest) < 200:        # a few red pixels are not a block
+        return None
+    m = cv2.moments(biggest)
+    return m["m10"] / m["m00"], m["m01"] / m["m00"]
+
+
+def to_cm(px, py):
+    """Pixels in the picture to cm on the table, measured from the arm's base."""
+    forward = (BASE_PX[1] - py) / PX_PER_CM   # up the picture = forward
+    left = (BASE_PX[0] - px) / PX_PER_CM      # to the left in the picture = left
+    return forward, left
+
+
+camera = Camera(640, 480)
+arm = Arm(Uno())
+for turn in range(2):
+    frame = camera.read()
+    spot = find_red(frame)
+    if spot is None:
+        print("No red block: waiting")
+        time.sleep(1)
+        continue
+    forward, left = to_cm(*spot)
+    print(f"Red block at pixel ({spot[0]:.0f}, {spot[1]:.0f}) = {forward:.1f} cm forward, {left:.1f} cm left")
+    pick(arm, forward, left)
+    place(arm, *BIN)
+    print("In the bin")
+arm.move(base=90, shoulder=90, elbow=90)
+`,
+    files: { 'arm.py': `"""arm.py: the robot arm, with inverse kinematics from the Pick and Place lesson."""
+import math
+import time
+
+L1, L2 = 8.0, 12.0     # cm: shoulder to elbow, elbow to the gripper's tip
+HEIGHT = 6.0           # cm: the shoulder joint above the table
+
+
+class Arm:
+    """Four servos on the Uno. Angles in degrees; every move is smooth and inside safe limits."""
+    # joint: (Uno pin, lowest, highest, start angle)
+    JOINTS = {"base": (3, 0, 180, 90), "shoulder": (5, 15, 165, 90), "elbow": (6, 0, 150, 90), "gripper": (9, 20, 70, 70)}
+    OPEN, CLOSED = 70, 20
+
+    def __init__(self, uno):
+        self.uno = uno
+        self.angle = {}
+        for name, (pin, low, high, start) in self.JOINTS.items():
+            self.angle[name] = start
+            uno.servo(pin, start)
+
+    def safe(self, name, angle):
+        """The angle, kept between the joint's limits."""
+        pin, low, high, start = self.JOINTS[name]
+        return max(low, min(high, angle))
+
+    def move(self, seconds=1.0, **targets):
+        """Move several joints together, smoothly: arm.move(base=45, elbow=90)."""
+        targets = {name: self.safe(name, a) for name, a in targets.items()}
+        start = dict(self.angle)
+        steps = max(1, int(seconds / 0.03))
+        for k in range(1, steps + 1):
+            for name, target in targets.items():
+                a = start[name] + (target - start[name]) * k / steps
+                self.uno.servo(self.JOINTS[name][0], a)
+                self.angle[name] = a
+            time.sleep(0.03)
+
+    def gripper_at(self):
+        """Forward kinematics: where is the gripper's tip? (cm forward, cm left, cm up)"""
+        s = math.radians(self.angle["shoulder"])
+        f = math.radians(self.angle["shoulder"] - self.angle["elbow"])   # the forearm's angle
+        reach = L1 * math.cos(s) + L2 * math.cos(f)
+        up = HEIGHT + L1 * math.sin(s) + L2 * math.sin(f)
+        turn = math.radians(self.angle["base"] - 90)
+        return reach * math.cos(turn), reach * math.sin(turn), up
+
+
+
+def angles_for(forward, left, up):
+    """Inverse kinematics: the joint angles that put the gripper's tip at this point (cm)."""
+    reach = math.hypot(forward, left)                  # how far out, seen from above
+    base = 90 + math.degrees(math.atan2(left, forward))
+    z = up - HEIGHT                                    # up or down from the shoulder
+    d = math.hypot(reach, z)                           # shoulder to tip, in a straight line
+    if d > L1 + L2 or d < abs(L1 - L2):
+        raise ValueError(f"({forward}, {left}, {up}) is {d:.1f} cm from the shoulder; the arm reaches {abs(L1 - L2):.0f} to {L1 + L2:.0f} cm")
+    # the triangle shoulder - elbow - tip: the law of cosines gives its angles
+    inside = math.degrees(math.acos((L1 ** 2 + L2 ** 2 - d ** 2) / (2 * L1 * L2)))
+    lift = math.degrees(math.acos((L1 ** 2 + d ** 2 - L2 ** 2) / (2 * L1 * d)))
+    shoulder = math.degrees(math.atan2(z, reach)) + lift
+    elbow = 180 - inside
+    return base, shoulder, elbow
+
+
+def go(arm, forward, left, up, seconds=0.8):
+    base, shoulder, elbow = angles_for(forward, left, up)
+    arm.move(seconds, base=base, shoulder=shoulder, elbow=elbow)
+
+
+def pick(arm, forward, left):
+    """Open, come down round a block on the table, close, lift."""
+    arm.move(0.3, gripper=Arm.OPEN)
+    go(arm, forward, left, 6)
+    go(arm, forward, left, 1.5)
+    arm.move(0.3, gripper=Arm.CLOSED)
+    go(arm, forward, left, 8)
+
+
+def place(arm, forward, left, up=7):
+    go(arm, forward, left, up)
+    arm.move(0.3, gripper=Arm.OPEN)
+` },
+    fileNotes: 'The Arm class, with <code>angles_for()</code> from the last lesson and <code>pick()</code> and <code>place()</code>.',
+    runs: [{ uno: true, speed: 4, camera: ['arm-mat-1.jpg', 'arm-mat-2.jpg'], expect: [/Red block at pixel \(400, 180\) = 14\.0 cm forward, -4\.0 cm left\nIn the bin\n/, /Red block at pixel \(180, 280\) = 9\.0 cm forward, 7\.0 cm left\nIn the bin\n/] }],
+    extraPrograms: [{ file: 'calibrate.py', title: 'Part 1 program: calibrate.py', about: 'Finds the two black dots in the camera picture and works out <code>PX_PER_CM</code> and <code>BASE_PX</code> for the main program. Run it again whenever the camera moves.', code: `# Calibrate the camera: find the two black dots (10 cm and 20 cm in front of the arm)
+import cv2
+from codeai import Camera
+
+frame = Camera(640, 480).read()
+grey = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+_, dark = cv2.threshold(grey, 60, 255, cv2.THRESH_BINARY_INV)
+contours, _ = cv2.findContours(dark, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+dots = []
+for c in contours:
+    if 100 < cv2.contourArea(c) < 600:        # dot-sized dark patches only
+        m = cv2.moments(c)
+        dots.append((m["m10"] / m["m00"], m["m01"] / m["m00"]))
+dots.sort(key=lambda d: d[1])                 # far dot first (higher in the picture)
+if len(dots) != 2:
+    print("I need exactly two dots, I found", len(dots))
+else:
+    far, near = dots
+    px_per_cm = (near[1] - far[1]) / 10       # the dots are 10 cm apart
+    base = (near[0], near[1] + 10 * px_per_cm)   # the base is another 10 cm below the near dot
+    print(f"Dots at ({far[0]:.0f}, {far[1]:.0f}) and ({near[0]:.0f}, {near[1]:.0f})")
+    print(f"PX_PER_CM = {px_per_cm:.1f}")
+    print(f"BASE_PX = ({base[0]:.0f}, {base[1]:.0f})")
+`, runs: [{ camera: ['arm-mat-1.jpg'], expect: [/Dots at \(320, 60\) and \(320, 260\)\nPX_PER_CM = 20\.0\nBASE_PX = \(320, 460\)\n/] }] }],
+    plan: [
+      { title: 'Part 1', say: 'Teach the camera to measure.', steps: [
+        'Fix the camera stand above the mat, looking straight down. Put the two dots at 10 cm and 20 cm in front of the base.',
+        'Run <code>calibrate.py</code>. Copy its two numbers into the main program.',
+        'Check by hand: put the red cube on a grid crossing you know (say 12 cm forward, 4 cm left). What position does the program print?',
+        'Tilt the camera a little and calibrate again. Why do the numbers change, and why must the camera look straight down?',
+      ] },
+      { title: 'Part 2', say: 'See, think, move.', steps: [
+        'Run the main program with the cube in three different places. How many times did the arm pick it up?',
+        'Move the lamp: bright light from one side, then dim light. Does the red mask still find the cube? Change the HSV numbers if needed.',
+        'Make it pick up every red cube on the mat, one after another, until none is left.',
+        'Open the 🐞 version. Where does the arm go?',
+      ] },
+    ],
+    bug: {
+      symptom: 'The program says the red block is −14.0 cm forward, behind the arm, and the arm swings round to its far right instead of reaching for the block.',
+      hints: ['In a picture, which way does y grow: up or down?', 'The block is above the base in the picture (a smaller y). Is <code>py - BASE_PX[1]</code> positive or negative then?'],
+      answer: 'The 🐞 version works out <code>forward = (py - BASE_PX[1]) / PX_PER_CM</code>. In a picture <b>y grows downwards</b>, but forward on the table is <b>up</b> the picture, so the block above the base gets a negative distance. It must be <code>(BASE_PX[1] - py)</code>. Mixing up two coordinate systems is the most common bug in robot vision.',
+      change: ['    forward = (BASE_PX[1] - py) / PX_PER_CM   # up the picture = forward', '    forward = (py - BASE_PX[1]) / PX_PER_CM   # up the picture = forward'],
+      run: { uno: true, speed: 4, camera: ['arm-mat-1.jpg'], cameraLimit: 1, expect: [/Red block at pixel \(400, 180\) = -14\.0 cm forward, -4\.0 cm left\n/] },
+    },
+    challenges: ['Sort by colour with the camera: red cubes to the bin, blue cubes to a second place.', 'Show the camera picture with a circle on the block and its position in cm written next to it.', 'Pick from a moving target: a cube on a sheet of paper that a friend pulls slowly. How fast can it move before the arm misses?'],
+    words: [['calibration', 'measuring the camera so pixels can become centimetres'], ['PX_PER_CM', 'how many pixels make 1 cm on the mat'], ['coordinate system', 'where 0 is, and which way each number grows'], ['mask', 'a black-and-white picture: white where the colour is'], ['pipeline', 'camera → position → angles → servos']],
+  },
+];
+
+// ---- Module 5: Make it real -----------------------------------------------------------------------
+export const MAKE = [
+  {
+    slug: 'chassis-design', title: 'Design Your Own Chassis', sessions: 2,
+    objective: 'I can design a robot chassis on paper, find its centre of mass by weighing the parts, and place the heavy parts so the robot does not tip.',
+    about: 'The kit chassis was designed by someone else. Now you design one for your own robot: where every part goes, how the wires run, where the sensors look. A good chassis is <b>stable</b>: the robot stands on three points (two wheels and a ball caster), and its <b>centre of mass</b> (the balance point of all its parts) must stay well inside that triangle, even when it speeds up, brakes or climbs a ramp. Weigh each part, measure where it sits, and a weighted average tells you where the balance point is. Then build it in cardboard first, and in plywood, acrylic or a 3D print if you can.',
+    learn: ['The centre of mass: a weighted average of where the parts are', 'The support triangle: two wheels and the caster', 'Stability margin, and the slope where the robot tips', 'Design drawings: top view and side view, with measurements', 'Prototype in cardboard, test, then improve'],
+    applied: 'Car makers put the heavy battery of an electric car flat under the floor: a low centre of mass between the wheels, so it is hard to roll over.',
+    realLife: 'A forklift has a heavy counterweight at the back, so it does not tip forwards when it lifts a load in front.',
+    funFact: 'The Mars rover Perseverance\'s wheels and "rocker-bogie" legs let it tilt 45° in any direction without tipping over, yet its drivers keep it under 30° to be safe.',
+    kit: ['A kitchen scale (1 g steps), a ruler, squared paper', 'Corrugated cardboard (or 3 mm plywood or acrylic, or a 3D printer), a cutter or scissors, a glue gun, cable ties', 'The parts of your car: motors and wheels, caster, battery pack, Uno, L298N, sensors, the Pi and power bank', 'A board as a ramp and a protractor'],
+    wiring: [],
+    safety: ['Cut away from your hand, on a cutting mat, with a sharp blade (blunt blades slip). The teacher does the hot glue for younger groups, or use a low-temperature glue gun.', 'Keep the battery pack out of the way of screws and sharp edges: a pierced cell is dangerous.', 'Mount the Pi and the Uno on spacers or foam, never directly on metal parts.', 'Test the tip slope with the car switched off.'],
+    code: `# Where is your robot's centre of mass? Will it tip? (weigh each part, measure where it sits)
+import math
+
+# name, grams, cm forward of the wheel axle (+ = in front), cm left of the middle (+ = left)
+PARTS = [
+    ("chassis", 120, 2.0, 0.0),
+    ("2 motors and wheels", 110, 0.0, 0.0),
+    ("battery pack", 210, -4.0, 0.0),
+    ("Uno and L298N", 80, 3.0, 1.5),
+    ("Raspberry Pi and power bank", 290, 1.0, -1.0),
+    ("distance sensor", 15, 9.0, 0.0),
+]
+WHEEL_GAP = 13.0       # cm between the two wheels
+CASTER = 10.0          # cm: the ball caster, in front of the axle
+COM_HEIGHT = 5.0       # cm above the floor (estimate: the heavy parts' height)
+
+total = sum(g for _, g, _, _ in PARTS)
+forward = sum(g * x for _, g, x, _ in PARTS) / total
+left = sum(g * y for _, g, _, y in PARTS) / total
+print(f"Total mass {total} g")
+print(f"Centre of mass: {forward:.1f} cm in front of the axle, {left:.1f} cm left of the middle")
+
+# The car stands on three points: two wheels and the caster. The centre of mass must be inside
+# that triangle. How far is it from each edge? (a small distance = easy to tip that way)
+back = forward                                         # to the axle line (tips backwards)
+front = CASTER - forward                               # to the caster (tips forwards)
+half = WHEEL_GAP / 2 * (1 - forward / CASTER)          # the triangle's half-width at that point
+side = half - abs(left)                                # to the nearer side edge
+for name, margin in (("backwards", back), ("forwards", front), ("sideways", side)):
+    if margin <= 0:
+        print(f"Tips {name}: the centre of mass is outside the wheels!")
+    else:
+        angle = math.degrees(math.atan(margin / COM_HEIGHT))
+        print(f"Tips {name} on a slope of {angle:.0f} degrees ({margin:.1f} cm to spare)")
+`,
+    runs: [{ expect: [/Total mass 825 g\n/, /Centre of mass: 0\.1 cm in front of the axle, -0\.2 cm left of the middle\n/, /Tips backwards on a slope of 1 degrees \(0\.1 cm to spare\)\n/, /Tips forwards on a slope of 63 degrees/, /Tips sideways on a slope of 51 degrees/] }],
+    plan: [
+      { title: 'Part 1', say: 'Design on paper, check with numbers.', steps: [
+        'Run the program with the example car. Which way does it tip easily, and why? (Look at the battery.)',
+        'Move the battery pack to 3 cm in front of the axle and run again. What changed?',
+        'Weigh each part of your own car and measure where it sits. Put your numbers in <code>PARTS</code>.',
+        'Draw your chassis: top view and side view, full size, with every part and the cable routes. Mark the centre of mass with a cross.',
+      ] },
+      { title: 'Part 2', say: 'Build it, test it, improve it.', steps: [
+        'Cut the chassis from cardboard and fix the parts where your drawing says.',
+        'Find the real centre of mass: balance the car on a pencil, front to back, then side to side. Is it where the program said?',
+        'Tip test: put the car on a board and lift one end slowly until it tips, forwards, backwards and sideways. Measure the angles. Compare with the program.',
+        'Drive the PID straight-line test on your new chassis. Does it still drive straight?',
+        'Open the 🐞 version of the program. What is wrong with its centre of mass?',
+      ] },
+    ],
+    bug: {
+      symptom: 'The program says the centre of mass is 10.8 cm in front of the axle, past the caster, and that the car tips forwards, but the real car stands perfectly well.',
+      hints: ['Work out the centre of mass of just two parts by hand: 100 g at 0 cm and 300 g at 4 cm.', 'What is the 🐞 version dividing by?'],
+      answer: 'The 🐞 version divides by <code>len(PARTS)</code>, the <b>number</b> of parts (6), instead of the <b>total mass</b> (825 g). A weighted average divides the sum of (mass × position) by the sum of the masses. Dividing by the count would only be right if every part weighed exactly 1 gram.',
+      change: ['forward = sum(g * x for _, g, x, _ in PARTS) / total', 'forward = sum(g * x for _, g, x, _ in PARTS) / len(PARTS)'],
+      run: { expect: [/Centre of mass: 10\.8 cm in front of the axle/, /Tips forwards: the centre of mass is outside the wheels!/] },
+    },
+    challenges: ['A ramp test with the encoders: how steep a ramp can your car climb before the wheels slip (the counts go up but the car does not move)?', 'Design a mount for the camera that can be tilted to three fixed angles, and test which angle follows the line best.', 'Draw your chassis in a free 3D design program (Tinkercad) so it could be printed.'],
+    words: [['chassis', 'the frame every part is fixed to'], ['centre of mass', 'the balance point of all the parts together'], ['support triangle', 'the area between the wheels and the caster'], ['stability margin', 'how far the centre of mass is from tipping'], ['prototype', 'a quick first version, to test the idea']],
+  },
+  {
+    slug: 'solder-and-power', title: 'Soldering and Battery Power', sessions: 2,
+    objective: 'I can solder a small circuit safely, check it with a multimeter, and use a voltage divider so the robot knows how full its battery is.',
+    about: 'Jumper wires shake loose when a robot drives over bumps: competition robots are <b>soldered</b>. Solder is a metal that melts at about 220 °C and joins wires and pins for good. Today you solder headers onto a small board and build a <b>voltage divider</b>: two resistors that make the battery\'s 8.4 V three times smaller, so the Uno\'s analog pin (which takes at most 5 V) can measure it. The robot then knows when its battery is getting tired and stops before the motors get weak and the Pi restarts.',
+    learn: ['Soldering: heat the joint, feed the solder, a shiny cone', 'Checking with a multimeter: continuity, resistance and voltage', 'A voltage divider: <code>V_pin = V_battery × R2 / (R1 + R2)</code>', 'Lithium batteries: full, nearly empty, and why we stop early', 'A battery monitor in Python that switches the outputs off'],
+    applied: 'Every phone, laptop and electric scooter measures its battery voltage all the time to show the percentage and shut down safely.',
+    realLife: 'Electronics factories solder thousands of joints a minute with machines; repair technicians still solder by hand, just as you do today.',
+    funFact: 'Old solder had lead in it. Lead-free solder (tin, silver and copper) has been the rule for new electronics in many countries since 2006.',
+    kit: ['A temperature-controlled soldering iron with a stand and a wet sponge or brass wool (one per pair)', 'Lead-free solder (0.8 mm), safety glasses, a fan or an open window', 'A small piece of perfboard, male header pins, a 20 kΩ and a 10 kΩ resistor, wire, heat-shrink tubing', 'A multimeter', 'The car\'s battery pack (2 × 18650 in a holder with a switch), the Uno with CODE AI firmware'],
+    wiring: [['Divider', 'battery + (after the switch)', 'through 20 kΩ to the middle point'], ['Divider', 'middle point', 'Uno A5'], ['Divider', 'middle point', 'through 10 kΩ to battery −'], ['Battery −', 'GND', 'Uno GND']],
+    safety: ['The iron\'s tip is about 350 °C: it burns skin in an instant. Hold it only by the handle, always put it back in its stand, never put it down on the table.', 'Wear safety glasses: solder can spit. Work with a fan or an open window, and do not breathe the smoke.', 'Hold small parts with pliers, a clamp or tape, not your fingers. Wash your hands after soldering, before you eat.', 'Switch the iron off and unplug it at the end. It stays hot for several minutes.', 'Never solder onto battery cells, and never short a battery\'s + and −: lithium cells can get hot enough to burn.', 'Check every soldered board with the multimeter <b>before</b> connecting the battery.'],
+    code: `# Battery monitor: the motor battery's voltage through your soldered voltage divider on A5
+import time
+from codeai import Uno
+
+R1, R2 = 20000, 10000          # ohms: battery + -> R1 -> A5 -> R2 -> GND
+FULL, EMPTY = 8.4, 6.4         # volts: 2 lithium cells (18650) full and nearly empty
+LOW = 6.8                      # below this: warn, and stop the motors
+
+uno = Uno()
+
+def battery_volts():
+    reading = uno.analog_read("A5")              # 0-1023 for 0-5 V on the pin
+    pin_volts = reading / 1023 * 5
+    return pin_volts * (R1 + R2) / R2            # the divider made it 3 times smaller
+
+for i in range(12):
+    v = battery_volts()
+    percent = max(0, min(100, (v - EMPTY) / (FULL - EMPTY) * 100))
+    note = "  LOW: charge me" if v < LOW else ""
+    print(f"Battery {v:.2f} V  {percent:3.0f}%{note}")
+    if v < LOW:
+        uno.all_off()                            # a tired battery: stop before the voltage collapses
+    time.sleep(1)
+`,
+    runs: [{ uno: { analog: { 19: 546 } }, speed: 5, driver: 'wait(4.5)\nuno(analog=[19, 450])', expect: [/Battery 8\.0\d V   80%\n/, /Battery 6\.60 V   10%  LOW: charge me\n/] }],
+    plan: [
+      { title: 'Part 1', say: 'A good joint is shiny, like a small volcano.', steps: [
+        'Watch the teacher\'s demonstration: tin the tip, heat the pad and the pin together for 2 seconds, feed the solder in, take the solder away, then the iron.',
+        'Practise on a spare piece of perfboard: 10 header pins. Check each joint with a magnifier: shiny cone, not a ball, no bridges.',
+        'Measure: set the multimeter to continuity (beep) and check that neighbouring pins are NOT joined.',
+        'Solder the divider: 20 kΩ and 10 kΩ in a row, three wires (battery +, middle, battery −), heat-shrink on the joints. Measure the two resistors.',
+      ] },
+      { title: 'Part 2', say: 'The robot reads its own battery.', steps: [
+        'With the multimeter, measure the battery voltage, then the middle point of the divider. Is it one third?',
+        'Connect the middle point to A5 and the battery − to the Uno\'s GND. Run the program: does it agree with the multimeter?',
+        'Add <code>battery_volts()</code> to your car program: stop and say "charge me" when it is low.',
+        'Why do we stop at 6.8 V and not 6.0 V? (Look up the safe lowest voltage of a lithium cell.)',
+        'Open the 🐞 version. What does it say about a full battery?',
+      ] },
+    ],
+    bug: {
+      symptom: 'A full battery (the multimeter says 8.0 V) shows as 0.89 V, 0%, "LOW: charge me", and the program switches everything off.',
+      hints: ['The divider made the voltage 3 times smaller. To get the battery voltage back, do you multiply or divide by 3?', 'Work out <code>(R1 + R2) / R2</code> and <code>R2 / (R1 + R2)</code>.'],
+      answer: 'The 🐞 version multiplies by <code>R2 / (R1 + R2)</code> = 1/3: it makes the voltage smaller <b>again</b> instead of undoing the divider. The pin sees one third of the battery, so the battery is the pin voltage × <code>(R1 + R2) / R2</code> = × 3.',
+      change: ['    return pin_volts * (R1 + R2) / R2            # the divider made it 3 times smaller', '    return pin_volts * R2 / (R1 + R2)            # the divider made it 3 times smaller'],
+      run: { uno: { analog: { 19: 546 } }, speed: 5, expect: [/Battery 0\.89 V    0%  LOW: charge me\n/] },
+    },
+    challenges: ['Show the battery on the web dashboard from Stage 3A, with a colour: green, amber, red.', 'Log the voltage every 10 seconds while the car drives, and plot how it falls. How many minutes does a charge last?', 'Solder a neat connector for your line sensor array so it plugs in one way only.'],
+    words: [['solder', 'a metal that melts at about 220 °C and joins parts'], ['joint', 'one soldered connection'], ['continuity', 'the multimeter beeps: the two points are connected'], ['voltage divider', 'two resistors that make a voltage smaller'], ['heat-shrink', 'tubing that shrinks with heat to cover a joint']],
+  },
+];
+
+export const ALL_ROBOTICS_3B = [...LINE_FOLLOWING, ...MAZE, ...ARM, ...MAKE];

@@ -129,15 +129,50 @@
    "answer": "The 🐞 version adds only the two turns: <code>(ANGLE[path[-3]] + ANGLE[path[-1]]) % 360</code>. It forgets the U-turn in the middle, which is 180°. <code>R B R</code> is 90 + 180 + 90 = 360°, straight on; without the 180 it becomes 180°, another U-turn, and every shortening after it is wrong too."
   },
   {
+   "slug": "arm-joints",
+   "title": "Stage 3B · Class 13 · Module 4: The robot arm · Robot Arm: Joints and Angles",
+   "url": "/lessons/stage-3b/arm-joints/",
+   "symptom": "The arm moves exactly as before, but the printed positions are wrong: at \"ready\" (straight up, then flat forward) it says the tip is 8.4 cm forward and 13.2 cm up, not 12 and 14.",
+   "answer": "The 🐞 version gives <code>math.cos()</code> the shoulder angle in <b>degrees</b>: <code>s = self.angle[\"shoulder\"]</code>. Python's trigonometry works in <b>radians</b> (a full turn is 2π, about 6.28), so 90 means 90 radians, more than 14 full turns. <code>math.radians()</code> changes degrees to radians."
+  },
+  {
+   "slug": "pick-and-place",
+   "title": "Stage 3B · Class 14 · Module 4: The robot arm · Pick and Place: Inverse Kinematics",
+   "url": "/lessons/stage-3b/pick-and-place/",
+   "symptom": "For block B, straight in front of the arm, the base turns all the way to the left (base 180). Blocks A and C are found in the wrong places too.",
+   "answer": "The 🐞 version says <code>math.atan2(forward, left)</code>. <code>atan2</code> takes the <b>side</b> distance first and the <b>forward</b> distance second: <code>atan2(left, forward)</code>. With them swapped, a block straight ahead (left = 0) gives 90°, so the base turns a quarter turn too far. Many programmers make this mistake: always check atan2 with a point you know."
+  },
+  {
+   "slug": "camera-pick",
+   "title": "Stage 3B · Class 15 · Module 4: The robot arm · The Arm Sees: Camera-Guided Picking",
+   "url": "/lessons/stage-3b/camera-pick/",
+   "symptom": "The program says the red block is −14.0 cm forward, behind the arm, and the arm swings round to its far right instead of reaching for the block.",
+   "answer": "The 🐞 version works out <code>forward = (py - BASE_PX[1]) / PX_PER_CM</code>. In a picture <b>y grows downwards</b>, but forward on the table is <b>up</b> the picture, so the block above the base gets a negative distance. It must be <code>(BASE_PX[1] - py)</code>. Mixing up two coordinate systems is the most common bug in robot vision."
+  },
+  {
+   "slug": "chassis-design",
+   "title": "Stage 3B · Class 16 · Module 5: Make it real · Design Your Own Chassis",
+   "url": "/lessons/stage-3b/chassis-design/",
+   "symptom": "The program says the centre of mass is 10.8 cm in front of the axle, past the caster, and that the car tips forwards, but the real car stands perfectly well.",
+   "answer": "The 🐞 version divides by <code>len(PARTS)</code>, the <b>number</b> of parts (6), instead of the <b>total mass</b> (825 g). A weighted average divides the sum of (mass × position) by the sum of the masses. Dividing by the count would only be right if every part weighed exactly 1 gram."
+  },
+  {
+   "slug": "solder-and-power",
+   "title": "Stage 3B · Class 17 · Module 5: Make it real · Soldering and Battery Power",
+   "url": "/lessons/stage-3b/solder-and-power/",
+   "symptom": "A full battery (the multimeter says 8.0 V) shows as 0.89 V, 0%, \"LOW: charge me\", and the program switches everything off.",
+   "answer": "The 🐞 version multiplies by <code>R2 / (R1 + R2)</code> = 1/3: it makes the voltage smaller <b>again</b> instead of undoing the divider. The pin sees one third of the battery, so the battery is the pin voltage × <code>(R1 + R2) / R2</code> = × 3."
+  },
+  {
    "slug": "hazards",
-   "title": "Stage 3B · Class 13 · Module 4: Safety testing · What Could Go Wrong? Hazard Analysis",
+   "title": "Stage 3B · Class 18 · Module 6: Safety testing · What Could Go Wrong? Hazard Analysis",
    "url": "/lessons/stage-3b/hazards/",
    "symptom": "The table starts with the least risky hazard (the USB cable, RPN 24) and ends with the person's foot.",
    "answer": "The 🐞 version sorts without <code>reverse=True</code>, so the smallest risk comes first. A hazard list is read from the top: the most dangerous must be first, or a busy team fixes the easy things and never reaches the dangerous ones."
   },
   {
    "slug": "break-it",
-   "title": "Stage 3B · Class 13 · Module 4: Safety testing · Break It on Purpose",
+   "title": "Stage 3B · Class 18 · Module 6: Safety testing · Break It on Purpose",
    "url": "/lessons/stage-3b/break-it/",
    "symptom": "With the camera covered, the car drives straight off the line into the wall, and still prints \"20 s with no faults\".",
    "answer": "The 🐞 version calls a picture dark only below 4, but a covered camera still has noise, so its pictures average about 10–20. The check never fires. With dark pictures every pixel looks like \"line\", so the car steers straight and leaves the track. Set limits from measurements: print the brightness with the lens covered and uncovered, then choose a level between them."
