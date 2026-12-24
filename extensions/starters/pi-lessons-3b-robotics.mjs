@@ -292,4 +292,316 @@ car.stop()
   },
 ];
 
-export const ALL_ROBOTICS_3B = [...LINE_FOLLOWING];
+// ---- Module 3: Mazes --------------------------------------------------------------------------
+const SIDE_SONAR = 'A second HC-SR04 on the right side of the car, looking right (a small bracket or a folded card)';
+export const MAZE = [
+  {
+    slug: 'wall-maze', title: 'Escape the Maze: the Right-Hand Rule', sessions: 2,
+    objective: 'I can make the car escape a maze by keeping its right side near the wall, with a second distance sensor and a state for each situation.',
+    about: 'Put your right hand on the wall of a maze and never take it off: you will walk out (if the exit is on a wall connected to the start). That is the <b>right-hand rule</b>, and a robot can follow it with two distance sensors: one looking ahead, one looking right. Three situations, three actions: a wall ahead → turn left on the spot; an opening on the right → go round the corner to the right; otherwise → follow the wall at 16 cm with proportional steering. The finish is a green mat: all five floor sensors see it as dark.',
+    learn: ['The right-hand rule, and when it fails (an island in the middle)', 'A second sensor on the side: <code>car.right_distance_cm()</code>', 'Three situations, checked in the right order', 'Following a wall with P control: keep the distance at 16 cm', 'Limiting a correction: <code>max(-25, min(25, turn))</code>'],
+    applied: 'Robot vacuum cleaners follow walls to clean along the skirting, and rescue robots explore buildings the same way when there is no map.',
+    realLife: 'Micromouse is a world-wide competition where tiny robots explore a maze, then race to the centre. The fastest do it in under 5 seconds.',
+    funFact: 'The hedge maze at Hampton Court in England (planted around 1690) can be solved with the right-hand rule, but many modern mazes have islands so that it does not work.',
+    kit: [PI_KIT, CAR_KIT, CAR_PI, SIDE_SONAR, LINE_ARRAY, 'Cardboard walls about 15 cm high, corridors 50 cm wide, and a green paper exit mat'],
+    wiring: [...CAR_WIRING, ['2nd HC-SR04 (right side)', 'VCC / Trig / Echo / GND', 'Uno 5V / pin 12 / pin 13 / GND'], ...LINE_WIRING],
+    safety: [...CAR_SAFETY, FW6, 'Build the walls so they cannot fall on the car or on hands: tape them to the floor or lean them on books.'],
+    code: `# Escape the maze: keep your right hand on the wall
+import time
+from codeai import Uno, Car
+
+BASE = 50          # speed (%)
+WALL_CM = 16       # keep the right wall this far away
+KP = 3             # steering per cm off
+OPEN_CM = 35       # further than this on the right: an opening
+MAX_SECONDS = 120
+
+car = Car(Uno())
+
+def on_the_mat():
+    return all(r > 400 for r in car.line())   # the green mat under all five floor sensors
+
+start = time.monotonic()
+turns = {"left": 0, "right": 0}
+state = "follow"
+while time.monotonic() - start < MAX_SECONDS and not on_the_mat():
+    front = car.distance_cm()
+    right = car.right_distance_cm()
+    if 0 < front < 18:                       # a wall ahead: turn left on the spot
+        if state != "left":
+            turns["left"] += 1
+        state = "left"
+        car.drive(-45, 45)
+    elif right == 0 or right > OPEN_CM:      # an opening on the right: go round the corner
+        if state != "right":
+            turns["right"] += 1
+        state = "right"
+        car.drive(60, 30)
+    else:                                    # follow the wall
+        state = "follow"
+        turn = KP * (right - WALL_CM)
+        turn = max(-25, min(25, turn))
+        car.drive(BASE + turn, BASE - turn)
+    car.wait(0.02)
+car.stop()
+seconds = time.monotonic() - start
+print("Out!" if on_the_mat() else "Still in the maze.", f"{seconds:.0f} s, {turns['left']} left turns, {turns['right']} right turns")
+`,
+    runs: [{ sim: 'maze', speed: 8, expect: [/Out! \d+ s, \d+ left turns, \d+ right turns/, /, 0 bumps/] }],
+    plan: [
+      { title: 'Part 1', say: 'One hand on the wall.', steps: [
+        'Walk a paper maze with a finger on the right wall. Does it always get out? Draw a maze where it does not (an island).',
+        'Fit the second distance sensor on the right side, and wire it (battery off). Print both distances while you move a book near each.',
+        'Run the program in the virtual maze. Watch the map: where does the car turn left, where right?',
+        'Why must the "wall ahead" check come first? Swap the first two checks and watch what happens at a corner.',
+      ] },
+      { title: 'Part 2', say: 'Build it, then beat it.', steps: [
+        'Build a cardboard maze with 50 cm corridors (one per two groups). Run the car on it, safety officer ready.',
+        'Tune WALL_CM and KP for your walls. Cardboard is softer than the virtual walls: do the echoes change?',
+        'Time three runs. Then make it the <b>left</b>-hand rule (move the sensor, change three lines). Which is faster in your maze?',
+        'Open the 🐞 version in the virtual maze. What does the car do near the first wall?',
+      ] },
+    ],
+    bug: {
+      symptom: 'The car steers into the wall on its right, bumps it and stays there until the time runs out.',
+      hints: ['If the wall is 25 cm away (too far), which way should the car steer? Which way does the 🐞 version steer?', 'Work out <code>turn</code> for right = 25 in both versions.'],
+      answer: 'The 🐞 version works out <code>turn = KP * (WALL_CM - right)</code>. Too far from the wall now gives a negative turn, which steers left, further away, until the opening check takes over and the car swings right into the wall. Steering must make the error smaller: too far from the right wall → steer right → <code>KP * (right - WALL_CM)</code> is positive → the left wheel goes faster.',
+      change: ['        turn = KP * (right - WALL_CM)', '        turn = KP * (WALL_CM - right)'],
+      run: { sim: 'maze', speed: 8, expect: [/Still in the maze\./, /, [1-9] bumps?/] },
+    },
+    challenges: ['A dead-end detector: if the car turns left twice in a row within 2 seconds, it is in a dead end. Count them.', 'Map it: record each turn and the encoder distance between turns, and draw the maze on paper from the numbers.', 'Make the car escape the maze with an island (add a box in the virtual world or a cardboard island): what extra rule does it need?'],
+    words: [['right-hand rule', 'keep the wall on your right and you get out'], ['car.right_distance_cm()', 'the second sensor, looking right'], ['state', 'which situation the robot is in now'], ['max(-25, min(25, turn))', 'never steer harder than 25'], ['island', 'a wall not joined to the others: wall following can circle it for ever']],
+  },
+  {
+    slug: 'line-maze', title: 'Line Maze: Explore, Remember, Race', sessions: 2,
+    objective: 'I can make the car explore a line maze, remember every turn in a list, shorten the list by removing dead ends, and race the short way.',
+    about: 'This is a classic robotics competition. The maze is made of tape: junctions, corners and dead ends. In <b>run 1</b> the car explores with the right-hand rule and writes down every turn: <code>R</code>, <code>S</code> (straight), <code>L</code>, and <code>B</code> (back: a U-turn at a dead end). A dead end means the turn before it and the turn after it were a mistake together, so <code>R B R</code> can be replaced by one turn with the same total angle (90 + 180 + 90 = 360°: straight on). The list gets shorter while the car explores. In <b>run 2</b> the car takes only the short way, faster.',
+    learn: ['Junctions from five sensors: watch both sides all the way across, then decide', 'A list as a memory: <code>turns.append(choice)</code>', 'Shortening a path by adding angles: <code>(a + 180 + b) % 360</code>', 'Turning onto a new line, then leaving the junction before looking again', 'Saving the result in a file for the next run'],
+    applied: 'Warehouse and hospital robots learn a building once and then take the shortest route every time; your phone\'s maps app shortens routes in a similar way.',
+    realLife: 'Line maze races are part of many robotics festivals: the explore run counts a little, the race run counts most.',
+    funFact: 'The trick of adding the angles is the same maths a ship\'s navigator uses: turning right 90° and then right again 90° is the same as turning 180°.',
+    kit: [PI_KIT, CAR_KIT, CAR_PI, LINE_ARRAY, ENCODER_KIT, 'Black tape on a 50 cm grid (a maze like the virtual one), and a 16 cm square of green paper at the finish'],
+    wiring: [...CAR_WIRING, ...LINE_WIRING, ...ENCODER_WIRING],
+    safety: [...CAR_SAFETY, FW6],
+    code: `# Line maze, run 1: explore with the right-hand rule, remember every turn, cut out the dead ends
+import time
+from codeai import Uno, Car
+from codeai.car import CM_PER_SLOT
+
+BASE = 40          # slow while exploring (%)
+KP = 12
+DARK = 500
+WEIGHTS = [-2, -1, 0, 1, 2]
+MAX_SECONDS = 300
+
+car = Car(Uno())
+
+def seen():
+    """Which of the five sensors see tape: a list like [0, 0, 1, 1, 0], left to right."""
+    return [1 if r > DARK else 0 for r in car.line()]
+
+def forward_cm(cm):
+    """Drive straight ahead for \`cm\`, measured by the encoders. On the way, watch for lines
+    on the left and the right: (left, right) says if a branch was seen."""
+    left = right = 0
+    car.counts(reset=True)
+    car.forward(BASE)
+    while sum(car.counts()) / 2 * CM_PER_SLOT < cm:
+        s = seen()
+        left, right = left or s[0], right or s[4]
+        car.wait(0.01)
+    car.stop()
+    return left, right
+
+def follow(s):
+    """Proportional steering on the line, as in the line-sensor lesson."""
+    position = sum(w * o for w, o in zip(WEIGHTS, s)) / sum(s)
+    t = KP * position
+    car.drive(BASE + t, BASE - t)
+
+def spin(direction):
+    """Turn on the spot onto the next line: 1 = right, -1 = left."""
+    car.drive(40 * direction, -40 * direction)
+    while seen()[2]:                   # first leave the line we are on
+        car.wait(0.01)
+    while not seen()[2]:               # then turn until the middle sensor finds the next one
+        car.wait(0.01)
+    car.stop()
+    car.wait(0.3)                      # let it stop turning
+
+def leave_junction():
+    """Follow the new line for 6 cm without looking for junctions."""
+    car.counts(reset=True)
+    while sum(car.counts()) / 2 * CM_PER_SLOT < 6:
+        s = seen()
+        if any(s):
+            follow(s)
+        car.wait(0.01)
+
+def turn(choice):
+    if choice == "L":
+        spin(-1)
+    elif choice == "R":
+        spin(1)
+    elif choice == "B":
+        spin(1)                        # a U-turn: round to the right until the line comes back
+
+ANGLE = {"S": 0, "R": 90, "B": 180, "L": 270}
+NAME = {0: "S", 90: "R", 180: "B", 270: "L"}
+
+def shorten(path):
+    """A turn, a U-turn and a turn ("R B R") together are one turn: add up the angles."""
+    while len(path) >= 3 and path[-2] == "B":
+        total = (ANGLE[path[-3]] + 180 + ANGLE[path[-1]]) % 360
+        path[-3:] = [NAME[total]]
+    return path
+
+def choose(left, straight, right):
+    if right:                          # the right-hand rule
+        return "R"
+    if straight:
+        return "S"
+    if left:
+        return "L"
+    return "B"                         # a dead end
+
+turns, short = [], []
+start = time.monotonic()
+while time.monotonic() - start < MAX_SECONDS:
+    s = seen()
+    if s[0] or s[4] or not any(s):     # a junction, a corner or the end of a line
+        more_left, more_right = forward_cm(8)   # the wheels are now over the junction
+        left, right = s[0] or more_left, s[4] or more_right
+        s = seen()
+        if all(s):                     # still dark everywhere: the finish mat
+            break
+        choice = choose(left, any(s[1:4]), right)
+        turns.append(choice)
+        short = shorten(short + [choice])
+        turn(choice)
+        leave_junction()
+        continue
+    follow(s)
+    car.wait(0.01)
+car.stop()
+print("Every turn:", " ".join(turns))
+print("The short way:", " ".join(short))
+with open("maze_path.txt", "w") as f:
+    f.write(" ".join(short))
+print(f"Explored in {time.monotonic() - start:.0f} s")
+`,
+    runs: [{ sim: 'line-maze', speed: 6, expect: [/Every turn: R S B R B R R R R B R R S R B L R L\n/, /The short way: S R S R L L\n/, /, 0 bumps/], made: ['maze_path.txt'] }],
+    extraPrograms: [{ file: 'maze_race.py', title: 'Part 2 program: maze_race.py', about: 'Run 2: it reads the short way from <code>maze_path.txt</code> (run 1 wrote it) and takes one turn of the plan at each junction. Put the car back at the start first.', code: `# Line maze, run 2: the race. Take the short way that run 1 saved in maze_path.txt
+import time
+from codeai import Uno, Car
+from codeai.car import CM_PER_SLOT
+
+BASE = 55          # faster now: no exploring
+KP = 12
+DARK = 500
+WEIGHTS = [-2, -1, 0, 1, 2]
+MAX_SECONDS = 300
+
+car = Car(Uno())
+
+def seen():
+    """Which of the five sensors see tape: a list like [0, 0, 1, 1, 0], left to right."""
+    return [1 if r > DARK else 0 for r in car.line()]
+
+def forward_cm(cm):
+    """Drive straight ahead for \`cm\`, measured by the encoders. On the way, watch for lines
+    on the left and the right: (left, right) says if a branch was seen."""
+    left = right = 0
+    car.counts(reset=True)
+    car.forward(BASE)
+    while sum(car.counts()) / 2 * CM_PER_SLOT < cm:
+        s = seen()
+        left, right = left or s[0], right or s[4]
+        car.wait(0.01)
+    car.stop()
+    return left, right
+
+def follow(s):
+    """Proportional steering on the line, as in the line-sensor lesson."""
+    position = sum(w * o for w, o in zip(WEIGHTS, s)) / sum(s)
+    t = KP * position
+    car.drive(BASE + t, BASE - t)
+
+def spin(direction):
+    """Turn on the spot onto the next line: 1 = right, -1 = left."""
+    car.drive(40 * direction, -40 * direction)
+    while seen()[2]:                   # first leave the line we are on
+        car.wait(0.01)
+    while not seen()[2]:               # then turn until the middle sensor finds the next one
+        car.wait(0.01)
+    car.stop()
+    car.wait(0.3)                      # let it stop turning
+
+def leave_junction():
+    """Follow the new line for 6 cm without looking for junctions."""
+    car.counts(reset=True)
+    while sum(car.counts()) / 2 * CM_PER_SLOT < 6:
+        s = seen()
+        if any(s):
+            follow(s)
+        car.wait(0.01)
+
+def turn(choice):
+    if choice == "L":
+        spin(-1)
+    elif choice == "R":
+        spin(1)
+    elif choice == "B":
+        spin(1)                        # a U-turn: round to the right until the line comes back
+
+with open("maze_path.txt") as f:
+    path = f.read().split()
+print("The plan:", " ".join(path))
+
+start = time.monotonic()
+while time.monotonic() - start < MAX_SECONDS:
+    s = seen()
+    if s[0] or s[4] or not any(s):     # a junction: take the next turn of the plan
+        forward_cm(8)
+        if all(seen()):                # the finish mat
+            break
+        if not path:
+            print("The plan ran out before the finish!")
+            break
+        choice = path.pop(0)
+        print("Junction:", choice)
+        turn(choice)
+        leave_junction()
+        continue
+    follow(s)
+    car.wait(0.01)
+car.stop()
+print(f"Finished in {time.monotonic() - start:.1f} s")
+`, runs: [{ sim: 'line-maze', speed: 6, files: { 'maze_path.txt': 'S R S R L L' }, expect: [/The plan: S R S R L L\n/, /(Junction: [SRL]\n){6}Finished in \d+\.\d s\n/, /, 0 bumps/] }] }],
+    plan: [
+      { title: 'Part 1', say: 'Explore and write everything down.', steps: [
+        'Draw the virtual maze on paper. Walk it with your finger using the right-hand rule and write the turns: R, S, L, B.',
+        'Shorten your list by hand: find each <code>B</code>, add the angles of the turns either side plus 180, and replace the three letters.',
+        'Run <code>maze_explore.py</code> in the virtual line maze. Does its list match yours? Does its short way?',
+        'Tape your own maze on a 50 cm grid (straight dead ends only) and explore it with the real car.',
+      ] },
+      { title: 'Part 2', say: 'Now race.', steps: [
+        'Put the car back at the start and run <code>maze_race.py</code>. Time it, and compare with the explore run.',
+        'Make the race faster: a higher BASE between junctions, slower just before them. What goes wrong first?',
+        'Change the maze (move one dead end). Explore again: does the short way change?',
+        'Open the 🐞 version of <code>maze_explore.py</code> in the virtual maze. Look at "The short way". Would the race work?',
+      ] },
+    ],
+    bug: {
+      symptom: 'The car explores exactly as before, with the same list of every turn, but "The short way" comes out as <code>B S R L</code>, which would send the race car the wrong way at the first junction.',
+      hints: ['Shorten <code>R B R</code> by hand: what is the total angle?', 'Compare the angle sum in <code>shorten()</code> with your sum.'],
+      answer: 'The 🐞 version adds only the two turns: <code>(ANGLE[path[-3]] + ANGLE[path[-1]]) % 360</code>. It forgets the U-turn in the middle, which is 180°. <code>R B R</code> is 90 + 180 + 90 = 360°, straight on; without the 180 it becomes 180°, another U-turn, and every shortening after it is wrong too.',
+      change: ['total = (ANGLE[path[-3]] + 180 + ANGLE[path[-1]]) % 360', 'total = (ANGLE[path[-3]] + ANGLE[path[-1]]) % 360'],
+      run: { sim: 'line-maze', speed: 6, expect: [/Every turn: R S B R B( [RSLB])+\n/, /The short way: B S R L\n/] },
+    },
+    challenges: ['Use the left-hand rule for exploring. Is the list of every turn shorter or longer in this maze? Is the short way the same?', 'Add the encoder distance between junctions to the list, so the race car can go fast on long straights and slow down just before a junction.', 'A maze with a loop: show that the shortening can fail, and explain why.'],
+    words: [['junction', 'a place where the car can choose a way'], ['dead end', 'the line stops: turn back (B)'], ['path', 'the list of turns, in order'], ['% 360', 'the remainder after 360: angles go round'], ['maze_path.txt', 'the short way, saved for run 2']],
+  },
+];
+
+export const ALL_ROBOTICS_3B = [...LINE_FOLLOWING, ...MAZE];

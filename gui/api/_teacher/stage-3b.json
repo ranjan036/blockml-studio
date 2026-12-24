@@ -88,42 +88,56 @@
   },
   {
    "slug": "obstacle-on-the-line",
-   "title": "Stage 3B · Class 9 · Module 3: Obstacles and challenges · Something on the Line",
+   "title": "Stage 3B · Class 9 · Module 3: Obstacles and mazes · Something on the Line",
    "url": "/lessons/stage-3b/obstacle-on-the-line/",
    "symptom": "Near the box the car jerks forward and stops again and again, switching FOLLOW → WAIT → FOLLOW dozens of times, creeping closer.",
    "answer": "The 🐞 version goes back to FOLLOW when <code>d &gt; 5</code>: a box 19 cm away is \"clear\", so the car drives on, gets closer than 20 cm, stops, is \"clear\" again… That flip-flopping is called dithering. The cure is <b>hysteresis</b>: go again only when the way is clearly free, <code>d &gt; GO_AT</code> with GO_AT bigger than STOP_AT."
   },
   {
    "slug": "colour-signs",
-   "title": "Stage 3B · Class 9 · Module 3: Obstacles and challenges · Read the Signs",
+   "title": "Stage 3B · Class 9 · Module 3: Obstacles and mazes · Read the Signs",
    "url": "/lessons/stage-3b/colour-signs/",
    "symptom": "The car stops at the red card, waits 3 seconds, then stops again, and again: it never gets past it.",
    "answer": "The 🐞 version sets <code>ignore_until = time.monotonic()</code>, which is \"now\", so it ignores nothing. After the 3-second stop the red card is still in view, so the car obeys it again for ever. Ignoring the sign for 3 seconds (<code>+ 3</code>) lets the car drive past it."
   },
   {
    "slug": "chase-the-ball",
-   "title": "Stage 3B · Class 10 · Module 3: Obstacles and challenges · Chase the Ball",
+   "title": "Stage 3B · Class 10 · Module 3: Obstacles and mazes · Chase the Ball",
    "url": "/lessons/stage-3b/chase-the-ball/",
    "symptom": "The car keeps finding the ball and losing it again a moment later, spinning back and forth, and never follows it.",
    "answer": "The 🐞 version works out <code>turn = 40 * (160 - x) / 160</code>: the sign is the wrong way round, so the car turns away from the ball as soon as it sees it, loses it, searches back and sees it again. Steering must be <code>(x - 160)</code>: positive when the target is on the right."
   },
   {
    "slug": "people-first",
-   "title": "Stage 3B · Class 10 · Module 3: Obstacles and challenges · People First",
+   "title": "Stage 3B · Class 10 · Module 3: Obstacles and mazes · People First",
    "url": "/lessons/stage-3b/people-first/",
    "symptom": "The car drives on for every picture, even the one with two people in it.",
    "answer": "The 🐞 version sets <code>min_score=0.95</code>: the AI must be 95% sure before it reports anything, and it rarely is, so it reports no people (and nothing else). For safety, a <b>miss</b> (a person not seen) is far worse than a false alarm (stopping for a coat stand), so safety rules use a <i>lower</i> threshold, and test it on many pictures of people."
   },
   {
+   "slug": "wall-maze",
+   "title": "Stage 3B · Class 11 · Module 3: Obstacles and mazes · Escape the Maze: the Right-Hand Rule",
+   "url": "/lessons/stage-3b/wall-maze/",
+   "symptom": "The car steers into the wall on its right, bumps it and stays there until the time runs out.",
+   "answer": "The 🐞 version works out <code>turn = KP * (WALL_CM - right)</code>. Too far from the wall now gives a negative turn, which steers left, further away, until the opening check takes over and the car swings right into the wall. Steering must make the error smaller: too far from the right wall → steer right → <code>KP * (right - WALL_CM)</code> is positive → the left wheel goes faster."
+  },
+  {
+   "slug": "line-maze",
+   "title": "Stage 3B · Class 12 · Module 3: Obstacles and mazes · Line Maze: Explore, Remember, Race",
+   "url": "/lessons/stage-3b/line-maze/",
+   "symptom": "The car explores exactly as before, with the same list of every turn, but \"The short way\" comes out as <code>B S R L</code>, which would send the race car the wrong way at the first junction.",
+   "answer": "The 🐞 version adds only the two turns: <code>(ANGLE[path[-3]] + ANGLE[path[-1]]) % 360</code>. It forgets the U-turn in the middle, which is 180°. <code>R B R</code> is 90 + 180 + 90 = 360°, straight on; without the 180 it becomes 180°, another U-turn, and every shortening after it is wrong too."
+  },
+  {
    "slug": "hazards",
-   "title": "Stage 3B · Class 11 · Module 4: Safety testing · What Could Go Wrong? Hazard Analysis",
+   "title": "Stage 3B · Class 13 · Module 4: Safety testing · What Could Go Wrong? Hazard Analysis",
    "url": "/lessons/stage-3b/hazards/",
    "symptom": "The table starts with the least risky hazard (the USB cable, RPN 24) and ends with the person's foot.",
    "answer": "The 🐞 version sorts without <code>reverse=True</code>, so the smallest risk comes first. A hazard list is read from the top: the most dangerous must be first, or a busy team fixes the easy things and never reaches the dangerous ones."
   },
   {
    "slug": "break-it",
-   "title": "Stage 3B · Class 11 · Module 4: Safety testing · Break It on Purpose",
+   "title": "Stage 3B · Class 13 · Module 4: Safety testing · Break It on Purpose",
    "url": "/lessons/stage-3b/break-it/",
    "symptom": "With the camera covered, the car drives straight off the line into the wall, and still prints \"20 s with no faults\".",
    "answer": "The 🐞 version calls a picture dark only below 4, but a covered camera still has noise, so its pictures average about 10–20. The check never fires. With dark pictures every pixel looks like \"line\", so the car steers straight and leaves the track. Set limits from measurements: print the brightness with the lens covered and uncovered, then choose a level between them."

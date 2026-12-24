@@ -4,6 +4,7 @@ Wiring (the same as Stage 1B and Intermediate Robotics):
     L298N ENA / IN1 / IN2 (left motor)   -> Uno pin 11 / 6 / 7
     L298N ENB / IN3 / IN4 (right motor)  -> Uno pin 3 / 5 / 4
     HC-SR04 Trig / Echo                  -> Uno pin 9 / 10
+    2nd HC-SR04 on the right side (maze) -> Uno pin 12 / 13
     5 IR line sensors (analog out)       -> Uno A4 (left) A3 A2 (middle) A1 A0 (right), as in Level 2
     Wheel encoders (slot sensors, D0)    -> Uno pin 2 (left wheel), pin 8 (right wheel)
 
@@ -19,6 +20,7 @@ from .uno import Uno, UnoError, pin_number
 LEFT = (11, 6, 7)
 RIGHT = (3, 5, 4)
 TRIG, ECHO = 9, 10
+SIDE_TRIG, SIDE_ECHO = 12, 13  # a second HC-SR04, on the right side, looking right
 LINE = ("A4", "A3", "A2", "A1", "A0")  # left to right
 ENCODERS = (2, 8)  # left, right
 SLOTS = 20  # slots in the encoder disc: 20 pulses a wheel turn
@@ -113,6 +115,10 @@ class Car:
         left = self.uno.count(self.encoders[0], reset)
         right = self.uno.count(self.encoders[1], reset)
         return left, right
+
+    def right_distance_cm(self):
+        """A second HC-SR04 on the right side (pins 12 / 13): cm to the wall, 0 = no echo."""
+        return self.uno.distance_cm(SIDE_TRIG, SIDE_ECHO)
 
     def _park(self):
         try:

@@ -7,7 +7,7 @@ A floor with tracks, boxes and coloured cards, and a virtual car wired like the 
     car = Car(uno)
     camera = Camera()                # sees the virtual floor from the car's camera
 
-Worlds: line, track, obstacle, cards, ball, room, course, floor. For testing: CODEAI_SIM_START="x,y,heading"
+Worlds: line, track, obstacle, cards, ball, room, course, floor, maze, line-maze. For testing: CODEAI_SIM_START="x,y,heading"
 (cm, cm, degrees) starts the car elsewhere, CODEAI_SIM_FAULT=camera-dark (or camera-frozen,
 sensor-zero, left-motor-weak) breaks something after CODEAI_SIM_FAULT_AT seconds (5), and
 CODEAI_SIM_SPEED=5 runs the program's clock 5 times faster. Like a real car, the virtual one is not
@@ -35,6 +35,7 @@ CAMERA_DELAY = 0.1  # seconds between taking a picture and the program getting i
 WHEELBASE = 13.0
 CAR_LEN, CAR_WIDTH = 20.0, 14.0
 SENSOR_AHEAD = 10.0  # the HC-SR04 is 10 cm in front of the car's centre
+SIDE_SENSOR = (4.0, -7.0)  # the second HC-SR04 (pins 12/13): 4 cm ahead, on the right side, looking right
 LINE_AHEAD, LINE_GAP = 8.0, 1.6  # the IR line-sensor array: 8 cm ahead, sensors 1.6 cm apart
 CAMERA_VIEW = ((14, 9), (58, 32))  # (cm ahead of the centre, half-width) at the bottom and top of the picture; the bumper is 10 cm ahead
 
@@ -81,6 +82,7 @@ class World:
         self.things = []
         self.oval = None  # (cx, cy, rx, ry): an oval line
         self.track = None  # (cx, cy, half_w, half_h, r): a rounded-rectangle line
+        self.tapes = []  # straight pieces of tape: (x0, y0, x1, y1)
         self.loop = None  # (cx, cy, rx, ry) around which laps are counted
         self.width, self.height = 240.0, 160.0
         self.start = (120.0, 130.0, 0.0)
@@ -164,6 +166,8 @@ class World:
                     cv2.line(img, (int(x0), int(y0)), (int(x1), int(y1)), TAPE, tape, cv2.LINE_AA)
                 for (ex, ey, a) in ((cx + hw - r, cy - hh + r, 270), (cx + hw - r, cy + hh - r, 0), (cx - hw + r, cy + hh - r, 90), (cx - hw + r, cy - hh + r, 180)):
                     cv2.ellipse(img, (int(ex), int(ey)), (int(r), int(r)), 0, a, a + 90, TAPE, tape, cv2.LINE_AA)
+            for (x0, y0, x1, y1) in self.tapes:
+                cv2.line(img, (int(x0 * PX), int(y0 * PX)), (int(x1 * PX), int(y1 * PX)), TAPE, tape, cv2.LINE_8)
             self._floor = img
         return self._floor
 
@@ -358,40 +362,51 @@ class World:
         hit, _ = self._ray(limit)
         return hit
 
-    def _ray(self, limit=400.0):
-        """The nearest thing in the HC-SR04's cone (about 15 degrees each side): (thing, cm)."""
+    def _ray(self, limit=400.0, side=False):
+        """The nearest thing in an HC-SR04's cone (about 15 degrees each side): (thing, cm).
+        `side`: the second sensor, on the right side, looking right."""
         best = (None, 0.0)
         for spread in (-15.0, -7.5, 0.0, 7.5, 15.0):
-            hit, d = self._beam(limit, math.radians(spread))
+            hit, d = self._beam(limit, math.radians(spread), side)
             if hit is not None and (best[0] is None or d < best[1]):
                 best = (hit, d)
         return best
 
-    def _beam(self, limit, spread):
+    def _beam(self, limit, spread, side=False):
         c0, s0 = math.cos(self.heading), math.sin(self.heading)
-        x0, y0 = self.x + SENSOR_AHEAD * c0, self.y + SENSOR_AHEAD * s0
-        c, s = math.cos(self.heading + spread), math.sin(self.heading + spread)
-        d = 0.0
-        while d < limit:
-            px, py = x0 + d * c, y0 + d * s
-            if not (0 <= px <= self.width and 0 <= py <= self.height):
+        if side:
+            a, b = SIDE_SENSOR
+            x0, y0 = self.x + a * c0 + b * s0, self.y + a * s0 - b * c0
+            look = self.heading + math.pi / 2  # y grows downwards: +90 degrees is the car's right
+        else:
+            x0, y0 = self.x + SENSOR_AHEAD * c0, self.y + SENSOR_AHEAD * s0
+            look = self.heading
+        c, s = math.cos(look + spread), math.sin(look + spread)
+        # where the beam meets each solid thing, and the edge of the world (exact, so it is fast)
+        best, hit = limit, None
+        for t in self.things:
+            if not (t.here and t.solid):
+                continue
+            d = _ray_circle(x0, y0, c, s, t.x, t.y, t.w / 2) if t.round else _ray_box(x0, y0, c, s, *t.rect())
+            if d is not None and d < best:
+                best, hit = d, t
+        if hit is None:
+            d = _ray_box(x0, y0, c, s, 0, 0, self.width, self.height, inside=True)
+            if d is not None and d < limit:
                 return "wall", d
-            for t in self.things:
-                if t.here and t.solid and t.contains(px, py):
-                    return t, d
-            d += 0.5 if d < 60 else 1.0
-        return None, 0.0
+            return None, 0.0
+        return hit, best
 
     def distance_ahead(self):
         _, d = self._ray()
         return d
 
-    def sensor(self):
-        """What the HC-SR04 says: cm with a little jitter, 0 when nothing is in range."""
+    def sensor(self, side=False):
+        """What an HC-SR04 says: cm with a little jitter, 0 when nothing is in range."""
         self.update()
         if self.fault("sensor-zero"):  # a loose Echo wire: no echo ever comes back
             return 0.0
-        _, d = self._ray()
+        _, d = self._ray(side=side)
         if d <= 2:
             return 0.0 if d == 0 else 2.0
         return round(d + self._random.uniform(-0.3, 0.3), 1)
@@ -440,6 +455,31 @@ class World:
                 print(f"VIRTUAL: the map of the drive is in {path}", flush=True)
         except Exception:
             pass
+
+
+def _ray_box(x0, y0, c, s, ax, ay, bx, by, inside=False):
+    """Distance along the ray (x0, y0) + d (c, s) to the box [ax, bx] x [ay, by]: where it
+    enters it, or with inside=True where it leaves it (the walls round the world). None: missed."""
+    near, far = 0.0, math.inf
+    for o, v, lo, hi in ((x0, c, ax, bx), (y0, s, ay, by)):
+        if abs(v) < 1e-9:
+            if not lo <= o <= hi:
+                return None
+            continue
+        t1, t2 = (lo - o) / v, (hi - o) / v
+        near, far = max(near, min(t1, t2)), min(far, max(t1, t2))
+    if near > far:
+        return None
+    return far if inside else near
+
+
+def _ray_circle(x0, y0, c, s, cx, cy, r):
+    dx, dy = cx - x0, cy - y0
+    along = dx * c + dy * s
+    gap = dx * dx + dy * dy - along * along
+    if along < 0 or gap > r * r:
+        return None
+    return max(0.0, along - math.sqrt(r * r - gap))
 
 
 # ---- the worlds ---------------------------------------------------------------------------
@@ -499,9 +539,66 @@ def _floor(w):
     w.start = (30.0, 80.0, 0.0)
 
 
+CELL = 50.0  # cm: one square of a maze
+
+
+def _build_maze(w, plan):
+    """Walls from a picture: '+--+' and '|' (one cell = 3 characters across, 2 lines down)."""
+    rows = len(plan) // 2
+    cols = (len(plan[0]) - 1) // 3
+    w.width, w.height = cols * CELL + 20, rows * CELL + 20
+    wall = (90, 90, 90)
+    for r, line in enumerate(plan):
+        y = 10 + r / 2 * CELL  # the line of a horizontal wall, or the middle of a row of cells
+        for k, ch in enumerate(line):
+            if r % 2 == 0 and ch == "-" and k % 3 == 1:  # a wall along the top of cell k // 3
+                w.box("a wall", 10 + (k // 3 + 0.5) * CELL, y, CELL + 2, 2, wall)
+            elif r % 2 == 1 and ch == "|" and k % 3 == 0:  # a wall on the left of cell k // 3
+                w.box("a wall", 10 + k / 3 * CELL, y, 2, CELL + 2, wall)
+    return cols, rows
+
+
+def _cell(c, r):
+    return 10 + (c + 0.5) * CELL, 10 + (r + 0.5) * CELL
+
+
+def _maze(w):
+    # a wall maze, 5 × 4 squares of 50 cm: start bottom left facing up, a green mat at the exit
+    _build_maze(w, [
+        "+--+--+--+--+--+",
+        "|        |     |",
+        "+  +--+  +  +  +",
+        "|  |     |  |  |",
+        "+  +  +  +  +  +",
+        "|  |  |     |  |",
+        "+  +  +  +--+  +",
+        "|     |        |",
+        "+--+--+--+--+--+",
+    ])
+    x, y = _cell(4, 0)
+    w.card("the exit mat", x, y, 30, 30, "green")
+    x, y = _cell(0, 3)
+    w.start = (x, y, -math.pi / 2)
+
+
+def _line_maze(w):
+    # a tape maze on a 50 cm grid: junctions, dead ends, and a green finish mat
+    w.width, w.height = 270.0, 220.0
+    g = lambda c, r: (35 + c * CELL, 185 - r * CELL)  # grid point (c, r), r = 0 at the bottom
+    for (a, b) in [((0, 0), (0, 3)), ((0, 1), (2, 1)), ((1, 1), (1, 2)), ((0, 3), (3, 3)), ((2, 3), (2, 2)),
+                   ((3, 3), (3, 0)), ((3, 1), (4, 1)), ((3, 0), (2, 0)), ((4, 1), (4, 3))]:
+        (x0, y0), (x1, y1) = g(*a), g(*b)
+        w.tapes.append((x0, y0, x1, y1))
+    x, y = g(4, 3)
+    w.card("the finish mat", x, y, 16, 16, "green")
+    x, y = g(0, 0)
+    w.start = (x, y, -math.pi / 2)
+
+
 FAULTS = ("camera-dark", "camera-frozen", "sensor-zero", "left-motor-weak")
 
-WORLDS = {"line": _line, "track": _track, "obstacle": _obstacle, "cards": _cards, "ball": _ball, "room": _room, "course": _course, "floor": _floor}
+WORLDS = {"line": _line, "track": _track, "obstacle": _obstacle, "cards": _cards, "ball": _ball, "room": _room, "course": _course, "floor": _floor,
+          "maze": _maze, "line-maze": _line_maze}
 
 
 class _Clock:
@@ -627,10 +724,10 @@ class VirtualUno(Uno):
         if cmd == "H":  # a DHT11: a mild room
             return "27.0" if a[1] == 0 else "60.0"
         if cmd == "U":
-            if (pin, a[1]) != (9, 10):
-                return "0.0"  # only the front sensor is wired in the virtual car
+            if (pin, a[1]) not in ((9, 10), (12, 13)):
+                return "0.0"  # the virtual car has a front sensor (9/10) and a right one (12/13)
             time.sleep(0.02)  # a real HC-SR04 reading takes up to about 25 ms
-            return f"{self.world.sensor():.1f}"
+            return f"{self.world.sensor(side=(pin == 12)):.1f}"
         raise UnoError("The Uno said: err command")
 
     def close(self):
