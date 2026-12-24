@@ -1,10 +1,10 @@
-// Stage 3B in the real editor (headless Chrome) and the real Python Lab: the Room Logger logs
+// Stage 4B in the real editor (headless Chrome) and the real Python Lab: the Room Logger logs
 // labelled rows (keys set the label) and opens them in the Lab; the trained rules run on the
 // virtual board (green / yellow / red LED); fix-the-bug versions show their bugs; the index
 // has 21 lessons in 30 sessions; machine learning lessons run in the Lab with scikit-learn.
 // Needs a built editor in gui/build with the extensions and lessons copied in (built with
 // STARTER_BASE=http://localhost:8177/extensions/) and a built BlockML in C:/blockml/dist.
-// Run: node test/browser/stage3b-e2e.mjs
+// Run: node test/browser/stage4b-e2e.mjs
 import http from 'node:http';
 import zlib from 'node:zlib';
 import fs from 'node:fs';
@@ -96,7 +96,7 @@ const fakeVision = `const m = await import('/extensions/vision-runtime.js'); con
   v.want = () => {}; v.faces = () => window.__faces || []; v.hands = () => window.__hands || []; return true;`;
 
 async function open(slug, file = 'project.sb3', ext = 'blockmlArduino') {
-  const url = `http://localhost:${PORT}/lessons/stage-3b/${slug}/${file}`;
+  const url = `http://localhost:${PORT}/lessons/stage-4b/${slug}/${file}`;
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/editor?project_url=${encodeURIComponent(url)}` });
   await until(`${slug}/${file} loaded`, `return window.vm && vm.extensionManager.isExtensionLoaded('blockmlArduino') && vm.extensionManager.isExtensionLoaded(${JSON.stringify(ext)}) && vm.runtime.targets.some(t => t.sprite && t.sprite.name === 'Arduino')`, 40000);
   await sleep(800);
@@ -208,8 +208,8 @@ try {
   await expectPanel('board model bug: dark (light 200) shows green "cosy"', /green LED HIGH[\s\S]*yellow LED LOW/, 4000);
   await stop();
 
-  // The Stage 3B plan: 21 lessons in 30 sessions; every page opens; Lab links carry the lesson.
-  await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-3b/` });
+  // The Stage 4B plan: 21 lessons in 30 sessions; every page opens; Lab links carry the lesson.
+  await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-4b/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
   const kickers = await js(`return [...document.querySelectorAll('main section .kicker')].map(k => k.textContent)`);
@@ -235,8 +235,8 @@ try {
   check('spam filter runs: the "win a free phone" message is SPAM', /SPAM  Click now to win a free phone/.test(spam.out), spam.out);
 
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/` });
-  await until('lessons index', `return document.body.innerText.includes('Stage 3B: machine learning, honestly')`);
-  check('the lessons page links to Stage 3B', true);
+  await until('lessons index', `return document.body.innerText.includes('Stage 4B: machine learning, honestly')`);
+  check('the lessons page links to Stage 4B', true);
 } catch (err) {
   check('test ran to the end', false, err.message);
   await shot('stage3b-failure.png').catch(() => {});

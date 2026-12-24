@@ -1,5 +1,5 @@
 #!/bin/bash
-# CODE AI toolkit for the Raspberry Pi (CODE AI Level 4). Part of BlockML Studio, GPL-3.0.
+# CODE AI toolkit for the Raspberry Pi (CODE AI Level 3). Part of BlockML Studio, GPL-3.0.
 #
 #   curl -sSL https://studio.blockml.codeai.ltd/pi/setup.sh | bash
 #
@@ -48,7 +48,7 @@ download() { # path sha256
   mv "$target.part" "$target"
   echo "  $1"
 }
-# FILES (written by build-stage4a.mjs)
+# FILES (written by build-stage3a.mjs)
 mkdir -p "$HOME_DIR/projects"
 
 # "import codeai" works in every Python program (Thonny too).

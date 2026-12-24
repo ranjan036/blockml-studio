@@ -1,4 +1,4 @@
-// CODE AI Level 3, Stage 3A (Class 9): the Python lessons, as data. build-stage3a.mjs turns
+// CODE AI Level 4, Stage 4A (Class 10): the Python lessons, as data. build-stage4a.mjs turns
 // them into pages; test/python-lessons.test.js runs every program (and every fix-the-bug
 // version) in real Python and checks what the page promises.
 //
@@ -976,7 +976,7 @@ print("Saved survey-shared.csv for sharing")
   },
 ];
 
-// ---- Module 3: sensor data into Python (the Studio data logger is built in build-stage3a) --
+// ---- Module 3: sensor data into Python (the Studio data logger is built in build-stage4a) --
 export const SENSOR_LESSONS = [
   {
     slug: 'plot-sensor-log', title: 'Plot Your Sensor Log', sessions: 1,
@@ -1093,7 +1093,7 @@ plt.show()
 export const CAPSTONE = {
   slug: 'data-story', title: 'Capstone: A Data Story from Our Own Sensors', sessions: 3,
   objective: 'I can ask a question about my surroundings, collect sensor data to answer it, analyse it in Python and present an honest answer.',
-  about: 'Your Stage 3A project brings the three strands together: a <b>robotics</b> data logger you build, <b>Python</b> that cleans, summarises and charts the data, and <b>AI-cycle</b> thinking about your question, your evidence and its limits. The result is a data story: a question, a chart and a short, honest answer.',
+  about: 'Your Stage 4A project brings the three strands together: a <b>robotics</b> data logger you build, <b>Python</b> that cleans, summarises and charts the data, and <b>AI-cycle</b> thinking about your question, your evidence and its limits. The result is a data story: a question, a chart and a short, honest answer.',
   learn: ['Turning a curiosity into a question data can answer', 'Planning what to measure, how often, for how long', 'Cleaning and summarising your own log', 'One clear chart that answers the question', 'Saying what your data cannot tell you'],
   applied: 'This is how real research starts, from a school science fair to a scientist\'s first study.',
   realLife: 'Citizen-science projects collect air and water readings from thousands of volunteers to map pollution.',

@@ -1,167 +1,160 @@
 {
- "name": "Stage 4A Raspberry Pi (Level 4)",
+ "name": "Stage 4A Python and data (Level 4)",
  "order": 4.1,
  "items": [
   {
-   "slug": "set-up-pi",
-   "title": "Stage 4A · Session 1 · Module 1: Meet the Raspberry Pi · Set Up Your Raspberry Pi",
-   "url": "/lessons/stage-4a/set-up-pi/",
-   "symptom": "Thonny will not run the program: it says <b>SyntaxError</b> and marks the first print line.",
-   "answer": "The 🐞 version leaves out the comma: <code>print(\"Hello! I am\" name)</code>. In Python, the things you print are separated by commas. Thonny marks the line where it got confused: look there and just before it."
+   "slug": "hello-python",
+   "title": "Stage 4A · Session 1 · Module 1: Python basics · Hello, Python!",
+   "url": "/lessons/stage-4a/hello-python/",
+   "symptom": "The program stops before printing anything and shows a red SyntaxError.",
+   "answer": "The text on line 2 has no closing quote mark: <code>print(\"Hello, Python!)</code>. Add <code>\"</code> before the bracket. Python reads the whole program before running it, so one slip stops everything."
   },
   {
-   "slug": "terminal",
-   "title": "Stage 4A · Session 2 · Module 1: Meet the Raspberry Pi · The Terminal: Talking to Linux",
-   "url": "/lessons/stage-4a/terminal/",
-   "symptom": "With the Pi at 85 °C the report says only \"Warm\" instead of \"Too hot\".",
-   "answer": "The 🐞 version asks <code>temp &gt; 70</code> first. 85 is above 70, so it prints \"Warm\" and never reaches the <code>temp &gt; 80</code> test. In an if / elif chain, put the strictest test first."
+   "slug": "name-card",
+   "title": "Stage 4A · Session 2 · Module 1: Python basics · Variables and Input: Name Card",
+   "url": "/lessons/stage-4a/name-card/",
+   "symptom": "After typing the age, the program stops with <i>TypeError: can only concatenate str (not \"int\") to str</i>.",
+   "answer": "Line 2 is <code>age = input(…)</code>, so <code>age</code> is the text \"14\" and <code>age + 1</code> mixes text with a number. Wrap it: <code>age = int(input(\"How old are you? \"))</code>."
   },
   {
-   "slug": "files-and-logs",
-   "title": "Stage 4A · Session 3 · Module 1: Meet the Raspberry Pi · Files and Logs: The Pi Remembers",
-   "url": "/lessons/stage-4a/files-and-logs/",
-   "symptom": "The second time you run it, the program stops with <b>KeyError: 'cpu_c'</b>, and the readings from the first run are gone.",
-   "answer": "The 🐞 version opens the file with <code>\"w\"</code>, which empties it. Because the file existed, <code>new_file</code> is False and no header row is written, so the first data row becomes the header and there is no <code>cpu_c</code> column. Use <code>\"a\"</code> to add to a log; <code>\"w\"</code> only for a brand-new file."
+   "slug": "unit-converter",
+   "title": "Stage 4A · Session 3 · Module 1: Python basics · Numbers and Maths: Unit Converter",
+   "url": "/lessons/stage-4a/unit-converter/",
+   "symptom": "0 °C comes out as 57.6 °F. Water freezes at 32 °F, so something is wrong.",
+   "answer": "The formula is written <code>c + 32 * 9 / 5</code>, so Python works out <code>32 * 9 / 5</code> first. The right order is <code>c * 9 / 5 + 32</code>. Testing with a value you know is how engineers catch this."
   },
   {
-   "slug": "blink",
-   "title": "Stage 4A · Session 4 · Module 2: GPIO with gpiozero · Blink: Your First GPIO Pin",
-   "url": "/lessons/stage-4a/blink/",
-   "symptom": "The program runs and prints on / off ten times, but the LED never lights.",
-   "answer": "The 🐞 version says <code>LED(11)</code>: the pin <i>position</i>. gpiozero takes GPIO numbers, so it switched GPIO 11 (which is pin 23) on and off instead. The LED on pin 11 is GPIO 17: <code>LED(17)</code>. You can also write <code>LED(\"BOARD11\")</code> to use positions."
+   "slug": "river-watch",
+   "title": "Stage 4A · Session 4 · Module 1: Python basics · Decisions: River Watch",
+   "url": "/lessons/stage-4a/river-watch/",
+   "symptom": "At 8.5 m the program says only WARNING, never DANGER.",
+   "answer": "The tests are in the wrong order: <code>if level &gt;= 6</code> comes first, and 8.5 passes it, so the <code>elif level &gt;= 8</code> is never reached. Put the biggest test first."
   },
   {
-   "slug": "button",
-   "title": "Stage 4A · Session 5 · Module 2: GPIO with gpiozero · Buttons and Events",
-   "url": "/lessons/stage-4a/button/",
-   "symptom": "Before you touch anything it says \"Press number 1 - the LED is on\" and the LED lights. After that, the button does nothing.",
-   "answer": "The 🐞 version says <code>button.when_pressed = pressed()</code>. The brackets <b>call</b> the function straight away (so it runs once at the start), and its result, <code>None</code>, becomes the event. Give the function itself, without brackets: <code>button.when_pressed = pressed</code>."
+   "slug": "times-tables",
+   "title": "Stage 4A · Session 5 · Module 1: Python basics · Loops: Times Tables and Totals",
+   "url": "/lessons/stage-4a/times-tables/",
+   "symptom": "The times table stops at 9: the \"x 10\" line is missing.",
+   "answer": "<code>range(1, 10)</code> counts 1 to 9: the end number is never included. Use <code>range(1, 11)</code>. Being one off at the end of a loop is so common it has a name: an off-by-one error."
   },
   {
-   "slug": "traffic-lights",
-   "title": "Stage 4A · Session 6 · Module 2: GPIO with gpiozero · Traffic Lights with a Crossing Button",
-   "url": "/lessons/stage-4a/traffic-lights/",
-   "symptom": "During \"walk\", the amber light stays on together with the red, and it never goes off.",
-   "answer": "The 🐞 version leaves out <code>lights.amber.off()</code>, so amber is switched on and never off. Every <code>on()</code> in a sequence needs its <code>off()</code>. (<code>lights.off()</code> switches all three off at once.)"
+   "slug": "guess-the-number",
+   "title": "Stage 4A · Session 6 · Module 1: Python basics · While Loops: Guess the Number",
+   "url": "/lessons/stage-4a/guess-the-number/",
+   "symptom": "The secret is 37. Guess 25 and the program says \"Too high!\", which is impossible.",
+   "answer": "The two messages are swapped: <code>if guess &gt; secret: print(\"Too low!\")</code>. Swap them back (or swap the &lt; and &gt;). Programs that run without an error can still be wrong, so test them."
   },
   {
-   "slug": "pwm-colour",
-   "title": "Stage 4A · Session 7 · Module 2: GPIO with gpiozero · Brightness and Colour: PWM",
-   "url": "/lessons/stage-4a/pwm-colour/",
-   "symptom": "It prints \"brightness 0.0\" and then stops with <b>OutputDeviceBadValue: PWMLED value must be between 0 and 1</b>.",
-   "answer": "The 🐞 version sets <code>lamp.value = step * 25</code>, the Arduino way (0–255). gpiozero uses 0 to 1 for brightness, so 25 is refused. Use <code>step / 10</code>. To convert an Arduino number, divide by 255."
+   "slug": "class-marks",
+   "title": "Stage 4A · Sessions 7–8 · Module 1: Python basics · Lists: Class Marks",
+   "url": "/lessons/stage-4a/class-marks/",
+   "symptom": "After Ankita joins with 81, the average jumps to 87.8: higher than almost everyone's mark.",
+   "answer": "The second average divides by <code>6</code>, a number typed in, but there are now 7 marks. Use <code>len(marks)</code> so the program counts for you. Avoid typing a count that can change."
   },
   {
-   "slug": "buzzer-music",
-   "title": "Stage 4A · Session 8 · Module 2: GPIO with gpiozero · Music with a Buzzer",
-   "url": "/lessons/stage-4a/buzzer-music/",
-   "symptom": "The scale plays up to \"Dha\", then the program stops with <b>ValueError: tone is out of the device's range</b>.",
-   "answer": "The 🐞 version makes <code>TonalBuzzer(18)</code>, which by default plays only one octave either side of middle A (220 to 880 Hz). Ni is B5, 988 Hz: out of range. <code>octaves=2</code> widens it to 110–1760 Hz. Every device has a range: read the error and the documentation."
+   "slug": "secret-code",
+   "title": "Stage 4A · Session 9 · Module 1: Python basics · Strings: Secret Code",
+   "url": "/lessons/stage-4a/secret-code/",
+   "symptom": "\"Meet at the zoo\" becomes \"phhw dw wkh }rr\": the z turned into a curly bracket.",
+   "answer": "Without <code>% 26</code>, z (25) + 3 = 28, which is past the alphabet, and <code>chr</code> gives \"}\". <code>(number + shift) % 26</code> wraps round: 28 % 26 = 2, which is c."
   },
   {
-   "slug": "distance-sensor",
-   "title": "Stage 4A · Session 9 · Module 2: GPIO with gpiozero · Distance Sensor: A Parking Helper",
-   "url": "/lessons/stage-4a/distance-sensor/",
-   "symptom": "Nothing is printed at all. Thonny fills up with warnings: <b>DistanceSensorNoEcho: no echo received</b>, and the program seems stuck.",
-   "answer": "The 🐞 version swaps the pins: <code>echo=23, trigger=24</code>. The Pi clicks on the Echo wire and listens on the Trig wire, so no echo ever comes back. gpiozero waits for its first good readings before it gives a distance, so the program waits forever, warning each time. Match the program to the wiring: <code>echo=24, trigger=23</code>. The same warning appears when a wire is loose or the sensor has no 5 V."
+   "slug": "robot-grid",
+   "title": "Stage 4A · Sessions 10–11 · Module 1: Python basics · Functions: Robot on a Grid",
+   "url": "/lessons/stage-4a/robot-grid/",
+   "symptom": "The program prints 8 on its own line, then \"Steps back home: None\".",
+   "answer": "The function <code>print</code>s the distance instead of <code>return</code>ing it. A function without return gives back <code>None</code>. Printing shows a value to people; returning hands it to the program."
   },
   {
-   "slug": "servo-gauge",
-   "title": "Stage 4A · Session 10 · Module 2: GPIO with gpiozero · Servo: A Temperature Gauge",
-   "url": "/lessons/stage-4a/servo-gauge/",
-   "symptom": "The gauge works normally, but when the Pi gets above 80 °C (or below 30 °C) the program stops with an error about the angle.",
-   "answer": "The 🐞 version has no clamping line. At 90 °C the formula gives 216°, which the servo cannot reach, so gpiozero refuses it and the program stops. <code>max(0, min(180, angle))</code> keeps every angle between 0 and 180. Real readings go outside the range you planned for: always clamp."
+   "slug": "word-book",
+   "title": "Stage 4A · Session 12 · Module 1: Python basics · Dictionaries: Assamese Word Book",
+   "url": "/lessons/stage-4a/word-book/",
+   "symptom": "Looking up \"school\" stops the program with <i>KeyError: 'school'</i>.",
+   "answer": "The 🐞 version looks the word up straight away. Check first with <code>if word in words:</code> (or use <code>words.get(word, \"not known\")</code>)."
   },
   {
-   "slug": "motion-alarm",
-   "title": "Stage 4A · Session 11 · Module 2: GPIO with gpiozero · Motion Alarm with a PIR Sensor",
-   "url": "/lessons/stage-4a/motion-alarm/",
-   "symptom": "The alarm comes on at the first movement and never stops, even when the room is empty again.",
-   "answer": "The 🐞 version never sets <code>pir.when_no_motion = still</code>, so nothing ever switches the LED and buzzer off. Two events that undo each other must both be connected."
+   "slug": "score-keeper",
+   "title": "Stage 4A · Session 13 · Module 1: Python basics · Files: Score Keeper",
+   "url": "/lessons/stage-4a/score-keeper/",
+   "symptom": "Only the last player's score is ever listed: all the others vanish.",
+   "answer": "<code>open(\"scores.txt\", \"w\")</code> means write a new file: it wipes what was there. <code>\"a\"</code> (append) adds to the end."
   },
   {
-   "slug": "uno-friend",
-   "title": "Stage 4A · Session 12 · Module 3: The Pi and the Uno as a team · Why the Pi Needs a Friend: the Uno",
-   "url": "/lessons/stage-4a/uno-friend/",
-   "symptom": "The numbers are only ever 0 or 1, and the bar never appears.",
-   "answer": "The 🐞 version uses <code>uno.digital_read(\"A0\")</code>, which can only say 0 (low) or 1 (high), exactly like the Pi's own pins. To get the whole range, 0–1023, use <code>uno.analog_read(\"A0\")</code>."
+   "slug": "quiz-master",
+   "title": "Stage 4A · Session 14 · Module 1: Python basics · Mini Project: Quiz Master",
+   "url": "/lessons/stage-4a/quiz-master/",
+   "symptom": "Typing \"Brahmaputra \" (with a capital B and a space) is marked wrong.",
+   "answer": "The 🐞 version compares exactly what was typed. <code>.strip()</code> removes spaces at the ends and <code>.lower()</code> makes small letters, so both are the same text."
   },
   {
-   "slug": "two-boards",
-   "title": "Stage 4A · Session 13 · Module 3: The Pi and the Uno as a team · Two Boards, One Program",
-   "url": "/lessons/stage-4a/two-boards/",
-   "symptom": "The knob still dims the LED, but pressing the button prints an error, <b>UnoError: There is no pin 45 on the Uno</b>, and the servo does not move.",
-   "answer": "The 🐞 version says <code>uno.servo(angle, 5)</code>: the angle first. The toolkit expects the pin first, then the angle, so it looked for \"pin 45\". When a function takes several values, check their order in its description (in Thonny, <code>help(uno.servo)</code> in the Shell)."
+   "slug": "first-charts",
+   "title": "Stage 4A · Session 15 · Module 2: Data, charts and the AI project cycle · Charts with Python",
+   "url": "/lessons/stage-4a/first-charts/",
+   "symptom": "The program stops at the bar chart with a ValueError about shapes.",
+   "answer": "There are 5 fruits but only 4 votes. A chart needs one value for every label: the two lists must be the same length."
   },
   {
-   "slug": "sensor-chart",
-   "title": "Stage 4A · Session 14 · Module 3: The Pi and the Uno as a team · Sensor Logger and Charts on the Pi",
-   "url": "/lessons/stage-4a/sensor-chart/",
-   "symptom": "Every row's <code>time_s</code> is 0.0 (or almost), and the chart is squashed into one thin vertical line.",
-   "answer": "The 🐞 version sets <code>start = time.time()</code> inside the loop, so the stopwatch restarts before every reading and <code>time.time() - start</code> is always about 0. Start it once, before the loop."
+   "slug": "pandas-tables",
+   "title": "Stage 4A · Sessions 16–17 · Module 2: Data, charts and the AI project cycle · Tables with pandas: Our Class Survey",
+   "url": "/lessons/stage-4a/pandas-tables/",
+   "symptom": "The program stops with <i>KeyError: 'Sleep'</i>.",
+   "answer": "There is no column called <code>Sleep</code>; it is <code>sleep_hours</code>, in small letters. Column names must match exactly."
   },
   {
-   "slug": "web-dashboard",
-   "title": "Stage 4A · Sessions 15–16 · Module 3: The Pi and the Uno as a team · A Web Dashboard on the Pi",
-   "url": "/lessons/stage-4a/web-dashboard/",
-   "symptom": "The page shows \"...\" and never a number. Opening <code>/data</code> says <b>Internal Server Error</b>, and Thonny shows <b>TypeError: The view function did not return a valid response</b>.",
-   "answer": "The 🐞 version returns <code>uno.analog_read(\"A0\")</code>, a bare number. Flask can only send text, HTML or JSON, so it fails with error 500. Wrap the numbers: <code>jsonify(light=..., cpu=...)</code>."
+   "slug": "asking-questions",
+   "title": "Stage 4A · Session 18 · Module 2: Data, charts and the AI project cycle · Asking Questions of Data",
+   "url": "/lessons/stage-4a/asking-questions/",
+   "symptom": "Class 8 seems to read far more than the others: over 50 books a month!",
+   "answer": "The 🐞 version uses <code>.sum()</code>: the total for the class, not the average. Class 8 has the most students, so its total is biggest. To compare groups of different sizes, use the mean."
   },
   {
-   "slug": "remote-control",
-   "title": "Stage 4A · Session 17 · Module 3: The Pi and the Uno as a team · Remote Control from Your Phone",
-   "url": "/lessons/stage-4a/remote-control/",
-   "symptom": "Any code works: even an empty box switches the LED and moves the servo.",
-   "answer": "The 🐞 version has lost the check (<code>if code != SECRET: ... return ..., 403</code>), so every request is obeyed. Security checks must come first in every function that changes something, and must <b>return</b> so the rest does not run."
+   "slug": "honest-charts",
+   "title": "Stage 4A · Session 19 · Module 2: Data, charts and the AI project cycle · Charts That Tell the Truth",
+   "url": "/lessons/stage-4a/honest-charts/",
+   "symptom": "Both charts now make Shop B look much dearer, including the one titled \"Honest\".",
+   "answer": "The right chart's axis starts at 97 (<code>right.set_ylim(97, 103)</code>), so it is misleading too. Bar charts must start at 0: <code>set_ylim(0, 110)</code>. Some bugs only a person checking the result can catch."
   },
   {
-   "slug": "power-on",
-   "title": "Stage 4A · Session 18 · Module 3: The Pi and the Uno as a team · Make It a Device: Start at Power-On",
-   "url": "/lessons/stage-4a/power-on/",
-   "symptom": "A quick, accidental press of the button switches the Pi off straight away.",
-   "answer": "The 🐞 version uses <code>button.when_pressed = shut_down</code>, so the shortest touch switches the Pi off. <code>when_held</code> waits for <code>hold_time</code> (3 seconds) first. Dangerous or final actions should be hard to do by accident."
+   "slug": "will-it-rain",
+   "title": "Stage 4A · Sessions 20–21 · Module 2: Data, charts and the AI project cycle · The AI Project Cycle: Will It Rain Tomorrow?",
+   "url": "/lessons/stage-4a/will-it-rain/",
+   "symptom": "The test score always comes out exactly the same as the training score.",
+   "answer": "The 🐞 version \"tests\" on the training days: <code>accuracy(train, best_limit)</code>. That is like marking yourself with the answers you studied. Testing must use days the model never saw: <code>accuracy(test, best_limit)</code>."
   },
   {
-   "slug": "camera",
-   "title": "Stage 4A · Session 19 · Module 4: The camera and AI on the device · The Camera: Photos and a Timelapse",
-   "url": "/lessons/stage-4a/camera/",
-   "symptom": "It says \"Saved\" twelve times, but the video has only 1 frame and the folder has only one photo.",
-   "answer": "The 🐞 version saves every photo as <code>frame.jpg</code>, so each new photo replaces the last one. Number the names: <code>f\"frame-{count:03d}.jpg\"</code> (<code>:03d</code> pads to 001, 002, … so they sort in the right order)."
+   "slug": "best-fit",
+   "title": "Stage 4A · Session 22 · Module 2: Data, charts and the AI project cycle · Predicting with a Line of Best Fit",
+   "url": "/lessons/stage-4a/best-fit/",
+   "symptom": "The program says the plant grows about 1.6 cm a day, but the chart shows about 0.6.",
+   "answer": "The 🐞 version swaps them: <code>np.polyfit(plant[\"height_cm\"], plant[\"day\"], 1)</code> fits \"days per cm\" instead of \"cm per day\". x (what you know) goes first, y (what you predict) second."
   },
   {
-   "slug": "colour-tracker",
-   "title": "Stage 4A · Sessions 20–21 · Module 4: The camera and AI on the device · Colour Tracker: Follow the Yellow Thing",
-   "url": "/lessons/stage-4a/colour-tracker/",
-   "symptom": "It always says \"no yellow\", even with a bright yellow ball in front of the camera. (It sometimes \"finds\" blue things.)",
-   "answer": "The 🐞 version converts with <code>COLOR_RGB2HSV</code>, as if the picture were red-green-blue. OpenCV pictures are <b>blue-green-red</b>, so red and blue are swapped: yellow (red + green) becomes cyan (blue + green), whose hue is about 90, far from 20–35. Use <code>COLOR_BGR2HSV</code>."
+   "slug": "privacy-fairness",
+   "title": "Stage 4A · Session 23 · Module 2: Data, charts and the AI project cycle · Data, Privacy and Fairness",
+   "url": "/lessons/stage-4a/privacy-fairness/",
+   "symptom": "The \"After\" list still has <code>roll_no</code>: the shared file still identifies every student.",
+   "answer": "Only <code>name</code> is dropped. A roll number identifies a student just as well as a name. Drop both: <code>survey.drop(columns=[\"name\", \"roll_no\"])</code>."
   },
   {
-   "slug": "motion-camera",
-   "title": "Stage 4A · Session 22 · Module 4: The camera and AI on the device · Motion Detector Camera",
-   "url": "/lessons/stage-4a/motion-camera/",
-   "symptom": "The percentage always says 0.0% and it never saves a photo, however much you wave.",
-   "answer": "The 🐞 version sets <code>before = grey</code> <i>before</i> comparing, so it compares each picture with itself, and nothing ever changes. Keep the old picture until after the comparison, then replace it."
+   "slug": "data-logger",
+   "title": "Stage 4A · Session 24 · Module 3: Sensor data into Python · Sensor Data Logger",
+   "url": "/lessons/stage-4a/data-logger/",
+   "symptom": "The log should take a minute, but it is full after about 6 seconds: 60 rows, about 10 every second.",
+   "answer": "The <b>wait 1</b> block is missing from the repeat loop, so the 60 readings are taken as fast as possible. The wait sets the logging rate."
   },
   {
-   "slug": "face-finder",
-   "title": "Stage 4A · Session 23 · Module 4: The camera and AI on the device · Face Finder on the Device",
-   "url": "/lessons/stage-4a/face-finder/",
-   "symptom": "It finds \"faces\" in a bowl of fruit and on walls, and the LED is almost always on.",
-   "answer": "The 🐞 version uses <code>min_score=0.1</code>: it accepts anything the model is even 10% sure about, so patterns in fruit or walls count as faces (false positives). A higher threshold gives fewer false alarms but may miss real faces (false negatives): the same trade-off as the flood alarm in Level 3."
+   "slug": "plot-sensor-log",
+   "title": "Stage 4A · Session 25 · Module 3: Sensor data into Python · Plot Your Sensor Log",
+   "url": "/lessons/stage-4a/plot-sensor-log/",
+   "symptom": "It says it got dark at 120 seconds, but the chart clearly stays bright until about 7 minutes.",
+   "answer": "The 🐞 version tests the raw <code>light</code> column, so the single shadow at 120 s counts as \"dark\". Test the smoothed column: one odd reading cannot pull an average of 5 below 300."
   },
   {
-   "slug": "object-finder",
-   "title": "Stage 4A · Session 24 · Module 4: The camera and AI on the device · Object Finder: 80 Everyday Things",
-   "url": "/lessons/stage-4a/object-finder/",
-   "symptom": "It always says \"nothing\", even with a person or a cup right in front of the camera.",
-   "answer": "The 🐞 version asks for <code>min_score=0.9</code>. This small model is rarely 90% sure, even when it is right (most scores are 0.4–0.8), so it keeps nothing. A threshold must suit the model: look at real scores first, then choose."
-  },
-  {
-   "slug": "teach-the-pi",
-   "title": "Stage 4A · Sessions 25–26 · Module 4: The camera and AI on the device · Teach the Pi: Your Own Image Classifier",
-   "url": "/lessons/stage-4a/teach-the-pi/",
-   "symptom": "It finds labels called 001, 002, 003… instead of your labels, and the test accuracy is very low.",
-   "answer": "The 🐞 version labels each photo with <code>photo.stem</code>, the file name without <code>.jpg</code> (001, 002…), so photo 001 of a pen and photo 001 of a cap get the same \"label\", and the real labels are lost. The label must come from the folder: <code>folder.name</code>. Always print your labels before training."
+   "slug": "soil-rain-station",
+   "title": "Stage 4A · Sessions 26–27 · Module 3: Sensor data into Python · Soil and Rain Station",
+   "url": "/lessons/stage-4a/soil-rain-station/",
+   "symptom": "The per-minute table has 120 rows, one for every reading, instead of 10.",
+   "answer": "The 🐞 version uses <code>/</code>, so 125 s becomes minute 2.08333…, a different \"minute\" for every reading. <code>//</code> drops the remainder: 125 // 60 = 2, so readings 120–179 s share minute 2. (<code>.astype(int)</code> then makes 2.0 a whole number.)"
   }
  ]
 }

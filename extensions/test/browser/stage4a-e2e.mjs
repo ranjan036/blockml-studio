@@ -1,4 +1,4 @@
-// Stage 3A robotics lessons in the real editor (headless Chrome), on the virtual board:
+// Stage 4A robotics lessons in the real editor (headless Chrome), on the virtual board:
 // each project loads, the green flag runs, and the panel shows what the lesson promises
 // (button → LED, colours, notes, knob → brightness, servos, crossing order, weather dial
 // keys). The AI + robot lessons run with the face and hand AI scripted (a fake smile, a
@@ -97,7 +97,7 @@ const fakeVision = `const m = await import('/extensions/vision-runtime.js'); con
   v.want = () => {}; v.faces = () => window.__faces || []; v.hands = () => window.__hands || []; return true;`;
 
 async function open(slug, file = 'project.sb3', ext = 'blockmlArduino') {
-  const url = `http://localhost:${PORT}/lessons/stage-3a/${slug}/${file}`;
+  const url = `http://localhost:${PORT}/lessons/stage-4a/${slug}/${file}`;
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/editor?project_url=${encodeURIComponent(url)}` });
   await until(`${slug}/${file} loaded`, `return window.vm && vm.extensionManager.isExtensionLoaded('blockmlArduino') && vm.extensionManager.isExtensionLoaded(${JSON.stringify(ext)}) && vm.runtime.targets.some(t => t.sprite && t.sprite.name === 'Arduino')`, 40000);
   await sleep(800);
@@ -191,8 +191,8 @@ try {
   check('station: soil and water are logged every 2 seconds', /time_s, soil, water/.test(await js(logInfo)) && (await rows()) >= 2, await js(logInfo));
   await stop();
 
-  // The Stage 3A plan: 23 lessons in 30 sessions; every page opens; Lab links carry the lesson.
-  await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-3a/` });
+  // The Stage 4A plan: 23 lessons in 30 sessions; every page opens; Lab links carry the lesson.
+  await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-4a/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
   const kickers = await js(`return [...document.querySelectorAll('main section .kicker')].map(k => k.textContent)`);
@@ -216,8 +216,8 @@ try {
   check('a data lesson runs with its CSV: Will It Rain (93 % training, 85 % test)', /training days: 93 %\nRight on the test days: 85 %/.test(rain.out), rain.out.slice(-120));
 
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/` });
-  await until('lessons index', `return document.body.innerText.includes('Stage 3A: Python and data')`);
-  check('the lessons page links to Stage 3A', true);
+  await until('lessons index', `return document.body.innerText.includes('Stage 4A: Python and data')`);
+  check('the lessons page links to Stage 4A', true);
 } catch (err) {
   check('test ran to the end', false, err.message);
   await shot('stage3a-failure.png').catch(() => {});

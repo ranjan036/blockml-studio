@@ -1,4 +1,4 @@
-// The Raspberry Pi set-up script (gui/static/pi/setup.sh, made by build-stage4a.mjs from
+// The Raspberry Pi set-up script (gui/static/pi/setup.sh, made by build-stage3a.mjs from
 // pi/setup.sh), run in bash with pretend system commands (sudo, apt-get, dpkg, python3) and a
 // local copy of the site: it downloads every toolkit file, checks its SHA-256, makes
 // "import codeai" work, skips files it already has, and refuses a damaged download or an old OS.
@@ -42,7 +42,7 @@ function runSetup(home, { version = 13 } = {}) {
 }
 
 beforeAll(async () => {
-  if (!fs.existsSync(path.join(SITE, 'setup.sh'))) spawnSync('node', ['starters/build-stage4a.mjs'], { stdio: 'inherit' });
+  if (!fs.existsSync(path.join(SITE, 'setup.sh'))) spawnSync('node', ['starters/build-stage3a.mjs'], { stdio: 'inherit' });
   stub('sudo', 'exec "$@"');
   stub('apt-get', 'echo "apt-get $*"');
   stub('dpkg', 'echo arm64');

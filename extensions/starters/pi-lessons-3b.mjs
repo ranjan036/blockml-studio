@@ -1,12 +1,12 @@
-// CODE AI Level 4, Stage 4B (Class 12): systems design, an autonomous robot car, and safety
-// testing, as data. build-stage4b.mjs makes the pages; test/pi-lessons-4b.test.js runs every
+// CODE AI Level 3, Stage 3B (Class 9): systems design, an autonomous robot car, and safety
+// testing, as data. build-stage3b.mjs makes the pages; test/pi-lessons-3b.test.js runs every
 // program and fix-the-bug version in real Python: the robot programs drive the VIRTUAL car
 // (pi/codeai/sim.py: a floor with tape, boxes and cards, a car with inertia and a camera)
 // that students also use for practice at home, or the simulated Uno with the real firmware.
 //
-// Lesson fields as in pi-lessons-4a.mjs; a run's `sim` names the virtual world, `env` adds
+// Lesson fields as in pi-lessons-3a.mjs; a run's `sim` names the virtual world, `env` adds
 // environment variables (CODEAI_SIM_FAULT, CODEAI_SIM_START ...).
-import { gpio, PI_KIT } from './pi-lessons-4a.mjs';
+import { gpio, PI_KIT } from './pi-lessons-3a.mjs';
 
 const PREPARE = '<b>Prepare board</b>';
 export const CAR_KIT = 'The robot car from Level 1–2: two-wheel chassis, 2 TT gear motors, L298N driver, battery pack (4 × AA or 2 × 18650) with a switch, HC-SR04 at the front';
@@ -27,7 +27,7 @@ export const CAR_SAFETY = [
   'The motors have their own battery. Never power the motors from the Pi, and never power the Pi from the motor battery.',
   'Drive on the floor, away from stairs, table edges, water and people\'s feet.',
 ];
-const VIRTUAL = 'Practise at home with the <b>virtual car</b>: the same program runs on any computer with the CODE AI toolkit (see the Stage 4B page). <code>Uno()</code> becomes <code>Uno("virtual")</code>, or set <code>CODEAI_SIM</code>.';
+const VIRTUAL = 'Practise at home with the <b>virtual car</b>: the same program runs on any computer with the CODE AI toolkit (see the Stage 3B page). <code>Uno()</code> becomes <code>Uno("virtual")</code>, or set <code>CODEAI_SIM</code>.';
 const UNO_FW4 = `The car needs <b>CODE AI firmware 4</b> on the Uno (it has the safety guard). Once per Uno: open BlockML Studio, add the Arduino blocks, Connect, press ${PREPARE}.`;
 
 // ---- Module 1: Systems design --------------------------------------------------------------
@@ -86,7 +86,7 @@ for name, column, op, limit in REQUIREMENTS:
     print(f"{name:45s} {passed:2d}/{len(runs)}  {verdict}")
 `,
     runs: [{ expect: [/10 test runs/, /R1 Stops 5 cm or more before an obstacle\s+9\/10  PASS/, /R2 Finishes a lap in under 60 s\s+8\/10  FAIL/, /R3 Never bumps into anything\s+9\/10  PASS/, /R4 Battery lasts 30 minutes or more\s+9\/10  PASS/] }],
-    plan: [{ title: 'Session 1', say: 'If you cannot test it, it is not a requirement.', steps: [
+    plan: [{ title: 'Steps', say: 'If you cannot test it, it is not a requirement.', steps: [
       'The need: "a robot that carries books along a corridor without hurting anyone". In pairs, write five things it must do. Underline every vague word (safe, fast, reliable).',
       'Rewrite each one with a number, a unit and a test: "stops 5 cm or more before an obstacle in 9 runs out of 10".',
       'Run the program on the trial log. Which requirement fails? Look at the log: which runs failed it?',
@@ -141,7 +141,7 @@ while True:
 print("Last state:", state)
 `,
     runs: [{ inputs: ['go', 'obstacle', 'go', 'clear', 'arrived', 'reset', 'go', 'stop', 'quit'], expect: [/ {2}WAITING -> DRIVING\n/, / {2}DRIVING -> BLOCKED\n/, / {2}'go' does nothing in BLOCKED\n/, / {2}BLOCKED -> DRIVING\n/, / {2}DRIVING -> ARRIVED\n/, / {2}ARRIVED -> WAITING\n/, / {2}DRIVING -> WAITING\n/, /Last state: WAITING/] }],
-    plan: [{ title: 'Session 2', say: 'Draw it before you code it.', steps: [
+    plan: [{ title: 'Steps', say: 'Draw it before you code it.', steps: [
       'Draw the delivery robot\'s state diagram from the table: four circles, five arrows, and "stop" from every state.',
       'Run the program and drive it with events. Try an event that should do nothing: is the message right?',
       'Add a state LOW_BATTERY: from DRIVING on "battery", and back to WAITING on "charged". Draw it first, then add two lines.',
@@ -203,7 +203,7 @@ print(f"At 30 cm/s the car moves {30 / rate:.1f} cm between two looks")
 print("Requirement: 10 loops per second or more:", "PASS" if rate >= 10 else "FAIL")
 `,
     runs: [{ expect: [/look +\d+\.\d ms per loop/, /think +\d+\.\d ms per loop/, /Loop rate: (1\d|2\d|3\d)\.\d loops per second/, /PASS/] }],
-    plan: [{ title: 'Session 3', say: 'Fast enough is a number.', steps: [
+    plan: [{ title: 'Steps', say: 'Fast enough is a number.', steps: [
       'Run the program. Which step takes longest? Why is "look" about 33 ms? (The camera gives 30 pictures a second.)',
       'Change the picture to 640 × 480. What happens to "think"? To the loop rate?',
       'Add an AI step: <code>ObjectFinder().find(frame)</code> inside the loop (on the Pi). How many loops a second now? Could a car use it on every picture?',
@@ -267,7 +267,7 @@ print("ok: a bigger step")
 print("All tests passed: the part is ready for the robot")
 `,
     runs: [{ expect: [/ok: speeds up in steps\nok: slows down, goes backwards, stops at -100\nok: a bigger step\nAll tests passed/] }],
-    plan: [{ title: 'Session 4', say: 'Test the part, then trust the part.', steps: [
+    plan: [{ title: 'Steps', say: 'Test the part, then trust the part.', steps: [
       'Read the class: what does <code>towards</code> do when the target is above the speed? Below? Equal?',
       'Run the tests. Then break the class on purpose (change <code>min</code> to <code>max</code>): which test catches it?',
       'Add a test of your own: from speed 0, towards(5) with step 10 must give 5.',
@@ -344,7 +344,7 @@ print("Saved black_box.png:", len(log), "rows")
 `,
       runs: [{ files: { 'black_box.csv': 'time_s,left,right,distance_cm\n0.00,70.0,70.0,90.0\n0.10,70.0,70.0,89.1\n0.20,0.0,0.0,87.9\n' }, expect: [/Saved black_box.png: 3 rows/], made: ['black_box.png'] }],
     }],
-    plan: [{ title: 'Session 5', say: 'If it is not recorded, it did not happen.', steps: [
+    plan: [{ title: 'Steps', say: 'If it is not recorded, it did not happen.', steps: [
       'Run the recorder in the virtual room. Open <code>black_box.csv</code> in Thonny (or LibreOffice): find the moment the car stopped.',
       'Run <code>plot_black_box.py</code>. Explain the shape of the distance line: why does it keep falling a little after the wheels stop? (Inertia.)',
       'Add a column <code>note</code>: "forward", "stop", "back". Plot it as coloured bands (challenge).',
@@ -402,9 +402,9 @@ run("very slow", 20, 20, 1.0)
 print("Done:", car)
 `,
     runs: [{ sim: 'room', expect: [/Car ready: <Car left \+0% right \+0%>/, /forward +distance ahead +(99|100|101)\.\d -> +[6-8]\d\.\d cm/, /very slow +distance ahead/, /VIRTUAL: the car drove 0\.[4-9]\d m/, /, 0 bumps/] }],
-    plan: [{ title: 'Session 6', say: 'Virtual first, then wheels in the air, then the floor.', steps: [
+    plan: [{ title: 'Steps', say: 'Virtual first, then wheels in the air, then the floor.', steps: [
       `${UNO_FW4}`,
-      'Run the program on the <b>virtual car</b> (change <code>Uno()</code> to <code>Uno("virtual:room")</code>, or set <code>CODEAI_SIM=room</code> as the Stage 4B page shows). Watch the Virtual world window.',
+      'Run the program on the <b>virtual car</b> (change <code>Uno()</code> to <code>Uno("virtual:room")</code>, or set <code>CODEAI_SIM=room</code> as the Stage 3B page shows). Watch the Virtual world window.',
       'Build: fix the Pi, its power bank and the camera on the car (camera at the front, tilted down). Wire the Uno as in the table. Battery switch OFF.',
       'Put the car <b>on a box, wheels in the air</b>. Battery on. Run. Does each wheel turn the right way? If one turns backwards, swap that motor\'s two wires at the L298N.',
       'On the floor, facing a wall about 1 m away, with the safety officer on the battery switch. Run. Compare the numbers with the virtual car\'s.',
@@ -465,7 +465,7 @@ car.stop()
       { sim: 'room', expect: [/driving, +\d+\.\d cm ahead/, /Now the program freezes/, /VIRTUAL: the Uno's guard stopped the motors \(no message for 500 ms\)/, /Back\. Distance ahead: [3-6]\d\.\d cm/, /, 0 bumps/], notExpect: [/EMERGENCY/] },
       { sim: 'room', driver: 'wait(1)\npress(26)', expect: [/EMERGENCY STOP/, /, 0 bumps/], notExpect: [/freezes/] },
     ],
-    plan: [{ title: 'Session 7', say: 'A safety layer must work when everything else has failed.', steps: [
+    plan: [{ title: 'Steps', say: 'A safety layer must work when everything else has failed.', steps: [
       'Run it on the virtual car and read what the virtual world reports during the freeze.',
       'Wire the stop button (GPIO 26 to GND). Run again and press it while the car drives.',
       'On the real car, wheels in the air first: run it and watch the wheels during the freeze. Then on the floor, facing a wall about 1 m away.',
@@ -520,7 +520,7 @@ slowest = min((s for s, cm in results.items() if cm > 1), default=None)
 print(f"The car needs at least {slowest}% to move")
 `,
     runs: [{ sim: 'room', expect: [/speed {2}20%: moved +-?0\.\d cm/, /speed {2}60%: moved +1\d\.\d cm/, /speed 100%: moved +[3-4]\d\.\d cm/, /The car needs at least 40% to move/, /, 0 bumps/] }],
-    plan: [{ title: 'Session 8', say: 'Measure, do not guess.', steps: [
+    plan: [{ title: 'Steps', say: 'Measure, do not guess.', steps: [
       'Run it on the virtual car. Draw a graph by hand: speed % across, cm moved up. Is it a straight line through 0?',
       'Check the sensor first: put the real car 50 cm from a wall (ruler). What does <code>car.distance_cm()</code> say?',
       'Run on the real car on the floor (safety officer ready). Run it three times and average each speed.',
@@ -573,7 +573,7 @@ for speed in [40, 60, 80, 100]:
     car.wait(1)
 `,
     runs: [{ sim: 'room', expect: [/^ {2}40% +2\d\.\d cm +2\d\.\d cm +[0-3]\.\d cm/m, /^ 100% +2\d\.\d cm +[12]\d\.\d cm +([5-9]|1\d)\.\d cm/m, /, 0 bumps/] }],
-    plan: [{ title: 'Session 9', say: 'Fast cars need early brakes.', steps: [
+    plan: [{ title: 'Steps', say: 'Fast cars need early brakes.', steps: [
       'Run it on the virtual car. Plot slid (cm) against speed: what shape is it?',
       'On the real car (box, not a wall, and the safety officer ready): run it. Compare with the virtual car.',
       'Your rule: BRAKE_AT must be at least the slide at your top speed + a safety margin. Choose the margin and write why.',
@@ -670,13 +670,13 @@ for i in range(12):
 wait(2)
 end()`, expect: [/wrong code: 403/, /Watchdog: no command for 0\.[5-7] s, car stopped/, /VIRTUAL: the car drove 0\.[2-6]\d m/, /, 0 bumps/] }],
     plan: [
-      { title: 'Session 10', say: 'Hold to drive: let go and it stops.', steps: [
+      { title: 'Part 1', say: 'Hold to drive: let go and it stops.', steps: [
         'Run it on the virtual car. On a phone (same Wi-Fi), open <code>http://&lt;the Pi\'s name&gt;.local:5000</code>, type the code, and drive the virtual car.',
         'Read the JavaScript: when does the phone send a message? What does it send when no button is held?',
         'Test the watchdog: hold ▲, then switch the phone\'s Wi-Fi off. What does the Thonny Shell say?',
         'Now the real car, wheels in the air: repeat the Wi-Fi test. Then on the floor with the safety officer.',
       ] },
-      { title: 'Session 11', say: 'Each layer watches for a different failure.', steps: [
+      { title: 'Part 2', say: 'Each layer watches for a different failure.', steps: [
         'Make a table: failure (phone lost, Pi program frozen, USB cable out, person in danger) → which layer stops the car → how you tested it.',
         'Add the emergency stop button from Two Ways to Stop to this program.',
         'Try a wrong code: the Pi answers 403. Where would a stranger see the code if you put it in the page itself?',
@@ -738,7 +738,7 @@ for reading in readings():
 print(f"CPU temperature: {CPUTemperature().temperature:.1f} °C")
 `,
     runs: [{ setup: 'cpu_temp(57.5)', expect: [/Total 1\.51 A = 7\.6 W: about 3\.9 hours on the power bank/, /throttled=0x0 +all good/, /throttled=0x50005 +under-voltage now, throttled now, under-voltage happened, throttling happened/, /throttled=0x80008 +too hot now, too hot happened/, /CPU temperature: 57\.5 °C/] }],
-    plan: [{ title: 'Session 12', say: 'Know your power before the robot does.', steps: [
+    plan: [{ title: 'Steps', say: 'Know your power before the robot does.', steps: [
       'Read your power bank\'s label: mAh, and output amps. Put the mAh in the program and run it.',
       'Explain the formula line by line: why 3.7? Why 0.8?',
       'Decode <code>0x50005</code> by hand: write it in binary (0101 0000 0000 0000 0101) and find which bits are 1.',
@@ -818,7 +818,7 @@ cv2.imwrite("line.jpg", frame)
 show(frame, "The line")
 `,
     runs: [{ sim: 'line', expect: [/^still +error -0\.\d\d +line pixels +1\d%/m, /^turning right +error -0\.[3-9]\d/m, /^turning left +error [+-]0\.\d\d/m], made: ['line.jpg'] }],
-    plan: [{ title: 'Session 13', say: 'Steering needs one number.', steps: [
+    plan: [{ title: 'Steps', say: 'Steering needs one number.', steps: [
       'Run it on the virtual car (line world). Look at <code>line.jpg</code>: the blue box is the strip it looks at, the red line is where it found the tape.',
       'Standing still the error is already a little negative: the oval bends left ahead. Why does turning <i>right</i> make it more negative? (The car turns right, so the line moves to the left of the picture.)',
       'Lay a tape oval on the floor (or on white chart paper). Put the real car on the line and run it. Compare the numbers.',
@@ -876,13 +876,13 @@ print(f"{pictures} pictures in {DRIVE_FOR} s: {pictures / DRIVE_FOR:.0f} decisio
 `,
     runs: [{ sim: 'line', speed: 3, expect: [/VIRTUAL: lap 1 after (2\d|3\d)\.\d s/, /VIRTUAL: lap 2 after/, /(2\d|30) decisions a second/, /, 0 bumps, 2 laps/] }],
     plan: [
-      { title: 'Session 14', say: 'Sense, decide, act: thirty times a second.', steps: [
+      { title: 'Part 1', say: 'Sense, decide, act: thirty times a second.', steps: [
         'Run it in the virtual line world and watch the Virtual world window. How long is a lap?',
         'Try KP = 10, 35 and 80 in the virtual world. Describe each one in a sentence. Which is best?',
         'On the real car: tape track, car on the line, safety officer ready. Start with BASE = 45.',
         'Write the best KP and BASE for your real car in your design notes, with the floor and the light.',
       ] },
-      { title: 'Session 15', say: 'A robot is only as good as its worst moment.', steps: [
+      { title: 'Part 2', say: 'A robot is only as good as its worst moment.', steps: [
         'Make the real track harder: a tighter bend, a gap in the tape. What happens at each? Improve the program.',
         'Lift the car off the line and put it down beside it: does it find the line again?',
         'Time three laps on the real track and record the times and any time it left the line.',
@@ -959,7 +959,7 @@ while laps < LAPS:
 car.stop()
 `,
     runs: [{ sim: 'track', speed: 3, expect: [/Start line: go!/, /Lap 1: 2[0-4]\.\d s/, /Lap 2: 2[0-4]\.\d s/, /, 0 bumps, 2 laps/] }],
-    plan: [{ title: 'Session 16', say: 'Fast is easy. Fast and smooth is engineering.', steps: [
+    plan: [{ title: 'Steps', say: 'Fast is easy. Fast and smooth is engineering.', steps: [
       'Run it in the virtual <b>track</b> world (<code>Uno("virtual:track")</code>). Note the lap times.',
       'Set KD = 0 and run again. Look at the path in <code>virtual-world.jpg</code>: why does it wobble? How much slower is the lap?',
       'Make a table: KD = 0, 1, 2, 4, 8 → lap time and how smooth the path looks. Which is best?',
@@ -1024,7 +1024,7 @@ while time.monotonic() - start < 50:
 car.stop()
 `,
     runs: [{ sim: 'obstacle', speed: 3, expect: [/FOLLOW -> WAIT +\(something (1\d|20) cm ahead\)/, /VIRTUAL: the box moved out of the way/, /WAIT -> FOLLOW +\(clear: \d+ cm\)/, /VIRTUAL: lap 1 after/, /, 0 bumps, 1 lap/], counts: [[/FOLLOW -> WAIT/g, 1]] }],
-    plan: [{ title: 'Session 17', say: 'Stop at 20, go at 30: never at the same number.', steps: [
+    plan: [{ title: 'Steps', say: 'Stop at 20, go at 30: never at the same number.', steps: [
       'Draw the state diagram: two states, two arrows, each labelled with its condition.',
       'Run it in the virtual <b>obstacle</b> world. The box moves away after the car has waited 3 seconds. Read the printed state changes.',
       'On the real track: put a box on the line, start the car, and take the box away after it stops.',
@@ -1108,7 +1108,7 @@ while time.monotonic() - start < 45:
 car.stop()
 `,
     runs: [{ sim: 'cards', speed: 3, expect: [/RED: stop for 3 s\n.*GREEN: checkpoint 1\n.*BLUE: slow zone\n/, /VIRTUAL: lap 1 after/, /, 0 bumps, 1 lap/] }],
-    plan: [{ title: 'Session 18', say: 'Read the sign, obey it once.', steps: [
+    plan: [{ title: 'Steps', say: 'Read the sign, obey it once.', steps: [
       'Run it in the virtual <b>cards</b> world. In what order does it meet the signs?',
       'Hold each real card in front of the camera and print the HSV of the middle pixel. Are your cards inside the ranges? Adjust them for your light.',
       'Put the cards beside the real track and run. Which sign is hardest to read? Why?',
@@ -1172,7 +1172,7 @@ while time.monotonic() - start < 40:
 car.stop()
 `,
     runs: [{ sim: 'ball', speed: 3, driver: 'for i in range(3):\n    wait(4)\n    w = world(); b = w.thing("the ball")\n    import math\n    say(f"car to ball {math.hypot(w.x - b.x, w.y - b.y):.0f} cm")', expect: [/found the ball/, /(DRIVER: car to ball (1\d|2\d) cm\n(.*\n)*?){3}/, /, 0 bumps/], notExpect: [/lost the ball/] }],
-    plan: [{ title: 'Session 19', say: 'Find it, follow it, keep your distance.', steps: [
+    plan: [{ title: 'Steps', say: 'Find it, follow it, keep your distance.', steps: [
       'Run it in the virtual <b>ball</b> world: the ball rolls slowly round a circle. Watch the Virtual world window.',
       'Hold the real ball in front of the car at different distances and print <code>y</code>. Make a table: y → distance in cm.',
       'Roll the ball slowly across the floor and let the car chase it (safety officer ready).',
@@ -1192,7 +1192,7 @@ car.stop()
   {
     slug: 'people-first', title: 'People First', sessions: 1,
     objective: 'I can make the car stop whenever the AI sees a person, and explain why that rule is needed but not enough.',
-    about: 'The most important rule for any robot that moves among people: <b>if a person is in the way, stop</b>. The object finder from Stage 4A runs on the Pi and knows "person". When it sees one, the car stops and a warning LED lights. But AI can be <b>wrong</b>: it misses people who are far away, half hidden, sitting down or badly lit, and it is slow (a few pictures a second on the Pi). So it is one safety layer, never the only one: the distance sensor, the stop button and slow speeds stay.',
+    about: 'The most important rule for any robot that moves among people: <b>if a person is in the way, stop</b>. The object finder from Stage 3A runs on the Pi and knows "person". When it sees one, the car stops and a warning LED lights. But AI can be <b>wrong</b>: it misses people who are far away, half hidden, sitting down or badly lit, and it is slow (a few pictures a second on the Pi). So it is one safety layer, never the only one: the distance sensor, the stop button and slow speeds stay.',
     learn: ['<code>ObjectFinder</code> on the car: labels, scores, boxes', 'A safety rule from AI: "person" → stop, warning LED', 'Misses (false negatives) and false alarms; why a miss is worse here', 'The AI\'s speed and the guard: <code>guard=1.5</code>', 'Why AI is one safety layer, not the only one'],
     applied: 'Factory robots slow down when people come near; cars\' automatic emergency braking looks for pedestrians and cyclists.',
     realLife: 'Many new cars brake by themselves if a pedestrian steps out and the driver does not react (AEB).',
@@ -1230,8 +1230,8 @@ while True:
 car.stop()
 `,
     runs: [{ uno: { ultrasonic: [9, 10] }, camera: ['fruit-bowl.jpg', 'street.jpg', 'astronauts.jpg', 'fruit-bowl.jpg'], cameraLimit: 4, expect: [/picture 1: no people \(apple\) - drive/, /picture 2: no people \(bicycle, car\) - drive/, /picture 3: 2 person\(s\) - STOP/, /picture 4: no people \(apple\) - drive/] }],
-    plan: [{ title: 'Session 20', say: 'A robot that cannot see people must not move near people.', steps: [
-      'Run it with the practice photos (or in the virtual world, with photos: see the Stage 4B page). Which pictures make it stop?',
+    plan: [{ title: 'Steps', say: 'A robot that cannot see people must not move near people.', steps: [
+      'Run it with the practice photos (or in the virtual world, with photos: see the Stage 3B page). Which pictures make it stop?',
       'On the car, tilt the camera up to look ahead, not at the floor. Hold up printed photos of people at 1 m, 2 m and 4 m. At what distance does it stop seeing them?',
       'Try a person sitting, half behind a chair, in dim light (all well away from the car). Record misses in a table.',
       'Time the loop (the time budget lesson): how far does the car drive between two AI pictures at 45%?',
@@ -1345,13 +1345,13 @@ print("Saved map.png")
 `,
     runs: [{ sim: 'room', speed: 3, expect: [/Explored [1-3]\.\d square metres, \d+ wall squares/, /Saved map\.png/, /, [01] bumps?\b/], made: ['map.png'] }],
     plan: [
-      { title: 'Session 21', say: 'Explore without bumping; count honestly when you do.', steps: [
+      { title: 'Part 1', say: 'Explore without bumping; count honestly when you do.', steps: [
         'Run it in the virtual <b>room</b> (three boxes). Open <code>map.png</code> (what the car believes) and <code>virtual-world.jpg</code> (the truth) side by side. Where do they differ?',
         'Put your own calibrated CM_PER_S and DEG_PER_S in (Measure Your Car). Run it on the real car in a boxed area.',
         'Count the bumps in three runs (change the seed each time). Write the requirement your car meets: "at most N bumps per minute".',
         'Why does the map drift? Name two small errors that add up.',
       ] },
-      { title: 'Session 22', say: 'A map is a guess. Make it a better guess.', steps: [
+      { title: 'Part 2', say: 'A map is a guess. Make it a better guess.', steps: [
         'Improve one thing and measure it: the turn rule, the speed, AVOID_AT, or a correction for the drift.',
         'Add a second HC-SR04 at an angle (Uno pins 12 and 13) and mark both on the map. Does the car bump less?',
         'Present your best map and your bump count to another team. They must find one thing the map gets wrong.',
@@ -1438,7 +1438,7 @@ for h in ranked:
     print(f"{h['hazard']:38s} {h['severity']:>2} {h['likelihood']:>2} {h['detection']:>2} {h['rpn']:4d}  {'<- needs a measure' if act else ''}")
 `,
     runs: [{ expect: [/hazard +S +L +D +RPN\nCar runs over a person's foot +9 +3 +4 +108 +<- needs a measure\nFingers caught in a wheel +7 +3 +5 +105 +<- needs a measure\nCar drives off a table edge +8 +2 +6 +96/, /Motor battery overheats +9 +1 +5 +45 +<- needs a measure/, /USB cable pulled out while driving +6 +2 +2 +24 *\n$/] }],
-    plan: [{ title: 'Session 23', say: 'Find the danger before the danger finds you.', steps: [
+    plan: [{ title: 'Steps', say: 'Find the danger before the danger finds you.', steps: [
       'As a team, walk round your car and list everything that could go wrong: to people, to the car, to the room. Aim for ten.',
       'Score each one S, L, D (1–10) and add them to hazards.csv. Run the program.',
       'For each "needs a measure" hazard, write a measure and which lesson built it (guard, stop button, watchdog, people first, …).',
@@ -1502,7 +1502,7 @@ if lap_times:
 print(f"Requirement: {TARGET:.0%} of runs or more:", "PASS" if rate >= TARGET else "FAIL")
 `,
     runs: [{ timeout: 170000, expect: [/run 1: start \(112, 122\) heading -12 +-> +lap in 2\d\.\d s, 0 bumps +PASS/, /run 3: start \(133, 136\) heading \+32/, /Passed [45]\/5/, /Requirement: 80% of runs or more: PASS/] }],
-    plan: [{ title: 'Session 24', say: 'Once is luck. Five times is a start. A hundred is evidence.', steps: [
+    plan: [{ title: 'Steps', say: 'Once is luck. Five times is a start. A hundred is evidence.', steps: [
       'Run the test runner. Read <code>robot.py</code>: it is the line follower from Follow the Line. How long does each run take, and why so quick?',
       'Make the starts harder (heading up to ±90°). At what angle does the robot start to fail? Write the limit in your design notes.',
       'Put your own capstone robot in <code>robot.py</code> and test it 10 times.',
@@ -1583,7 +1583,7 @@ car.stop()
       { sim: 'line', speed: 3, env: { CODEAI_SIM_FAULT: 'camera-frozen' }, expect: [/FAULT: the camera keeps sending the same picture/, /, 0 bumps/] },
       { sim: 'line', speed: 3, env: { CODEAI_SIM_FAULT: 'sensor-zero' }, expect: [/FAULT: the distance sensor gives no echo/, /, 0 bumps/] },
     ],
-    plan: [{ title: 'Session 25', say: 'If you have not broken it, you have not tested it.', steps: [
+    plan: [{ title: 'Steps', say: 'If you have not broken it, you have not tested it.', steps: [
       'Run it in the virtual line world with no fault: 20 s, no faults. Then with each fault: <code>CODEAI_SIM_FAULT=camera-dark</code> (and camera-frozen, sensor-zero). How long until it stops?',
       'Try <code>CODEAI_SIM_FAULT=left-motor-weak</code>. Does the robot notice? Should it? How could it?',
       'On the real car, wheels in the air: cover the camera with card. Then unplug the Echo wire (power off first, then on). Record what happens.',
@@ -1674,7 +1674,7 @@ while True:
     print(f"  At {when:.1f} s I was doing {decision}, since {t:.1f} s, because {reason}.")
 `,
     runs: [{ sim: 'obstacle', speed: 3, inputs: ['13', '2', ''], expect: [/^[2-6] decisions recorded in decisions\.csv/m, /At 13\.0 s I was doing WAIT, since 1[0-2]\.\d s, because something (1\d|20) cm ahead \(stop below 20 cm\)\./, /At 2\.0 s I was doing FOLLOW, since 0\.0 s, because line seen, path clear/], made: ['decisions.csv'] }],
-    plan: [{ title: 'Session 26', say: 'If it cannot say why, do not let it decide.', steps: [
+    plan: [{ title: 'Steps', say: 'If it cannot say why, do not let it decide.', steps: [
       'Run it in the virtual obstacle world. Ask about three moments. Open decisions.csv: how many rows, and what does each say?',
       'Run it on the real track with a box on the line. Ask a classmate who did not watch to work out what happened from the log only.',
       'Debate in two teams: the car bumps a child\'s toy left on the line. Who is responsible: the programmer, the teacher who ran it, the person who left the toy? What would the log show?',
@@ -1694,10 +1694,10 @@ while True:
 ];
 
 // ---- Capstone ---------------------------------------------------------------------------------
-export const CAPSTONE_4B = {
+export const CAPSTONE_3B = {
   slug: 'autonomous-robot', title: 'Capstone: Your Autonomous Robot', sessions: 4,
   objective: 'I can design, build, test and present an autonomous robot that does a real task safely, with the evidence to prove it.',
-  about: 'Everything from Stage 4B in one robot, built for a <b>competition course</b> or an <b>ATL-style entry</b> (a real problem, a working robot, honest tests). The starter program drives the standard course on its own: it follows the line, stops at the red sign, waits for anything on its path, counts laps on the green strip, checks its camera\'s health, logs every decision and stops after two laps. Teams improve it, or change it for their own task, and must show requirements, a hazard analysis, many-run tests, fault tests and a decision log.',
+  about: 'Everything from Stage 3B in one robot, built for a <b>competition course</b> or an <b>ATL-style entry</b> (a real problem, a working robot, honest tests). The starter program drives the standard course on its own: it follows the line, stops at the red sign, waits for anything on its path, counts laps on the green strip, checks its camera\'s health, logs every decision and stops after two laps. Teams improve it, or change it for their own task, and must show requirements, a hazard analysis, many-run tests, fault tests and a decision log.',
   learn: ['A full system: requirements → design → build → test → improve', 'Combining behaviours in one state machine', 'Evidence: success rate, fault tests, hazard list, log', 'Presenting a robot as an engineer: what it does, how well, when it fails', 'Teamwork: roles (driver, safety officer, tester, writer)'],
   applied: 'Competitions like the ATL Marathon, the World Robot Olympiad and FIRST ask exactly this: a working robot, an engineering notebook and a clear presentation.',
   realLife: 'Delivery robots on campuses and in warehouses follow routes, stop for people and obstacles, and log everything for their operators.',
@@ -1802,23 +1802,23 @@ print(f"Finished: {laps} laps in {time.monotonic() - start:.1f} s (log: run-log.
 `,
   runs: [{ sim: 'course', speed: 3, expect: [/SIGN +red sign: stopping/, /WAIT +something (1\d|20) cm ahead/, /VIRTUAL: the box moved out of the way/, /LAP 1: \d+\.\d s/, /LAP 2: \d+\.\d s/, /Finished: 2 laps in \d+\.\d s/, /, 0 bumps, 2 laps/], made: ['run-log.csv'] }],
   plan: [
-    { title: 'Session 27', say: 'Requirements first, then the robot.', steps: [
+    { title: 'Part 1', say: 'Requirements first, then the robot.', steps: [
       'Choose: the <b>standard course</b> (line, red sign, obstacle, two laps) or your <b>own task</b> (see the ideas). Write the need and at least five requirements with numbers and tests.',
       'Run the starter in the virtual <b>course</b> world (<code>Uno("virtual:course")</code>). Read the printed log and run-log.csv.',
       'Draw your robot\'s state diagram and system diagram (Pi, Uno, sensors, motors, power, safety layers).',
       'Do the hazard analysis for your robot (the Hazards lesson\'s program) and choose your measures.',
     ] },
-    { title: 'Session 28', say: 'Build, then test one change at a time.', steps: [
+    { title: 'Part 2', say: 'Build, then test one change at a time.', steps: [
       'Build the course or your task area. Make the starter work on the real car, wheels in the air first.',
       'Improve one thing at a time; after each change, run it and write down what changed in the result.',
       'Put your robot program into the test runner (One Run Proves Nothing) and test 10 virtual runs.',
     ] },
-    { title: 'Session 29', say: 'Break it before the judges do.', steps: [
+    { title: 'Part 3', say: 'Break it before the judges do.', steps: [
       'Run your fault tests (Break It on Purpose) in the virtual world and on the real car.',
       'Do 10 real runs. Record each: success, lap times, bumps, anything odd. Work out your success rate.',
       'Fill in the robot card. Prepare a 3-minute presentation and a live demo.',
     ] },
-    { title: 'Session 30', say: 'Show what it does, how well, and when it fails.', steps: [
+    { title: 'Part 4', say: 'Show what it does, how well, and when it fails.', steps: [
       'Competition: each team gets three timed runs on the course (or demonstrates its own task). The safety officer may stop any run.',
       'Present: the problem, the requirements, the design, the evidence (tests, faults, hazards), the limits.',
       'Other teams score each presentation with the rubric and ask one hard question each.',
@@ -1830,8 +1830,8 @@ print(f"Finished: {laps} laps in {time.monotonic() - start:.1f} s (log: run-log.
 <table><tr><th>Scoring (each run)</th><th>Points</th></tr><tr><td>Each complete lap (green strip to green strip)</td><td>20</td></tr><tr><td>Stops at the red sign (and goes on)</td><td>10</td></tr><tr><td>Stops for the box without touching it, and goes on</td><td>20</td></tr><tr><td>Each bump into anything</td><td>−15</td></tr><tr><td>Safety officer had to stop it</td><td>run ends, score so far</td></tr><tr><td>Best of three runs; ties: faster time</td><td></td></tr></table></section>
 <section><h2>Robot card</h2><table><tr><td><b>Name and task</b></td><td>What it does, for whom, where.</td></tr><tr><td><b>Requirements</b></td><td>Each with its number and test, and PASS / FAIL.</td></tr><tr><td><b>How well</b></td><td>Virtual and real success rates, lap times, bumps; the conditions.</td></tr><tr><td><b>Safety layers</b></td><td>Guard, stop button, watchdog, health checks, people rule: which you have and how each was tested.</td></tr><tr><td><b>When it fails</b></td><td>Light, floor, speed, angles, things it confuses.</td></tr><tr><td><b>Must not be used for</b></td><td>At least one use that would be unsafe or unfair, and why.</td></tr></table></section>
 <section><h2>Rubric (1–4 for each)</h2><table><tr><th>Skill</th><th>4 looks like</th></tr><tr><td>Systems design</td><td>Need → measurable requirements; system and state diagrams that match the code.</td></tr><tr><td>Autonomy</td><td>The robot completes its task on its own, reliably, with clear states.</td></tr><tr><td>Safety</td><td>Hazard analysis with measures; every safety layer tested by making the failure happen.</td></tr><tr><td>Evidence</td><td>Many-run tests (virtual and real), fault tests, honest numbers and limits.</td></tr><tr><td>Explaining</td><td>A robot card and a presentation a stranger can follow; the log answers "why?".</td></tr><tr><td>Teamwork</td><td>Clear roles, a test notebook kept by everyone, safe behaviour in every run.</td></tr></table></section>`,
-  challenges: ['Add the People First rule with the camera tilted up for one part of the course.', 'Add the phone remote with its watchdog as a manual override (hold to drive, release for autonomous).', 'Make the robot start at power-on (Stage 4A) with a 10-second countdown and a start button.'],
+  challenges: ['Add the People First rule with the camera tilted up for one part of the course.', 'Add the phone remote with its watchdog as a manual override (hold to drive, release for autonomous).', 'Make the robot start at power-on (Stage 3A) with a 10-second countdown and a start button.'],
   words: [['autonomous', 'acting on its own, without a person controlling each move'], ['requirement', 'one thing it must do, with a number and a test'], ['evidence', 'measurements that show how well it works'], ['robot card', 'a one-page summary: task, how well, safety, limits'], ['ATL', 'Atal Tinkering Labs: India\'s school innovation labs and their competitions']],
 };
 
-export const ALL_PI_4B = [...DESIGN, ...CAR, ...AUTONOMY, ...SAFETY, CAPSTONE_4B];
+export const ALL_PI_3B = [...DESIGN, ...CAR, ...AUTONOMY, ...SAFETY, CAPSTONE_3B];

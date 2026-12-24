@@ -12,7 +12,7 @@ import urllib.request
 
 SITE = os.environ.get("CODEAI_SITE", "https://studio.blockml.codeai.ltd/pi")
 FILES = {
-    # FILES (written by build-stage4a.mjs)
+    # FILES (written by build-stage3a.mjs)
 }
 
 here = os.path.dirname(os.path.abspath(__file__))

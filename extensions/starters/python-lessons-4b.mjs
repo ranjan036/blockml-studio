@@ -1,5 +1,5 @@
-// CODE AI Level 3, Stage 3B (Class 10): the Python lessons, as data (same shape as
-// python-lessons.mjs). build-stage3b.mjs makes the pages; test/python-lessons.test.js runs
+// CODE AI Level 4, Stage 4B (Class 11): the Python lessons, as data (same shape as
+// python-lessons.mjs). build-stage4b.mjs makes the pages; test/python-lessons.test.js runs
 // every program and fix-the-bug version in real Python (scikit-learn included).
 // Every data file is practice data invented for the lessons (seeded), and the pages say so.
 import { seeded } from './python-lab.mjs';
@@ -138,7 +138,7 @@ function mangoes() {
   return rows.join('\n') + '\n';
 }
 
-export const DATA_3B = { sports: sportsDay(), rainfall: rainfall(), fruit: fruit(), study: study(), shoppers: shoppers(), river: riverAlarm(), messages: messages(), shoes: shoes(), room: roomLog(), mangoes: mangoes() };
+export const DATA_4B = { sports: sportsDay(), rainfall: rainfall(), fruit: fruit(), study: study(), shoppers: shoppers(), river: riverAlarm(), messages: messages(), shoes: shoes(), room: roomLog(), mangoes: mangoes() };
 
 // ---- Module 1: Python with libraries --------------------------------------------------
 export const LIBRARIES = [
@@ -169,7 +169,7 @@ random.seed(7)
 print("A random team order:", random.sample(["Red", "Blue", "Green", "Yellow"], 4))
 `,
     runs: [{ expect: [/Square root of 2: 1\.4142\n/, /Area of a circle with radius 7: 153\.9\n/, /Days until the exam: 71\n/, /Mean: 75\.9 {2}Median: 77 {2}Mode: 85\n/, /A random team order: \['\w+', '\w+', '\w+', '\w+'\]/] }],
-    plan: [{ title: 'Session 1', say: 'Stage 3B: Python with libraries, then machine learning. Today: what is already in the toolbox?', steps: [
+    plan: [{ title: 'Session 1', say: 'Stage 4B: Python with libraries, then machine learning. Today: what is already in the toolbox?', steps: [
       'Run it. Change <code>today</code> to today\'s date.',
       'How many days old are you? Use <code>date</code> and your birthday.',
       'Type <code>print(dir(math))</code>: pick two functions you have never seen and try them.',
@@ -215,7 +215,7 @@ print("Each test's average:", tests.mean(axis=0).round(1))
     runs: [{ expect: [/Plus 5 grace marks: \[77 90 69 95 63 82\]/, /Average: 74\.3 {2}Highest: 90 {2}at position 3/, /Passed \(>= 60\): \[72 85 64 90 77\]/, /How many passed: 5/, /Shape: \(3, 4\)/, /Each student's average: \[76\.8 85\.8 66\.8\]/] }],
     plan: [
       { title: 'Session 2', steps: [
-        'Run it and compare with the Class Marks lesson from Stage 3A: how many loops did that need?',
+        'Run it and compare with the Class Marks lesson from Stage 4A: how many loops did that need?',
         'Scale the marks so the top mark becomes 100: <code>marks / marks.max() * 100</code>.',
         'Print the marks above the average.',
       ] },
@@ -316,7 +316,7 @@ print("Clean rows:", len(day), " Houses:", sorted(day["house"].unique()))
 fastest = day.loc[day.groupby("house")["run_100m"].idxmin(), ["house", "name", "run_100m"]]
 print(fastest.to_string(index=False))
 `,
-    files: { 'sports-day.csv': DATA_3B.sports },
+    files: { 'sports-day.csv': DATA_4B.sports },
     fileNotes: [['sports-day.csv', `20 rows typed by hand, with mistakes on purpose (${INVENTED})`]],
     runs: [{ expect: [/Rows: 20\n/, /Missing times: 2\n/, /Clean rows: 17 {2}Houses: \['Blue', 'Green', 'Red'\]/, /Blue +Mridul +12\.9/, /Green +Dhruba +13\.6/, /Red +Tanmoy +12\.6/] }],
     plan: [
@@ -373,7 +373,7 @@ plt.show()
     plan: [{ title: 'Session 7', steps: [
       'Run it. Both means are about 7. Describe each class\'s histogram in one sentence.',
       'Add one student who sleeps 14 hours to Class A. What happens to the mean? The median?',
-      'Draw a histogram of the heights in the Stage 3A class survey.',
+      'Draw a histogram of the heights in the Stage 4A class survey.',
       'Open the 🐞 version: what does the histogram show now?',
     ] }],
     bug: {
@@ -522,7 +522,7 @@ plt.ylabel("rain (mm)")
 plt.title("Monthly rainfall")
 plt.show()
 `,
-    files: { 'rainfall.csv': DATA_3B.rainfall },
+    files: { 'rainfall.csv': DATA_4B.rainfall },
     fileNotes: [['rainfall.csv', `monthly rain for three towns, ${INVENTED} (shaped like a real monsoon year, but not real measurements)`]],
     runs: [{ expect: [/Wettest town: (Dibrugarh|Silchar)\n/, /Wettest month on average: Jul\n/, /Guwahati +\d\d\.0\n/], charts: 1 }],
     plan: [{ title: 'Session 10 · mini project', say: 'A report answers questions. Write the questions first, then the code, then the sentences.', steps: [
@@ -548,7 +548,7 @@ export const ML = [
   {
     slug: 'first-classifier', title: 'Your First Classifier: Apple or Orange?', sessions: 2,
     objective: 'I can train a classifier with scikit-learn, test it on fruit it never saw, and use it to predict.',
-    about: 'In Stage 3A you wrote the learning loop yourself. Real projects use <b>scikit-learn</b>: the same few lines train hundreds of kinds of model. Today\'s model sorts fruit by weight and redness, using <b>k nearest neighbours</b>: a new fruit gets the answer most of its closest neighbours have.',
+    about: 'In Stage 4A you wrote the learning loop yourself. Real projects use <b>scikit-learn</b>: the same few lines train hundreds of kinds of model. Today\'s model sorts fruit by weight and redness, using <b>k nearest neighbours</b>: a new fruit gets the answer most of its closest neighbours have.',
     learn: ['Features (what we measure) and the label (the answer): <code>X</code> and <code>y</code>', '<code>train_test_split</code> keeps test data hidden', '<code>KNeighborsClassifier</code>: <code>.fit</code>, <code>.predict</code>, <code>.score</code>', 'A scatter chart coloured by label', 'Predicting a new fruit'],
     applied: 'Fruit-sorting machines in packing houses use cameras and models like this to grade fruit by size and colour.',
     realLife: 'Your phone\'s photo app sorts pictures into people, food and places with classifiers.',
@@ -581,7 +581,7 @@ print("Accuracy on the test fruit:", round(model.score(X_test, y_test) * 100), "
 new = pd.DataFrame({"weight_g": [182], "redness": [4.5]})
 print("A 182 g fruit with redness 4.5 is probably an", model.predict(new)[0])
 `,
-    files: { 'fruit.csv': DATA_3B.fruit },
+    files: { 'fruit.csv': DATA_4B.fruit },
     fileNotes: [['fruit.csv', `40 fruit: weight, redness and the answer, ${INVENTED}`]],
     runs: [{ expect: [/Training fruit: 30 {2}Test fruit: 10\n/, /Accuracy on the test fruit: 80 %\n/, /is probably an orange\n/], charts: 1 }],
     plan: [
@@ -634,7 +634,7 @@ plt.figure(figsize=(8, 4))
 plot_tree(tree, feature_names=features, class_names=tree.classes_, filled=True)
 plt.show()
 `,
-    files: { 'fruit.csv': DATA_3B.fruit },
+    files: { 'fruit.csv': DATA_4B.fruit },
     fileNotes: [['fruit.csv', `40 fruit, ${INVENTED}`]],
     runs: [{ expect: [/Test accuracy: 100 %\n/, /\|--- redness <= 6\.00\n/, /\|   \|--- weight_g <= 147\.00\n/], charts: 1 }],
     plan: [{ title: 'Session 13', say: 'A model you can read is a model you can check.', steps: [
@@ -651,7 +651,7 @@ plt.show()
       change: ['print(export_text(tree, feature_names=features))', 'print(export_text(tree))'],
       run: { expect: [/feature_0/] },
     },
-    challenges: ['Turn the rules into Studio blocks (if-else with two tests) that make a sprite say "apple" or "orange".', 'Which feature does the tree ask about first? Why might that one matter most?', 'Train a tree on the class survey from Stage 3A to guess the favourite subject. Is it any good?'],
+    challenges: ['Turn the rules into Studio blocks (if-else with two tests) that make a sprite say "apple" or "orange".', 'Which feature does the tree ask about first? Why might that one matter most?', 'Train a tree on the class survey from Stage 4A to guess the favourite subject. Is it any good?'],
     words: [['decision tree', 'yes/no questions learned from data'], ['max_depth', 'how many questions deep'], ['export_text', 'the rules as text'], ['explainable', 'you can see why it decided']],
   },
   {
@@ -682,7 +682,7 @@ for threshold in [0.5, 0.2]:
     print("  false alarms:", cm[1, 0], "  correct all-clear:", cm[1, 1])
     print("  accuracy:", round((cm[0, 0] + cm[1, 1]) / cm.sum() * 100), "%")
 `,
-    files: { 'river.csv': DATA_3B.river },
+    files: { 'river.csv': DATA_4B.river },
     fileNotes: [['river.csv', `80 days: river level and whether it flooded the next day, ${INVENTED}`]],
     runs: [{ expect: [/at least 0\.5 sure:\n  floods caught: 11   floods MISSED: 1\n  false alarms: 0 /, /at least 0\.2 sure:\n  floods caught: 12   floods MISSED: 0\n  false alarms: 4 /, /accuracy: 96 %\n[\s\S]*accuracy: 83 %/] }],
     plan: [
@@ -737,7 +737,7 @@ print("On test students the model is out by about", round(error, 1), "marks")
 me = pd.DataFrame({"hours_studied": [4], "sleep_hours": [8]})
 print("Prediction for 4 hours of study and 8 hours of sleep:", round(model.predict(me)[0]))
 `,
-    files: { 'study.csv': DATA_3B.study },
+    files: { 'study.csv': DATA_4B.study },
     fileNotes: [['study.csv', `40 students: study hours, sleep and test score, ${INVENTED}`]],
     runs: [{ expect: [/hours_studied adds about 6\.1 marks\n/, /sleep_hours adds about 1\.7 marks\n/, /out by about 5\.0 marks\n/, /8 hours of sleep: 73\n/] }],
     plan: [{ title: 'Session 16', say: 'A prediction always comes with an error. Say both.', steps: [
@@ -793,7 +793,7 @@ plt.ylabel("accuracy (%)")
 plt.legend()
 plt.show()
 `,
-    files: { 'mangoes.csv': DATA_3B.mangoes },
+    files: { 'mangoes.csv': DATA_4B.mangoes },
     fileNotes: [['mangoes.csv', `120 mangoes: firmness and smell (0-10) and whether it was ripe, ${INVENTED}`]],
     runs: [{ expect: [/Training accuracy: \[77, 77, 88, 92, 94, 96, 99, 100, 100, 100\]\n/, /Test accuracy: {5}\[83, 83, 69, 67, 64, 69, 67, 67, 67, 67\]\n/, /Best depth on the test: 1\n/], charts: 1 }],
     plan: [{ title: 'Session 17', say: 'If a score looks too good, ask: on which data?', steps: [
@@ -841,7 +841,7 @@ plt.ylabel("rupees spent per month")
 plt.title("Shoppers in groups")
 plt.show()
 `,
-    files: { 'shoppers.csv': DATA_3B.shoppers },
+    files: { 'shoppers.csv': DATA_4B.shoppers },
     fileNotes: [['shoppers.csv', `45 shoppers, visits and spending per month, ${INVENTED}`]],
     runs: [{ expect: [/Shoppers in each group: \[15, 15, 15\]\n/, /^0 +2\.0 +405\.0$/m, /^2 +6\.0 +3599\.0$/m], charts: 1 }],
     plan: [{ title: 'Session 18', say: 'The computer finds the groups. You decide what they mean.', steps: [
@@ -858,7 +858,7 @@ plt.show()
       change: ['KMeans(n_clusters=3, n_init=10, random_state=0)', 'KMeans(n_clusters=2, n_init=10, random_state=0)'],
       run: { expect: [/Shoppers in each group: \[\d+, \d+\]\n/] },
     },
-    challenges: ['Write one offer a shop could make to each group.', 'Cluster the class survey from Stage 3A on sleep and screen time. Name the groups.', 'Print where the cluster centres are (<code>kmeans.cluster_centers_</code>). Why are they strange numbers?'],
+    challenges: ['Write one offer a shop could make to each group.', 'Cluster the class survey from Stage 4A on sleep and screen time. Name the groups.', 'Print where the cluster centres are (<code>kmeans.cluster_centers_</code>). Why are they strange numbers?'],
     words: [['unsupervised', 'learning without answers'], ['cluster', 'a group of similar rows'], ['k-means', 'k centres, each in the middle of its group'], ['scaling', 'putting features on the same scale']],
   },
   {
@@ -889,7 +889,7 @@ guesses = model.predict(words.transform(new))  # same vocabulary as the training
 for text, guess in zip(new, guesses):
     print(guess.upper().ljust(5), text)
 `,
-    files: { 'messages.csv': DATA_3B.messages },
+    files: { 'messages.csv': DATA_4B.messages },
     fileNotes: [['messages.csv', `40 short messages labelled spam or ham (normal), ${INVENTED}`]],
     runs: [{ expect: [/Messages: 40 {2}Different words: 140\n/, /SPAM  Click now to win a free phone\n/, /HAM   Can you bring my maths book tomorrow\?\n/, /HAM   You won the quiz, well done!\n/, /HAM   Free football practice after school\n/] }],
     plan: [{ title: 'Session 19', say: 'A filter has two jobs: catch spam, and never lose a real message.', steps: [
@@ -939,7 +939,7 @@ for name, part in [("Class 10", older), ("Class 6", younger)]:
     error = mean_absolute_error(part["shoe_size"], fair.predict(part[features]))
     print("Trained on everyone, error for", name, ":", round(error, 1), "sizes")
 `,
-    files: { 'shoes.csv': DATA_3B.shoes },
+    files: { 'shoes.csv': DATA_4B.shoes },
     fileNotes: [['shoes.csv', `45 students' height and shoe size from two classes, ${INVENTED}`]],
     runs: [{ expect: [/Class 10 only, error for Class 10 : 0\.3 sizes\n/, /Class 10 only, error for Class 6 : 1\.7 sizes\n/, /everyone, error for Class 6 : 0\.2 sizes\n/] }],
     plan: [{ title: 'Session 20', say: 'Ask of every model: who was in the data, and who will it be used on?', steps: [
@@ -962,7 +962,7 @@ for name, part in [("Class 10", older), ("Class 6", younger)]:
 ];
 
 // ---- Module 3: a model trained on sensor data drives the Arduino ----------------------
-// The Studio lessons of this module (Room Logger, Model on the Board) are in build-stage3b.mjs.
+// The Studio lessons of this module (Room Logger, Model on the Board) are in build-stage4b.mjs.
 function boardTest() {
   // What the board said in a real-world test: right in most lab-like cases, weaker near a heater and in evening lamp light.
   const rnd = seeded(44);
@@ -978,7 +978,7 @@ function boardTest() {
   }
   return rows.join('\n') + '\n';
 }
-DATA_3B.boardTest = boardTest();
+DATA_4B.boardTest = boardTest();
 
 export const SENSOR_ML = [
   {
@@ -1015,7 +1015,7 @@ plt.ylabel("temp reading (0-1023)")
 plt.legend()
 plt.show()
 `,
-    files: { 'room-log.csv': DATA_3B.room },
+    files: { 'room-log.csv': DATA_4B.room },
     fileNotes: [['room-log.csv', `90 readings logged with the Room Logger, ${INVENTED}; use your own log from Session 21`]],
     runs: [{ expect: [/Test accuracy: 89 %\n/, /\|--- temp <= 540\.50\n/, /\|   \|--- light <= 379\.00\n/], charts: 1 }],
     plan: [
@@ -1065,7 +1065,7 @@ print()
 print("Mistakes:")
 print(test[~test["right"]].to_string(index=False))
 `,
-    files: { 'board-test.csv': DATA_3B.boardTest },
+    files: { 'board-test.csv': DATA_4B.boardTest },
     fileNotes: [['board-test.csv', `40 real-world trials of the room model on the board, ${INVENTED}; use your own tally from Session 25`]],
     runs: [{ expect: [/Real-world accuracy: 85 %/, /evening lamp +80\.0\n/, /near heater +70\.0\n/] }],
     plan: [{ title: 'Session 26', say: 'A model is not finished when it scores well. It is finished when we know where it fails.', steps: [
@@ -1088,10 +1088,10 @@ print(test[~test["right"]].to_string(index=False))
 ];
 
 // ---- Capstone: an ML project with an honest evaluation --------------------------------
-export const CAPSTONE_3B = {
+export const CAPSTONE_4B = {
   slug: 'ml-project', title: 'Capstone: A Machine Learning Project, Honestly Evaluated', sessions: 4,
   objective: 'I can plan, train and honestly evaluate a machine learning model on data I collected, and present what it can and cannot do.',
-  about: 'Your Stage 3B project joins the three strands: <b>robotics</b> collects labelled sensor data (or you collect data another way), <b>Python</b> trains and tests a model, and <b>AI-cycle</b> thinking makes the evaluation honest: a baseline to beat, a fair test, the mistakes it makes, and who could be affected. A strong project can run its model on the Arduino.',
+  about: 'Your Stage 4B project joins the three strands: <b>robotics</b> collects labelled sensor data (or you collect data another way), <b>Python</b> trains and tests a model, and <b>AI-cycle</b> thinking makes the evaluation honest: a baseline to beat, a fair test, the mistakes it makes, and who could be affected. A strong project can run its model on the Arduino.',
   learn: ['Scoping an ML question with the 4Ws', 'Collecting and labelling enough data, fairly', 'A baseline: the score of always guessing the most common label', 'A fair test, a confusion table and a real-world check', 'A model card: what it is for, how good it is, where it fails'],
   applied: 'AI teams publish "model cards" so users know what a model was trained on and where it should not be used.',
   realLife: 'Farmers\' apps that spot crop disease from photos were tested field by field before being trusted.',
@@ -1125,7 +1125,7 @@ print(export_text(model, feature_names=features))
 print("Trained on: one room, one afternoon, one sensor kit.")   # ___ your data's limits
 print("Do not use it for: ___")                                 # ___ where it should not be trusted
 `,
-  files: { 'room-log.csv': DATA_3B.room },
+  files: { 'room-log.csv': DATA_4B.room },
   fileNotes: [['room-log.csv', 'the practice room log, so the template runs; replace it with your own data']],
   runs: [{ expect: [/Baseline \(always too dark\): 33 %\n/, /Model on the test data: 89 %\n/] }],
   plan: [
@@ -1159,4 +1159,4 @@ print("Do not use it for: ___")                                 # ___ where it s
 <tr><td>Honesty</td><td>No limits stated</td><td>Some limits stated</td><td>A complete model card: limits, who could be affected, where not to use it</td></tr></table></section>`,
 };
 
-export const ALL_PYTHON_3B = [...LIBRARIES, ...ML, ...SENSOR_ML, CAPSTONE_3B];
+export const ALL_PYTHON_4B = [...LIBRARIES, ...ML, ...SENSOR_ML, CAPSTONE_4B];

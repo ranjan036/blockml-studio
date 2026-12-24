@@ -1594,3 +1594,43 @@ HC-SR04 (trig 9, echo 10).
 - **Not yet tested on a real car + Pi**: camera mount angle vs CAMERA_VIEW, real line
   thresholds and PD gains, HC-SR04 through the Uno at 30 Hz, power bank brown-outs, the guard
   on real hardware. The sim's numbers are tuned to feel like a TT-motor car, not measured.
+
+### 15.41 Level 3 becomes Python robotics on the Raspberry Pi (2026-12-24)
+User decision: Levels 3 and 4 swap. **Level 3 (Class 8–9)** = Python taught through the robot
+(Pi 4/5 + camera + the Uno car), reusing the Stage 4A/4B lessons and filling the robotics gaps
+(PID with wheel encoders, a maze, a robot arm, chassis design, soldering). **Level 4
+(Class 10–12)** = Python data analysis and machine learning (today's 3A/3B, made deeper). A
+separate robotics course (Classes 8–12) comes later. Every level = **40 classes of 80 min**,
+one visit a week, both stages in one year; pages number **classes**, not 40-min sessions.
+Students arrive from blocks, so Module 1 teaches Python from zero next to the blocks they know
+(forever ↔ `while True`, repeat ↔ `for`, My Blocks ↔ `def`).
+
+Lesson map (C = class of 80 min; slugs of today's lessons, NEW = to write):
+- **3A Python through the robot (20)**
+  - M1 From blocks to Python on the Pi (5): C1 set-up-pi + hello Python · C2 blink (import,
+    sleep, for, variables, input) · C3 button (if/else, while True, events) · C4
+    traffic-lights (functions) · C5 buzzer-music + pwm-colour (lists, tuples, numbers).
+  - M2 Sensors, files and the Uno (5): C6 distance-sensor · C7 servo-gauge + motion-alarm ·
+    C8 terminal + files-and-logs · C9 uno-friend + two-boards · C10 sensor-chart (the data
+    bridge to Level 4).
+  - M3 Camera, AI and the web (6): C11 camera + motion-camera · C12 colour-tracker · C13
+    face-finder + object-finder · C14 teach-the-pi · C15 web-dashboard · C16 remote-control +
+    power-on.
+  - M4 The first robot car (3): C17 meet-the-car + guard-and-stop · C18 calibrate +
+    stopping-distance · C19 remote-car.
+  - C20 Stage 3A check and showcase. (smart-device capstone → extension.)
+- **3B The autonomous robot (20)**
+  - M5 Systems design (3): requirements, state-machine, loop-timing, parts-as-classes,
+    black-box, power-and-heat.
+  - M6 Line following (5): NEW IR line sensors through the Uno with P steering · see-the-line +
+    follow-the-line (2) + smooth-and-fast · NEW wheel encoders (speed and distance) · NEW PID
+    speed control with encoders. Encoders need firmware 6 (pulse counting) + sim support.
+  - M7 Obstacles and challenges (4): obstacle-on-the-line, colour-signs, chase-the-ball,
+    people-first · NEW maze solver (wall following, 2 classes). explore-and-map → extension.
+  - M8 Robot arm (3): NEW joints and angles · NEW pick and place · NEW camera-guided pick.
+  - M9 Make it real (2): NEW chassis design (cardboard / 3D print, centre of mass) · NEW
+    soldering and battery power.
+  - M10 Safety and Mission Day (3): hazards + test-many-times + break-it + explain-decisions,
+    then the Mission Day competition (2).
+Build order: (1) stage swap (3A/3B ↔ 4A/4B folders, redirects, class numbering) + M1 rewrite;
+(2) the new 3B lessons; (3) the new Level 3 books; (4) the old 3A/3B books become Level 4.

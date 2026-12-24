@@ -1,4 +1,4 @@
-// CODE AI Level 4, Stage 4A (Class 11): the Raspberry Pi lessons, as data. build-stage4a.mjs
+// CODE AI Level 3, Stage 3A (Class 8): the Raspberry Pi lessons, as data. build-stage3a.mjs
 // makes the pages; test/pi-lessons.test.js runs every program and fix-the-bug version in real
 // Python with pretend hardware (gpiozero mock pins, the simulated Uno with the real CODE AI
 // firmware, practice photos for the camera, the real AI models).
@@ -25,50 +25,54 @@ const GPIO_SAFETY = [
 // ---- Module 1: Meet the Raspberry Pi ------------------------------------------------------
 export const MEET_PI = [
   {
-    slug: 'set-up-pi', title: 'Set Up Your Raspberry Pi', sessions: 1,
-    objective: 'I can prepare a Raspberry Pi card, start the Pi, install the CODE AI toolkit and run my first Python program on it.',
-    about: 'A Raspberry Pi is a whole computer on one small board: a processor, memory, USB, Wi-Fi, a camera connector and 40 <b>GPIO pins</b> for electronics. It runs Linux from a memory card. The Arduino in Levels 1–3 runs one small program; the Pi runs a full operating system, Python, a web server and AI models, all at once. Today you prepare the card, start the Pi and install the CODE AI toolkit.',
-    learn: ['The parts of a Raspberry Pi 4 / 5: processor, RAM, USB, HDMI, camera connector, GPIO header', 'Writing Raspberry Pi OS to a card with Raspberry Pi Imager', 'First start: user name, Wi-Fi, updates', 'Installing the CODE AI toolkit with one command', 'Thonny: write, run and stop Python on the Pi'],
+    slug: 'set-up-pi', title: 'Set Up Your Raspberry Pi and Say Hello in Python', sessions: 2,
+    objective: 'I can set up a Raspberry Pi and write my first Python program on it: print, variables, input and maths.',
+    about: 'A Raspberry Pi is a whole computer on one small board: a processor, memory, USB, Wi-Fi, a camera connector and 40 <b>GPIO pins</b> for electronics. It runs Linux from a memory card. The Arduino in Levels 1–2 runs one small program; the Pi runs a full operating system, Python, a web server and AI models, all at once. Today you prepare the card, start the Pi and install the CODE AI toolkit. Then you type your first <b>Python</b>: the blocks you know become words. <code>say</code> becomes <code>print()</code>, <code>ask and wait</code> becomes <code>input()</code>, and <code>set [name] to</code> becomes <code>name =</code>.',
+    learn: ['The parts of a Raspberry Pi 4 / 5: processor, RAM, USB, HDMI, camera connector, GPIO header', 'Writing Raspberry Pi OS to a card with Raspberry Pi Imager', 'First start: user name, Wi-Fi, updates', 'Installing the CODE AI toolkit with one command', 'Thonny: write, run and stop Python on the Pi', '<code>print()</code>, variables, <code>input()</code> and <code>int()</code>: the first Python words', 'Reading an error message: the line, and the line just before it'],
     applied: 'Raspberry Pis run information screens, weather stations, factory sensors and many school robots. More than 60 million have been sold.',
     realLife: 'Some railway stations and airports show their departure boards from small Linux computers like the Pi.',
     funFact: 'The Raspberry Pi was made in 2012 in Cambridge, UK, to help children learn to program cheaply.',
     kit: [PI_KIT, 'A 32 GB (or bigger) microSD card', 'A laptop with Raspberry Pi Imager (free, from raspberrypi.com/software), and a card reader', 'The Raspberry Pi camera module and its ribbon cable (for Module 4: fit it today)'],
     wiring: [],
     safety: ['Hold the Pi by its edges. Do not touch the board while it is switched on.', 'Use the official power supply: a weak phone charger makes the Pi restart or corrupt its card.', 'Switch off properly (menu > Shutdown, or <code>sudo shutdown now</code>), wait for the green light to stop, then unplug.', 'Fit the camera ribbon cable only with the power off. The contacts face the right way when you push it in: check the picture on raspberrypi.com/documentation (camera).'],
-    code: `# My first program on the Raspberry Pi
-import platform
+    code: `# My first Python program on the Raspberry Pi
 import socket
 
-name = socket.gethostname()
-print("Hello! I am", name)
-print("I run Python", platform.python_version(), "on a", platform.machine(), "processor")
-
-try:
-    with open("/proc/device-tree/model") as f:
-        print("I am a", f.read().strip("\\0\\n"))
-except OSError:
-    print("I am not a Raspberry Pi: a practice computer")
+print("Hello! I am a Raspberry Pi called", socket.gethostname())
+name = input("What is your name? ")
+print("Nice to meet you,", name)
+year = int(input("Which year were you born? "))
+age = 2030 - year
+print("In 2030 you will be", age, "years old")
 `,
-    runs: [{ expect: [/Hello! I am \S+\n/, /I run Python 3\.\d+\.\d+ on a \S+ processor\n/] }],
-    plan: [{ title: 'Session 1', say: 'Card, cables, power, toolkit: the Pi is ready for the whole year.', steps: [
+    runs: [{ inputs: ['Asha', '2013'], expect: [/Hello! I am a Raspberry Pi called \S+\n/, /What is your name\? Asha\nNice to meet you, Asha\n/, /In 2030 you will be 17 years old\n/] }],
+    plan: [{ title: 'Part 1: Set up the Pi', say: 'Card, cables, power, toolkit: the Pi is ready for the whole year.', steps: [
       'On the laptop, open <b>Raspberry Pi Imager</b>. Choose your Pi model, <b>Raspberry Pi OS (64-bit)</b>, and the card.',
       'Press <b>Edit settings</b>: set the host name (for example <code>codeai-07</code>, your team number), a user name and password (write them down), and the school Wi-Fi. Then write the card.',
       'Pi switched off: fit the camera ribbon cable. Put the card in, connect screen, keyboard, mouse, and power last.',
       'When the desktop appears, open the <b>Terminal</b> (the black icon) and type the CODE AI set-up command below. It takes about 10 minutes and ends with a check list.',
-      'Open <b>Thonny</b> (menu > Programming). Type the program, save it as <code>hello.py</code> in <code>codeai/projects</code>, and press <b>Run</b>.',
       'Note your Pi\'s name. You will use it to reach the Pi from a phone or laptop later.',
+    ] }, { title: 'Part 2: Say hello in Python', say: 'The blocks you know, as words you type.', steps: [
+      'Open <b>Thonny</b> (menu > Programming). Type the program yourself (do not copy it: typing is how you learn the words). Save it as <code>hello.py</code> in <code>codeai/projects</code> and press <b>Run</b>.',
+      'Answer the questions in the box at the bottom (the <b>Shell</b>). Find each block from the table below in your program.',
+      'Make a mistake on purpose: remove one <code>"</code>. Run. Read the red message: which line does it name? Put it back.',
+      'Change the program: ask for a favourite food too, and print a sentence that uses both answers.',
+      'Why is <code>int(...)</code> needed around the year? Remove it and run: what does Python say?',
+      'Open the 🐞 version. Read the error before you change anything.',
     ] }],
     extraSections: `<section><h2>The CODE AI set-up command</h2><p>Type it in the Terminal exactly (one line), then press Enter. It asks for your password once.</p><pre style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:14px">curl -sSL https://studio.blockml.codeai.ltd/pi/setup.sh | bash</pre><p class="small">It installs the Python libraries from Raspberry Pi OS, the CODE AI toolkit, three AI models and practice photos into <code>~/codeai</code>. Run it again any time: it only updates. At the end it runs <code>python3 -m codeai</code>, which checks everything; run that yourself whenever something does not work.</p></section>
 <section><h2>No screen for every Pi?</h2><p>A Pi can be used from a laptop instead: in Raspberry Pi Imager's settings turn on <b>SSH</b>, then on the Pi turn on <b>Raspberry Pi Connect</b> (menu > Preferences) and open its desktop from the laptop's browser. The teacher needs a free Raspberry Pi ID for this; one per school is enough.</p></section>`,
     bug: {
       symptom: 'Thonny will not run the program: it says <b>SyntaxError</b> and marks the first print line.',
       hints: ['Look closely at the first print: what separates the text from <code>name</code>?'],
-      answer: 'The 🐞 version leaves out the comma: <code>print("Hello! I am" name)</code>. In Python, the things you print are separated by commas. Thonny marks the line where it got confused: look there and just before it.',
-      change: ['print("Hello! I am", name)', 'print("Hello! I am" name)'],
+      answer: 'The 🐞 version leaves out the comma: <code>print("Nice to meet you," name)</code>. In Python, the things you print are separated by commas, like the gaps in a <b>join</b> block. Thonny marks the line where it got confused: look there and just before it.',
+      change: ['print("Nice to meet you,", name)', 'print("Nice to meet you," name)'],
       run: { error: 'SyntaxError' },
     },
-    challenges: ['Print how many CPU cores the Pi has: <code>import os</code> and <code>os.cpu_count()</code>.', 'Ask for your name with <code>input()</code> and greet yourself.', 'Change the Pi\'s desktop picture to a photo of your team.'],
-    words: [['import', 'use a library of ready code'], ['socket.gethostname()', 'the computer\'s name on the network'], ['try / except OSError', 'try something; if the file is not there, do this instead']],
+    challenges: ['Ask for two numbers and print their sum, difference and product.', 'Print how many CPU cores the Pi has: <code>import os</code> and <code>os.cpu_count()</code>.', 'Change the Pi\'s desktop picture to a photo of your team.'],
+    fromBlocks: [['say [Hello!]', 'print("Hello!")', 'Text goes in quotes. Commas join several things, with a space between.'], ['ask [What is your name?] and wait', 'name = input("What is your name? ")', 'The answer goes straight into a variable you name.'], ['set [age v] to ((2030) - (year))', 'age = 2030 - year', 'The variable is on the left; = means "becomes".'], ['(answer) as a number', 'int(...)', 'input() always gives text; int() makes it a whole number for maths.']],
+    home: [['hello-python', 'Hello, Python!'], ['name-card', 'Variables and Input: Name Card'], ['unit-converter', 'Numbers and Maths: Unit Converter']],
+    words: [['print(...)', 'show something in the Shell'], ['name = ...', 'make a variable and put a value in it'], ['input("question")', 'ask, and get the typed answer as text'], ['int(...)', 'turn text like "2013" into the number 2013'], ['import', 'use a library of ready code']],
   },
   {
     slug: 'terminal', title: 'The Terminal: Talking to Linux', sessions: 1,
@@ -115,7 +119,7 @@ else:
       { setup: 'cpu_temp(83)', expect: [/Too hot!/] },
       { setup: 'cpu_temp(74)', expect: [/Warm\./] },
     ],
-    plan: [{ title: 'Session 2', say: 'Everything you click on the desktop, you can also type.', steps: [
+    plan: [{ title: 'Steps', say: 'Everything you click on the desktop, you can also type.', steps: [
       'Open the Terminal. Try each command in the table below and say what it did.',
       'Make a folder for this lesson: <code>mkdir ~/codeai/projects/terminal</code>, then <code>cd</code> into it.',
       'Type the program with <code>nano pi_report.py</code> (save: Ctrl+O, Enter; leave: Ctrl+X), or in Thonny. Run it: <code>python3 pi_report.py</code>.',
@@ -188,11 +192,11 @@ print("Lowest", min(temps), " Highest", max(temps), " Average", round(sum(temps)
       { setup: 'cpu_temp(45)', driver: 'wait(23)\ncpu_temp(55)', speed: 20, expect: [/10 readings in cpu-log\.csv\n/, /Lowest 45\.0 {2}Highest 55\.0 {2}Average \d+\.\d\n/] },
       { setup: 'cpu_temp(50)', speed: 50, files: { 'cpu-log.csv': 'time,cpu_c\n09:00:00,44.0\n09:00:05,46.0\n' }, expect: [/12 readings in cpu-log\.csv\n/, /Lowest 44\.0 {2}Highest 50\.0/] },
     ],
-    plan: [{ title: 'Session 3', say: 'A device that remembers can tell you what happened while you were away.', steps: [
+    plan: [{ title: 'Steps', say: 'A device that remembers can tell you what happened while you were away.', steps: [
       'Run the program. Open <code>cpu-log.csv</code> in the file manager or with <code>cat cpu-log.csv</code> in the Terminal.',
       'Run it again. How many readings now? Why did the header row not appear twice?',
       'Change <code>range(10)</code> and <code>time.sleep(5)</code> to log for 5 minutes, one reading every 10 seconds. Open a video in the browser meanwhile: does the temperature show it?',
-      'Open the log in the Python Lab on a laptop (or with pandas on the Pi) and draw a line chart, as in Level 3.',
+      'Open the log in the Python Lab on a laptop (or with pandas on the Pi) and draw a line chart.',
       'Open the 🐞 version and run it twice. What happened to the first run\'s readings?',
     ] }],
     bug: {
@@ -210,8 +214,8 @@ print("Lowest", min(temps), " Highest", max(temps), " Average", round(sum(temps)
 // ---- Module 2: GPIO with gpiozero ----------------------------------------------------------
 export const GPIO = [
   {
-    slug: 'blink', title: 'Blink: Your First GPIO Pin', sessions: 1,
-    objective: 'I can wire an LED to a GPIO pin safely and switch it on and off from Python.',
+    slug: 'blink', title: 'Blink: Your First GPIO Pin', sessions: 2,
+    objective: 'I can wire an LED to a GPIO pin safely and blink it from Python with a for loop that I control with input.',
     about: 'The 40 pins along the edge of the Pi are its <b>GPIO</b> (general purpose input/output) header. Like the Arduino\'s pins, a program can switch them on (3.3 V) or off (0 V). In Python on the Pi, the <b>gpiozero</b> library makes each part an object: <code>led = LED(17)</code>, then <code>led.on()</code>. Careful: pins have two numbers, the GPIO number (17) and the position on the header (pin 11). gpiozero uses the <b>GPIO number</b>.',
     learn: ['GPIO numbers vs physical pin positions (GPIO 17 is pin 11)', 'Why the Pi\'s pins are 3.3 V, and why that matters', 'An LED with a resistor, from a pin to GND', '<code>from gpiozero import LED</code>, <code>.on()</code>, <code>.off()</code>, <code>.blink()</code>', 'A loop with <code>for</code> and <code>sleep</code>'],
     applied: 'Every status light on a router, a washing machine or a car dashboard is switched by a pin on a chip, like this.',
@@ -236,14 +240,36 @@ for i in range(10):
 print("Done: 10 blinks")
 `,
     runs: [{ setup: 'watch(17)', speed: 10, expect: [/PIN 17: 0( 1 0){10}\n/, /Done: 10 blinks\n/] }],
-    plan: [{ title: 'Session 4', say: 'Same idea as the Arduino\'s first LED, now in Python on a Linux computer.', steps: [
+    plan: [{ title: 'Part 1: Blink', say: 'Same idea as the Arduino\'s first LED, now in Python on a Linux computer.', steps: [
       'Pi switched off. Find GPIO 17 (pin 11) and a GND pin on the header picture. Wire the LED and resistor.',
       'Ask your partner to check the wiring. Then switch on.',
       'Type and run the program. Count the blinks.',
       'Make it blink faster, then slower. What is the fastest blink you can still see?',
       'Replace the loop with one line: <code>led.blink(on_time=0.2, off_time=0.8)</code> and then <code>input("Press Enter to stop")</code>. Why is the <code>input</code> needed?',
       'Open the 🐞 version. The program runs, but nothing lights up: why?',
+    ] }, { title: 'Part 2: You decide how many', say: 'A program that asks before it acts.', steps: [
+      'Open <code>blink_count.py</code> (below). Before you run it, predict: what will it ask, and what will the LED do?',
+      'Run it with 5 blinks of 0.3 seconds, then 2 blinks of 1 second.',
+      'Find the <b>repeat</b> block in it: which line is it, and which lines are inside? How does Python show "inside"?',
+      'Move <code>print("Blink", ...)</code> out of the loop (no spaces in front). Run. What changed, and why?',
+      'Make it blink faster and faster: after each blink, make <code>speed</code> a little smaller (<code>speed = speed * 0.8</code>).',
     ] }],
+    extraPrograms: [{ file: 'blink_count.py', title: 'Part 2 program: blink_count.py', about: 'The same LED, but the person decides how many blinks and how fast: <code>input()</code> and variables from the first lesson, inside a <code>for</code> loop.', code: `# How many blinks, and how fast? You decide.
+from gpiozero import LED
+from time import sleep
+
+led = LED(17)
+times = int(input("How many blinks? "))
+speed = float(input("Seconds on (for example 0.3)? "))
+
+for i in range(times):
+    led.on()
+    sleep(speed)
+    led.off()
+    sleep(speed)
+    print("Blink", i + 1, "of", times)
+print("Done!")
+`, runs: [{ setup: 'watch(17)', speed: 10, inputs: ['3', '0.2'], expect: [/Blink 1 of 3\nBlink 2 of 3\nBlink 3 of 3\nDone!\n/, /PIN 17: 0( 1 0){3}\n/] }] }],
     extraSections: `<section><h2>Two numbers for every pin</h2><p>Look at the header with the Pi's USB ports facing down. <b>Pin 1</b> (3.3 V) is the top-left pin, next to the corner. Odd numbers run down the left column, even numbers down the right. GPIO numbers are the processor's names for the pins and jump around: GPIO 17 is pin 11, GPIO 27 is pin 13, GPIO 22 is pin 15. In the Terminal, <code>pinout</code> draws the header for your Pi.</p></section>`,
     bug: {
       symptom: 'The program runs and prints on / off ten times, but the LED never lights.',
@@ -253,11 +279,13 @@ print("Done: 10 blinks")
       run: { setup: 'watch(17)', speed: 10, expect: [/PIN 17: 0\n/, /Done: 10 blinks/] },
     },
     challenges: ['Blink SOS in Morse code: three short, three long, three short.', 'Add a second LED on GPIO 27 (pin 13) and make them blink in turn, like a railway crossing.', 'Ask with <code>input()</code> how many blinks, then blink that many.'],
-    words: [['LED(17)', 'an LED on GPIO 17'], ['led.on() / led.off()', 'switch it'], ['led.blink(on_time, off_time)', 'blink in the background'], ['sleep(0.5)', 'wait half a second']],
+    fromBlocks: [['when green flag clicked', 'Run (in Thonny)', 'A Python program runs from the top line to the bottom.'], ['repeat (10)', 'for i in range(10):', 'The lines inside are pushed in by 4 spaces, like blocks inside the C shape.'], ['wait (0.5) seconds', 'sleep(0.5)', 'From the time library: from time import sleep.'], ['digital write pin (13) to (HIGH)', 'led.on()', 'gpiozero makes the LED an object with its own commands.']],
+    home: [['times-tables', 'Loops: Times Tables and Totals']],
+    words: [['LED(17)', 'an LED on GPIO 17'], ['led.on() / led.off()', 'switch it'], ['for i in range(10):', 'repeat 10 times; i counts 0, 1, 2 … 9'], ['sleep(0.5)', 'wait half a second'], ['float(...)', 'turn text like "0.3" into a number with a decimal point']],
   },
   {
-    slug: 'button', title: 'Buttons and Events', sessions: 1,
-    objective: 'I can read a button and make the program react to it with an event, instead of checking in a loop.',
+    slug: 'button', title: 'Buttons: Forever, If and Events', sessions: 2,
+    objective: 'I can read a button with while True and if/else, and then make the program react to it with an event.',
     about: 'A button is an <b>input</b>. Wire it from a GPIO pin to GND: gpiozero turns on the Pi\'s built-in <b>pull-up</b> resistor, so the pin reads 1 when the button is up and 0 when it is pressed. Instead of asking "is it pressed?" again and again, you can give the button a function to call <b>when it is pressed</b>: an <b>event</b>. Your program can do other things meanwhile.',
     learn: ['A button from a GPIO pin to GND, with the built-in pull-up', 'Polling (<code>if button.is_pressed</code>) vs events (<code>button.when_pressed = ...</code>)', 'Giving a function <b>without</b> brackets', '<code>global</code> to change a variable inside a function', '<code>pause()</code>: wait for events forever'],
     applied: 'Lift buttons, keyboard keys and game controllers all send events: the computer does something only when you press.',
@@ -285,9 +313,13 @@ print("Press the button. (Stop: Ctrl+C, or Stop in Thonny)")
 pause()
 `,
     runs: [{ setup: 'watch(17)', driver: 'wait(0.3)\nfor i in range(3):\n    press(26); wait(0.1); release(26); wait(0.1)\nend()', expect: [/Press the button\./, /Press number 1 - the LED is on\n/, /Press number 2 - the LED is off\n/, /Press number 3 - the LED is on\n/, /PIN 17: 0 1 0 1( 0)?\n/] }],
-    plan: [{ title: 'Session 5', say: 'Programs that wait for something to happen.', steps: [
-      'Wire the button and the LED (Pi off). Run the program and press a few times.',
-      'Polling: write a second program with <code>while True:</code>, <code>if button.is_pressed: led.on()</code>, <code>else: led.off()</code>. How is it different?',
+    plan: [{ title: 'Part 1: Forever and if, in Python', say: 'The forever and if-else blocks you know, typed.', steps: [
+      'Wire the button and the LED (Pi off). Open <code>button_poll.py</code> (below) and run it. Hold the button down, then let go.',
+      'Find <b>forever</b> and <b>if-else</b> in it. Where does each one end? (Look at the spaces in front of each line.)',
+      'It prints "pressed" again and again while you hold the button. Why? Count how many times it prints in one second.',
+      'Swap it round: the LED is on until you press. Then make the LED blink while the button is held.',
+    ] }, { title: 'Part 2: Events', say: 'Programs that wait for something to happen.', steps: [
+      'Run the main program (<code>button.py</code>) and press a few times. How is it different from Part 1?',
       'Press very quickly several times. Does the count ever jump by 2? Add <code>bounce_time=0.05</code> to <code>Button(26, ...)</code>.',
       'Add <code>button.when_released</code> with a function that prints how long the button was held (<code>button.held_time</code> or time it yourself).',
       'Open the 🐞 version. Read what it prints before you touch anything.',
@@ -299,8 +331,110 @@ pause()
       change: ['button.when_pressed = pressed      # no brackets', 'button.when_pressed = pressed()    # no brackets'],
       run: { setup: 'watch(17)', driver: 'wait(0.3)\npress(26); wait(0.1); release(26); wait(0.1)\nend()', expect: [/Press number 1 - the LED is on\nPress the button/], notExpect: [/Press number 2/] },
     },
+    extraPrograms: [{ file: 'button_poll.py', title: 'Part 1 program: button_poll.py', about: 'A <b>forever</b> loop with an <b>if-else</b> inside, in Python: <code>while True:</code> and <code>if ... else:</code>. It checks the button ten times a second.', code: `# Part 1: forever + if/else, in Python
+from gpiozero import LED, Button
+from time import sleep
+
+led = LED(17)
+button = Button(26)
+
+while True:                 # forever
+    if button.is_pressed:   # if <button pressed?> then
+        led.on()
+        print("pressed")
+    else:
+        led.off()
+    sleep(0.1)
+`, runs: [{ setup: 'watch(17)', driver: 'wait(0.3)\npress(26); wait(0.35); release(26); wait(0.3)\nend()', expect: [/pressed\npressed\n/, /PIN 17: 0 1 0\n/] }] }],
+    fromBlocks: [['forever', 'while True:', 'Everything pushed in below it repeats for ever. Stop it with Stop or Ctrl+C.'], ['if <> then … else', 'if button.is_pressed: … else:', 'A colon at the end, and the lines inside pushed in by 4 spaces.'], ['when this sprite clicked (a hat block)', 'button.when_pressed = pressed', 'An event: the function runs each time it happens.'], ['change [presses v] by (1)', 'presses = presses + 1', 'Take the old value, add one, keep the new value.']],
+    home: [['river-watch', 'Decisions: River Watch'], ['guess-the-number', 'While Loops: Guess the Number']],
     challenges: ['A reaction game: the LED comes on after a random wait (<code>random.uniform(2, 5)</code>); print how fast the button was pressed.', 'Hold for 2 seconds to switch the LED off: <code>Button(26, hold_time=2)</code> and <code>when_held</code>.', 'Two buttons: one makes the LED blink faster, the other slower.'],
     words: [['Button(26)', 'a button from GPIO 26 to GND'], ['button.is_pressed', 'True while it is held down'], ['button.when_pressed = f', 'call f each time it is pressed'], ['global presses', 'change the variable outside the function'], ['pause()', 'keep the program alive, waiting for events']],
+  },
+  {
+    slug: 'morse-messenger', title: 'Morse Code Messenger: Your Own Functions', sessions: 2,
+    objective: 'I can split a program into my own functions with def, like My Blocks, and use them to send any message in Morse code.',
+    about: 'In Morse code every letter is a pattern of short and long signals: <b>S</b> is dot dot dot, <b>O</b> is dash dash dash. Ships, soldiers and radio amateurs used it to send messages with a lamp or a beep. Today the Pi sends any message you type, with an LED and a buzzer. The program is built from small <b>functions</b> you write with <code>def</code>: <code>dot()</code>, <code>dash()</code>, <code>send_letter()</code>. They are the My Blocks of Python: give a job a name once, then use it as often as you like.',
+    learn: ['<code>def</code>: make your own function, like a My Block', 'A function with an input (a <b>parameter</b>): <code>def signal(seconds):</code>', 'Calling a function: its name with brackets, <code>dot()</code>', 'A table of codes: <code>MORSE["S"]</code> gives <code>"..."</code>', 'Going through text letter by letter with <code>for letter in message:</code>'],
+    applied: 'Every big program is made of small functions with clear names: a phone has thousands, each doing one job.',
+    realLife: 'SOS (... --- ...) is still the international call for help, and some aircraft beacons still send their name in Morse.',
+    funFact: 'Samuel Morse sent the first long-distance telegraph message in 1844: "What hath God wrought". India\'s telegraph service sent its last telegram in 2013.',
+    kit: [PI_KIT, BREADBOARD, 'Red LED and a 220 Ω resistor', 'Active buzzer (it beeps by itself when powered)'],
+    wiring: [['Red LED', '+ through 220 Ω', gpio(17)], ['Red LED', '−', GND], ['Active buzzer', '+', gpio(18)], ['Active buzzer', '−', GND]],
+    safety: GPIO_SAFETY,
+    code: `# Morse Code Messenger: an LED and a buzzer send your message
+from gpiozero import LED, Buzzer
+from time import sleep
+
+led = LED(17)
+buzzer = Buzzer(18)
+UNIT = 0.2          # one dot lasts 0.2 seconds; everything else is measured in dots
+
+MORSE = {"A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
+         "G": "--.", "H": "....", "I": "..", "J": ".---", "K": "-.-", "L": ".-..",
+         "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.",
+         "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+         "Y": "-.--", "Z": "--.."}
+
+def signal(seconds):
+    led.on()
+    buzzer.on()
+    sleep(seconds)
+    led.off()
+    buzzer.off()
+    sleep(UNIT)     # a short gap after every dot or dash
+
+def dot():
+    signal(UNIT)
+    print(".", end="")
+
+def dash():
+    signal(3 * UNIT)
+    print("-", end="")
+
+def send_letter(letter):
+    for mark in MORSE[letter]:
+        if mark == ".":
+            dot()
+        else:
+            dash()
+    sleep(2 * UNIT)     # letters are 3 dots apart (1 is already waited)
+    print(" ", end="")
+
+message = input("Message to send: ").upper()
+for letter in message:
+    if letter == " ":
+        sleep(4 * UNIT)     # words are 7 dots apart
+        print("/ ", end="")
+    elif letter in MORSE:
+        send_letter(letter)
+print()
+print("Sent:", message)
+`,
+    runs: [{ setup: 'watch(17)', speed: 20, inputs: ['sos'], expect: [/Message to send: sos\n\.\.\. --- \.\.\. \nSent: SOS\n/, /PIN 17: 0( 1 0){9}\n/] }, { speed: 20, inputs: ['Hi Ma'], expect: [/\.\.\.\. \.\. \/ -- \.- \nSent: HI MA\n/] }],
+    plan: [{ title: 'Part 1: Send SOS', say: 'A program made of named jobs.', steps: [
+      'Wire the LED and the buzzer (Pi off). Run the program and send <code>sos</code>. Watch and listen.',
+      'Find the four functions (each starts with <code>def</code>). Say in your own words what each one does.',
+      'Which function does <code>dash()</code> use? Which does <code>send_letter()</code> use? Draw arrows between them on paper.',
+      'Change <code>UNIT</code> to 0.1. How many lines did you change to make the whole message faster? That is why it is a variable.',
+      'Open the 🐞 version and send SOS. Listen carefully: what is missing?',
+    ] }, { title: 'Part 2: Your own functions', say: 'Name a job once, use it everywhere.', steps: [
+      'Add the digits to <code>MORSE</code>: 1 is <code>".----"</code>, 2 is <code>"..---"</code> … 0 is <code>"-----"</code>. Send your class and section.',
+      'Write <code>def flash(times):</code> that blinks the LED quickly <code>times</code> times. Call <code>flash(3)</code> before every message, as a "get ready" signal.',
+      'Write <code>def send_word(word):</code> and use it, so that the main part of the program is only three lines long.',
+      'Swap messages with another pair: they send, you write the dots and dashes down and decode them with the table.',
+    ] }],
+    bug: {
+      symptom: 'You send SOS, but only the three long signals flash. The Shell shows <code> ---  </code>: the dots are missing, and there is no error.',
+      hints: ['Look at the line in <code>send_letter</code> that should send a dot.', 'Compare <code>dot()</code> and <code>dash()</code> in that function. What is different?'],
+      answer: 'The 🐞 version says <code>dot</code> without brackets. A function name on its own only <b>names</b> the function; the brackets <b>run</b> it. So every dot is skipped silently. In the Button lesson the opposite mistake ran a function too early: brackets mean "do it now".',
+      change: ['            dot()\n', '            dot\n'],
+      run: { setup: 'watch(17)', speed: 20, inputs: ['sos'], expect: [/Message to send: sos\n ---  \nSent: SOS\n/, /PIN 17: 0( 1 0){3}\n/] },
+    },
+    challenges: ['A Morse <b>reader</b>: hold a button for a dash, tap it for a dot, and print the letters (use <code>button.held_time</code> or time it yourself).', 'Send the message twice as loud and bright: a second LED on GPIO 27 that flashes with the first.', 'A light-house: your town\'s name in Morse, repeated for ever with a 3-second pause.'],
+    fromBlocks: [['define [dot] (a My Block)', 'def dot():', 'The lines inside the function are pushed in by 4 spaces.'], ['dot (using the My Block)', 'dot()', 'The brackets run it. Without them nothing happens.'], ['define [signal (seconds)] with an input', 'def signal(seconds):', 'seconds is the input; inside the function it is a variable.'], ['for each letter of (answer)', 'for letter in message:', 'A for loop can go through text, one letter at a time.']],
+    home: [['robot-grid', 'Functions: Robot on a Grid'], ['secret-code', 'Strings: Secret Code']],
+    words: [['def name():', 'make a function (a My Block)'], ['name()', 'run the function'], ['def signal(seconds):', 'a function with an input'], ['MORSE["S"]', 'look up "S" in the table'], ['.upper()', 'the text in capital letters'], ['print(".", end="")', 'print without going to a new line']],
   },
   {
     slug: 'traffic-lights', title: 'Traffic Lights with a Crossing Button', sessions: 1,
@@ -338,7 +472,7 @@ while True:
     lights.red.off()
 `,
     runs: [{ setup: 'watch(17, 27, 22)', speed: 5, driver: 'wait(1)\npress(26); wait(0.3); release(26)\nwait(11)\nend()', expect: [/Button pressed: the cars must stop\n/, /Walk now!\n/, /PIN 17: 0 1 0\n/, /PIN 27: 0 1 0\n/, /PIN 22: 0 1 0 1\n/] }],
-    plan: [{ title: 'Session 6', say: 'A sequence that waits for people.', steps: [
+    plan: [{ title: 'Steps', say: 'A sequence that waits for people.', steps: [
       'Wire the three LEDs, the button and the buzzer (Pi off). Run it and press the button.',
       'Draw the sequence as a state diagram: boxes for the states, arrows for what moves it on.',
       'Press the button while the lights are red. What happens? Is that what a real crossing should do?',
@@ -389,7 +523,7 @@ for name, rgb in mixes.items():
 colour.off()
 `,
     runs: [{ setup: 'watch(17, 13)', speed: 10, expect: [/brightness 1\.0\n/, /Colour: orange \(1, 0\.3, 0\)\n/, /PIN 17: 0 0\.1 0\.2 0\.3 0\.4 0\.5 0\.6 0\.7 0\.8 0\.9 1/, /PIN 13: 0 1 0 1 0\n/] }],
-    plan: [{ title: 'Session 7', say: 'In between on and off.', steps: [
+    plan: [{ title: 'Steps', say: 'In between on and off.', steps: [
       'Wire the LED and the RGB LED (Pi off). Run the program.',
       'Is the step from 0.1 to 0.2 as big to your eye as the step from 0.8 to 0.9? Eyes notice changes in dim light more.',
       'Add your own colours to the dictionary: pink, sky blue, your school colour.',
@@ -404,6 +538,7 @@ colour.off()
       run: { speed: 10, expect: [/brightness 0\.0\n/], error: 'OutputDeviceBadValue' },
     },
     challenges: ['Ask for a colour name with <code>input()</code> and show it.', 'Make the RGB LED show the CPU temperature: blue when cool, green, then red when hot.', 'Use <code>colour.pulse(on_color=(1, 0, 1))</code> for a breathing purple.'],
+    fromBlocks: [['set [brightness v] effect to (50)', 'lamp.value = 0.5', 'Python uses 0.0 to 1.0 where blocks often use 0 to 100 or 0 to 255.'], ['repeat (11) with a counter', 'for step in range(11):', 'step counts 0, 1, 2 … 10; step / 10 turns it into 0.0 … 1.0.']],
     words: [['PWMLED(17)', 'an LED you can dim'], ['lamp.value = 0.5', 'half brightness (0 to 1)'], ['RGBLED(red=, green=, blue=)', 'a colour LED'], ['colour.color = (1, 1, 0)', 'red + green = yellow'], ['dict.items()', 'each name and value in a dictionary']],
   },
   {
@@ -447,7 +582,7 @@ for note, beats in tune:
 print("The end")
 `,
     runs: [{ speed: 20, expect: [/Sa C5 523 Hz\n/, /Ni B5 988 Hz\n/, /Sa' C6 1047 Hz\n/, /The end\n/] }],
-    plan: [{ title: 'Session 8', say: 'Music is numbers in time.', steps: [
+    plan: [{ title: 'Steps', say: 'Music is numbers in time.', steps: [
       'Wire the buzzer (Pi off). Run the program.',
       'Change <code>beat</code> to make it faster or slower. Which number makes it sound right to you?',
       'Write the first line of a song you know as a list of (note, beats). Use a keyboard app on a phone to find the notes.',
@@ -462,6 +597,8 @@ print("The end")
       run: { speed: 20, expect: [/Dha A5 880 Hz\n/], notExpect: [/The end/], error: 'ValueError' },
     },
     challenges: ['Write a "level complete" jingle for a game: four rising notes, fast.', 'Make an alarm that sweeps from low to high: <code>Tone(frequency=f)</code> for f from 300 to 1500.', 'Play a tune from a text file, one "note beats" pair per line.'],
+    fromBlocks: [['make a list [tune v]', 'tune = [("C5", 1), ("C5", 1), ...]', 'Square brackets hold a list; each item here is a pair (note, beats).'], ['for each [item v] in [tune v]', 'for note, beats in tune:', 'The loop takes the items one by one, and unpacks each pair into two variables.'], ['play note (60) for (0.5) beats', 'play("C5", 1)', 'Your own function, made with def, like a My Block with inputs.']],
+    home: [['class-marks', 'Lists: Class Marks']],
     words: [['TonalBuzzer(18, octaves=2)', 'a passive buzzer that plays notes'], ['Tone("C5")', 'the note C in octave 5 (523 Hz)'], ['buzzer.play(tone) / .stop()', 'start and stop a note'], ['print(..., end=" ")', 'print without starting a new line'], ['(note, beats)', 'a tuple: two values kept together']],
   },
   {
@@ -496,7 +633,7 @@ while True:
         sleep(cm / 100)        # closer = shorter gap = faster beeps
 `,
     runs: [{ setup: 'ultrasonic(23, 24, 150)', driver: 'wait(1.5)\nset_cm(35)\nwait(1.5)\nset_cm(3)\nwait(1.5)\nend()', timeout: 40000, expect: [/\d+ cm: plenty of room\n/, /\d+ cm: getting close\n/, /\d+ cm: STOP!\n/] }],
-    plan: [{ title: 'Session 9', say: 'Five volts in, three volts out: protect the Pi first.', steps: [
+    plan: [{ title: 'Steps', say: 'Five volts in, three volts out: protect the Pi first.', steps: [
       'Build the voltage divider on the breadboard first. Ask the teacher to check it before switching on.',
       'Run the program. Move your hand slowly towards the sensor and away.',
       'Measure a book at 10, 20 and 40 cm with a ruler. How close are the readings? Write them down.',
@@ -548,7 +685,7 @@ while True:
     sleep(1)
 `,
     runs: [{ setup: 'cpu_temp(55)', driver: 'wait(6)\ncpu_temp(90)\nwait(2)\ncpu_temp(20)\nwait(2)\nend()', speed: 10, expect: [/55\.0 °C -> pointer at 90 degrees\n/, /90\.0 °C -> pointer at 180 degrees\n/, /20\.0 °C -> pointer at 0 degrees\n/] }],
-    plan: [{ title: 'Session 10', say: 'A number you can see from across the room.', steps: [
+    plan: [{ title: 'Steps', say: 'A number you can see from across the room.', steps: [
       'Wire the servo (Pi off). Run the program: the sweep test should move it to 0, 90, 180 and back.',
       'Make a card dial and fix it behind the servo arm. Mark 30, 40, 50, 60, 70, 80 °C: where does each fall?',
       'Warm the Pi (a busy program, or a warm hand near it, never a flame) and watch the pointer move.',
@@ -608,7 +745,7 @@ print("Watching. (The PIR needs about 30 seconds after power-on to settle.)")
 pause()
 `,
     runs: [{ setup: 'watch(17)', driver: 'wait(0.5)\nfor i in range(2):\n    pin(16).drive_high(); wait(0.6); pin(16).drive_low(); wait(0.6)\nend()', expect: [/Motion! Visit 1 at \d{4}-\d\d-\d\d \d\d:\d\d:\d\d\n/, /Motion! Visit 2 at/, /All still\n/, /PIN 17: 0 1 0 1 0\n/] }],
-    plan: [{ title: 'Session 11', say: 'A device that notices when you are not looking.', steps: [
+    plan: [{ title: 'Steps', say: 'A device that notices when you are not looking.', steps: [
       'Wire the PIR, the LED and the buzzer (Pi off). Switch on and wait 30 seconds before testing.',
       'Run it. Walk past. How far away does it still see you? Does it see through glass?',
       'Turn the PIR\'s two small knobs (sensitivity, time) a little and test again. Write down what each does.',
@@ -629,15 +766,15 @@ pause()
 ];
 
 // ---- Module 3: The Pi and the Uno as a team -------------------------------------------------
-const UNO_KIT = 'Arduino Uno with the CODE AI firmware (from Levels 1–3) + USB cable to the Pi';
-const PREPARE = 'Studio\'s <b>Prepare board</b> once (it may already have the firmware from Levels 1–3)';
+const UNO_KIT = 'Arduino Uno with the CODE AI firmware (from Levels 1–2) + USB cable to the Pi';
+const PREPARE = 'Studio\'s <b>Prepare board</b> once (it may already have the firmware from Levels 1–2)';
 const UNO_SENSORS = [['LDR module', 'VCC / GND / AO', 'Uno 5V / GND / A0'], ['Thermistor module', 'VCC / GND / AO', 'Uno 5V / GND / A1']];
 
 export const TEAM = [
   {
     slug: 'uno-friend', title: 'Why the Pi Needs a Friend: the Uno', sessions: 1,
     objective: 'I can connect an Arduino Uno to the Pi by USB and read its analog sensors from Python.',
-    about: 'The Pi is a strong computer but it has <b>no analog inputs</b>: its pins read only 0 or 1. A light sensor or a knob gives every value in between. The Uno can read those (0–1023, as in Levels 1–3). So the two work as a team: the Uno reads sensors and drives motors and servos, the Pi thinks, sees and talks to the network. With the CODE AI firmware on the Uno, the toolkit\'s <code>Uno()</code> object talks to it over the USB cable.',
+    about: 'The Pi is a strong computer but it has <b>no analog inputs</b>: its pins read only 0 or 1. A light sensor or a knob gives every value in between. The Uno can read those (0–1023, as in Levels 1–2). So the two work as a team: the Uno reads sensors and drives motors and servos, the Pi thinks, sees and talks to the network. With the CODE AI firmware on the Uno, the toolkit\'s <code>Uno()</code> object talks to it over the USB cable.',
     learn: ['Digital (0 or 1) vs analog (0–1023) inputs', 'Why the Pi needs a helper board for analog sensors', 'The CODE AI firmware: one line out, one line back over USB', '<code>from codeai import Uno</code>, <code>uno.analog_read("A0")</code>', 'A text bar chart: <code>"#" * n</code>, f-strings'],
     applied: 'Robots and drones often have a big computer for thinking and a small microcontroller for the motors and sensors, talking over a cable.',
     realLife: 'A car has a main computer for the screen and maps, and many small controllers for brakes, windows and engine sensors.',
@@ -659,7 +796,7 @@ for i in range(20):
 uno.close()
 `,
     runs: [{ uno: { analog: { 14: 300 } }, speed: 5, driver: 'wait(4)\nuno(analog=[14, 900])', expect: [/Connected: <Uno on \S+, CODE AI firmware \d>\n/, /^ 300 #{12}\n/m, /^ 900 #{36}\n/m] }],
-    plan: [{ title: 'Session 12', say: 'Two computers, one job each.', steps: [
+    plan: [{ title: 'Steps', say: 'Two computers, one job each.', steps: [
       `Give the Uno the CODE AI firmware if it does not have it: on the Pi, open BlockML Studio in Chromium, add the Arduino blocks, Connect, and press ${PREPARE}.`,
       'Close Studio\'s tab (only one program can use the Uno at a time). Wire the LDR to the Uno and plug the Uno into the Pi.',
       'Run the program. Cover the sensor, shine a torch: watch the bar. Does your module give high numbers for light or for dark?',
@@ -716,7 +853,7 @@ while True:
     time.sleep(0.5)
 `,
     runs: [{ uno: { analog: { 16: 512 } }, driver: 'wait(1)\npress(26); wait(0.2); release(26); wait(0.3)\npress(26); wait(0.2); release(26); wait(0.5)\nsay("pulse", uno()["pulses"].get("5"))\nend()', expect: [/knob 512 -> brightness 0\.5\n/, /Servo to 45\n/, /Servo to 90\n/, /DRIVER: pulse 14\d\d\n/] }],
-    plan: [{ title: 'Session 13', say: 'Each part on the board that suits it.', steps: [
+    plan: [{ title: 'Steps', say: 'Each part on the board that suits it.', steps: [
       'Wire the knob and servo to the Uno, the LED and button to the Pi. Plug the Uno into the Pi.',
       'Run it. Turn the knob, press the button.',
       'Draw the system: two boxes (Pi, Uno), the parts on each, and the USB cable. Which way does each message go?',
@@ -736,7 +873,7 @@ while True:
   {
     slug: 'sensor-chart', title: 'Sensor Logger and Charts on the Pi', sessions: 1,
     objective: 'I can log readings from both boards into a CSV file and draw a chart of them on the Pi.',
-    about: 'In Level 3 the Uno logged data and the laptop drew the charts. Now the Pi does both: it reads light and temperature from the Uno and its own CPU temperature, writes them to a CSV file with the time, and then draws a chart with <b>matplotlib</b>, as you did in the Python Lab. A device that measures, remembers and shows: a small weather station.',
+    about: 'In Level 2 the Uno sent readings to Studio on the laptop. Now the Pi does it all: it reads light and temperature from the Uno and its own CPU temperature, writes them to a CSV file with the time, and then draws a chart with <b>matplotlib</b>, as you did in the Python Lab. A device that measures, remembers and shows: a small weather station.',
     learn: ['Time since the start: <code>time.time() - start</code>', 'A CSV file with a header row and one row per reading', 'pandas <code>read_csv</code> and two charts sharing one time axis', '<code>plt.savefig</code>: a chart saved as a picture', 'Raw readings vs real units'],
     applied: 'Weather stations, greenhouses and factory machines log readings every few seconds and draw charts for people to check.',
     realLife: 'The India Meteorological Department\'s automatic weather stations log readings and send them every hour.',
@@ -777,7 +914,7 @@ print("Chart saved: room-log.png")
 plt.show()
 `,
     runs: [{ uno: { analog: { 14: 420, 15: 515 } }, setup: 'cpu_temp(49.5)', speed: 20, driver: 'wait(30)\nuno(analog=[14, 120])', expect: [/^\[0\.\d, 420, 515, 49\.5\]\n/m, /^\[[3-9]\d\.\d, 120, 515, 49\.5\]\n/m, /Chart saved: room-log\.png\n/], made: ['room-log.png', 'room-log.csv'] }],
-    plan: [{ title: 'Session 14', say: 'Measure, remember, show.', steps: [
+    plan: [{ title: 'Steps', say: 'Measure, remember, show.', steps: [
       'Wire the two sensors to the Uno. Run the program and, during the minute, cover the light sensor for 10 seconds.',
       'Look at the chart. Can you see when you covered it? Open <code>room-log.png</code> from the file manager.',
       'Log for 10 minutes instead (how many rows?). Leave it by a window or next to the Pi\'s fan.',
@@ -844,13 +981,13 @@ app.run(host="0.0.0.0", port=5000)     # 0.0.0.0: other devices on the Wi-Fi may
 `,
     runs: [{ uno: { analog: { 14: 640 } }, setup: 'cpu_temp(51.2)', web: true, driver: 'status, text = get("/")\nsay("home", status, "Room monitor" in text)\nstatus, text = get("/data")\nsay("data", status, text.strip())\nend()', expect: [/DRIVER: home 200 True\n/, /DRIVER: data 200 .*"light": ?640/, /"cpu": ?51\.2/] }],
     plan: [
-      { title: 'Session 15', say: 'The Pi becomes a web server.', steps: [
+      { title: 'Part 1', say: 'The Pi becomes a web server.', steps: [
         'Run the program. On the Pi, open <code>http://localhost:5000</code> in Chromium.',
         'Find the Pi\'s name (<code>hostname</code>) or address (<code>hostname -I</code>). On a phone on the <b>same Wi-Fi</b>, open <code>http://&lt;name&gt;.local:5000</code> or <code>http://&lt;address&gt;:5000</code>.',
         'Open <code>/data</code> directly. This is JSON: what the page asks for every second.',
         'Watch Thonny\'s Shell: each request is printed. How many per minute from one phone?',
       ] },
-      { title: 'Session 16', say: 'Make it yours.', steps: [
+      { title: 'Part 2', say: 'Make it yours.', steps: [
         'Add the thermistor (A1) to <code>/data</code> and to the page.',
         'Change the colours and the title to suit where it will hang (a classroom, a greenhouse, a shop).',
         'Make the light number turn red on the page when it is dark (in the JavaScript: <code>style.color</code>).',
@@ -918,7 +1055,7 @@ def do():
 app.run(host="0.0.0.0", port=5000)
 `,
     runs: [{ uno: true, web: true, driver: 'status, text = get("/")\nsay("home", status)\nstatus, text = post("/do", {"code": "4821", "action": "led"})\nsay("led", status, "LED: ON" in text)\nsay("pin8", uno()["levels"][8])\nstatus, text = post("/do", {"code": "1111", "action": "led"})\nsay("wrong", status)\nsay("pin8", uno()["levels"][8])\npost("/do", {"code": "4821", "action": "right"})\nwait(0.5)\nsay("pulse", uno()["pulses"].get("5"))\nend()', expect: [/DRIVER: home 200\n/, /DRIVER: led 200 True\nDRIVER: pin8 True\n/, /DRIVER: wrong 403\nDRIVER: pin8 True\n/, /Refused: wrong code from 127\.0\.0\.1\n/, /DRIVER: pulse 20\d\d\n/] }],
-    plan: [{ title: 'Session 17', say: 'If you can control it from your phone, who else can?', steps: [
+    plan: [{ title: 'Steps', say: 'If you can control it from your phone, who else can?', steps: [
       'Wire the LED and servo to the Uno. Run the program and open the page on a phone (as in the dashboard lesson).',
       'Try a wrong code. What does Thonny print? Try the right code.',
       'Threat model: list who could reach this page (classmates on the Wi-Fi, a visitor...) and what they could do with your device.',
@@ -972,7 +1109,7 @@ button.when_held = shut_down
 pause()
 `,
     runs: [{ setup: 'import subprocess\nsubprocess.run = lambda args, **kw: print("RUN:", " ".join(args), flush=True)', driver: 'wait(0.5)\npress(26); wait(0.5); release(26)\nwait(0.5)\nsay("after a short press")\npress(26); wait(3.6); release(26)\nwait(0.3)\nend()', timeout: 40000, expect: [/Started\. Hold the button/, /DRIVER: after a short press\nShutting down\.\.\.\nRUN: sudo shutdown now\n/], made: ['starts.csv'] }],
-    plan: [{ title: 'Session 18', say: 'Plug it in and it works.', steps: [
+    plan: [{ title: 'Steps', say: 'Plug it in and it works.', steps: [
       'Make a folder <code>~/codeai/projects/device</code> and save the program there as <code>device.py</code>. Run it in Thonny; try a short press, then hold.',
       'Make it start at power-on: in the Terminal, <code>crontab -e</code> (choose nano), and add the line below at the end. Save.',
       'Restart the Pi (<code>sudo reboot</code>). Do not open Thonny: does the heartbeat start by itself? (Wait about 30 seconds.)',
@@ -1050,7 +1187,7 @@ video.release()
 print("Video: timelapse.avi,", len(frames), "frames")
 `,
     runs: [{ camera: ['astronauts.jpg', 'fruit-bowl.jpg', 'street.jpg'], speed: 50, expect: [/Camera: <Camera: practice photos, 640x480>\n/, /Saved timelapse[\\/]frame-012\.jpg\n/, /Video: timelapse\.avi, 12 frames\n/], made: ['timelapse.avi', 'timelapse/frame-001.jpg'] }],
-    plan: [{ title: 'Session 19', say: 'A picture is a grid of numbers.', steps: [
+    plan: [{ title: 'Steps', say: 'A picture is a grid of numbers.', steps: [
       'Check the camera: <code>python3 -m codeai</code> should say "camera: Raspberry Pi camera". Then run the program.',
       'Press <b>p</b> for a photo. Open it from the file manager. Press <b>q</b> to stop early.',
       'In the Shell, after a run: <code>frame.shape</code>, <code>frame[240, 320]</code> (the middle pixel: blue, green, red). Point the camera at something red and look again.',
@@ -1116,13 +1253,13 @@ while True:
 `,
     runs: [{ uno: true, camera: ['fruit-bowl.jpg'], cameraLimit: 5, expect: [/yellow at x = 265 offset -55 servo 93\n/, /yellow at x = 265 offset -55 servo 105\n/] }],
     plan: [
-      { title: 'Session 20', say: 'Colours as numbers.', steps: [
+      { title: 'Part 1', say: 'Colours as numbers.', steps: [
         'Run it with the servo not yet fixed to anything. Look at the two windows: the picture and the <b>mask</b>.',
         'Find your object\'s numbers: add <code>print(hsv[240, 320])</code> and hold it in the middle. Write down the hue in bright light and in shade.',
         'Change <code>LOW</code> and <code>HIGH</code> to track a red, green or blue object instead. (Red is at both ends of the hue circle: 0–10 and 170–180.)',
         'What else in the room is "yellow" to the program? How could you avoid it?',
       ] },
-      { title: 'Session 21', say: 'Look, turn a little, look again.', steps: [
+      { title: 'Part 2', say: 'Look, turn a little, look again.', steps: [
         'Fix the camera (or a paper arrow) on the servo. Run it and move the yellow object slowly: does it follow?',
         'If it turns the wrong way, swap the <code>+ 3</code> and <code>- 3</code>.',
         'Change 3 to 1 and to 10. Which follows best? What goes wrong with 10?',
@@ -1180,7 +1317,7 @@ while True:
         break
 `,
     runs: [{ camera: ['fruit-bowl.jpg', 'fruit-bowl.jpg', 'fruit-bowl.jpg', 'street.jpg', 'street.jpg'], cameraLimit: 5, counts: [[/Motion! \d+\.\d% changed, saved motion\/\d{6}-1\.jpg\n/g, 1], [/Motion!/g, 1]] }],
-    plan: [{ title: 'Session 22', say: 'Subtract one picture from the next.', steps: [
+    plan: [{ title: 'Steps', say: 'Subtract one picture from the next.', steps: [
       'Run it with the camera pointing at a still scene. Wave a hand: watch the percentage.',
       'Add <code>show(diff * 5, "difference")</code> to see the changes as a picture.',
       'Find a good threshold: how many percent does a person walking make? A curtain moving? A light switching on?',
@@ -1232,7 +1369,7 @@ while True:
         break
 `,
     runs: [{ setup: 'watch(17)', camera: ['astronauts.jpg', 'fruit-bowl.jpg', 'astronauts.jpg'], cameraLimit: 3, expect: [/^3 face\(s\)\n0 face\(s\)\n3 face\(s\)\n/m, /PIN 17: 0 1 0 1( 0)?\n/] }],
-    plan: [{ title: 'Session 23', say: 'Finding a face is not knowing who it is.', steps: [
+    plan: [{ title: 'Steps', say: 'Finding a face is not knowing who it is.', steps: [
       'Run it. How far away can you stand and still be found? Side-on? With a hand over half your face?',
       'Change <code>min_score</code> to 0.9 and to 0.4. What changes?',
       'Make it count the most faces seen at once in a minute (a visitor counter that keeps only a number).',
@@ -1284,7 +1421,7 @@ while True:
         break
 `,
     runs: [{ camera: ['street.jpg', 'fruit-bowl.jpg', 'astronauts.jpg'], cameraLimit: 3, expect: [/^ *[\d.]+\/s .*bicycle/m, /^ *[\d.]+\/s .*apple/m, /^ *[\d.]+\/s .*person/m, /^ {4}\d person\n/m] }],
-    plan: [{ title: 'Session 24', say: 'What, where, and how fast.', steps: [
+    plan: [{ title: 'Steps', say: 'What, where, and how fast.', steps: [
       'Run it. Hold up a cup, a bottle, a phone, a book. Which does it find easily? Which not?',
       'Write down the pictures per second. Compare with another team\'s Pi (a Pi 4 and a Pi 5 differ a lot).',
       'Find something it gets wrong. Why might it? (Is the thing one of the 80 labels? Is the light poor? Is it seen from an odd angle?)',
@@ -1374,12 +1511,12 @@ print("Labels:", sorted(p.name for p in Path("dataset").iterdir()))
       runs: [{ inputs: ['fruit', 'street', ''], speed: 20, camera: [...Array(20).fill('fruit-bowl.jpg'), ...Array(20).fill('street.jpg')], photos: {}, expect: [/Saved 20 photos of fruit - now 20\n/, /Saved 20 photos of street - now 20\n/, /Labels: \['fruit', 'street'\]\n/], made: ['dataset/fruit/020.jpg', 'dataset/street/001.jpg'] }],
     }],
     plan: [
-      { title: 'Session 25', say: 'A model is only as good as its examples.', steps: [
+      { title: 'Part 1', say: 'A model is only as good as its examples.', steps: [
         'Choose 2 or 3 things to tell apart, plus "empty" (nothing there). Run <code>collect.py</code> and collect 20 photos of each.',
         'Variety: move the object, turn it, change the distance, some photos in shade. Look through the folders: delete blurry ones.',
         'Each partner collects one more set of 20 for each label, in a different spot of the room.',
       ] },
-      { title: 'Session 26', say: 'Train, test honestly, then use it.', steps: [
+      { title: 'Part 2', say: 'Train, test honestly, then use it.', steps: [
         'Run the main program (part 2). Write down the test accuracy.',
         'Use it live. Find something it gets wrong. Is it unsure (a low %) when it is wrong?',
         'Honest test: move to another table with different light and try 20 times. Record truth and answer. Is it as good as the test accuracy said?',
@@ -1401,10 +1538,10 @@ print("Labels:", sorted(p.name for p in Path("dataset").iterdir()))
 ];
 
 // ---- Capstone: a smart device ------------------------------------------------------------------
-export const CAPSTONE_4A = {
+export const CAPSTONE_3A = {
   slug: 'smart-device', title: 'Capstone: Your Smart Device', sessions: 4,
   objective: 'I can design, build, test honestly and present a smart device that sees with AI on the Pi, acts through the Uno, keeps a log and starts by itself.',
-  about: 'Everything from Stage 4A in one device that solves a real problem. It must <b>see</b> with AI on the Pi (objects, faces, colours, motion or your own classifier), <b>act</b> in the world through the Uno or the Pi\'s pins, <b>remember</b> in a log, <b>start at power-on</b>, and respect people\'s <b>privacy</b>. The starter program watches for one kind of thing and acts when it has been seen in three pictures in a row (so one wrong picture does not trigger it). Change it into your own device.',
+  about: 'Everything from Stage 3A in one device that solves a real problem. It must <b>see</b> with AI on the Pi (objects, faces, colours, motion or your own classifier), <b>act</b> in the world through the Uno or the Pi\'s pins, <b>remember</b> in a log, <b>start at power-on</b>, and respect people\'s <b>privacy</b>. The starter program watches for one kind of thing and acts when it has been seen in three pictures in a row (so one wrong picture does not trigger it). Change it into your own device.',
   learn: ['Defining a problem and who the device is for', 'Choosing the AI that fits: colour, motion, objects, faces or your own classifier', 'A trigger that needs several pictures in a row (fewer false alarms)', 'An honest real-world test: 20 trials, truth vs device', 'A device card: what it does, how well, what it must never be used for'],
   applied: 'Smart cameras in farms, factories, clinics and cities are built the same way: sensor, model, action, log, and rules for privacy.',
   realLife: 'Elephant warning systems near some Indian railway lines and villages use cameras and AI to warn people when elephants come close.',
@@ -1457,22 +1594,22 @@ while True:
 `,
   runs: [{ uno: true, camera: ['fruit-bowl.jpg', 'astronauts.jpg', 'astronauts.jpg', 'fruit-bowl.jpg', 'astronauts.jpg', 'astronauts.jpg', 'astronauts.jpg', 'fruit-bowl.jpg'], cameraLimit: 8, expect: [/^person seen\nperson gone\n$/m], counts: [[/person seen/g, 1]], made: ['device-log.csv'] }],
   plan: [
-    { title: 'Session 27', say: 'A real problem, a real user.', steps: [
+    { title: 'Part 1', say: 'A real problem, a real user.', steps: [
       'In your team, list problems around you that a seeing device could help with. Choose one. Who is it for? Talk to that person if you can.',
       'Fill in the plan: what it sees, which AI, what it does (Uno / Pi parts), what it logs, where it will stand, and the privacy rules.',
       'Draw the system: camera, Pi, Uno, parts, power, and the program\'s loop. Show your teacher before building.',
     ] },
-    { title: 'Session 28', say: 'Build it, a piece at a time.', steps: [
+    { title: 'Part 2', say: 'Build it, a piece at a time.', steps: [
       'Start from the starter program, or from a lesson program (colour tracker, motion camera, your own classifier). Change one thing at a time and test after each change.',
       'Build the case. Keep the Pi\'s air holes open (it gets warm when the AI runs).',
       'Make it start at power-on (cron <code>@reboot</code>, as in Make It a Device) and add the safe-shutdown button.',
     ] },
-    { title: 'Session 29', say: 'Test it honestly, where it will be used.', steps: [
+    { title: 'Part 3', say: 'Test it honestly, where it will be used.', steps: [
       'Put it where it will really be used. Do 20 trials: write down what was really there, what the device did, and the light.',
       'Count: how many right, false alarms, missed. Is it good enough for its user? What would make it fail?',
       'Improve one thing (threshold, NEEDED, more training photos, better light), then test again.',
     ] },
-    { title: 'Session 30', say: 'Show it, explain it, own its limits.', steps: [
+    { title: 'Part 4', say: 'Show it, explain it, own its limits.', steps: [
       'Write the device card (below).',
       'Present: the problem, a live demo, your test results, one thing that went wrong and how you fixed it, and your privacy rules.',
       'Give feedback to two other teams with the rubric.',
@@ -1485,4 +1622,4 @@ while True:
   words: [['streak', 'how many pictures in a row it has been seen'], ['NEEDED', 'the trigger: seen this many times in a row'], ['device card', 'what it does, how well, and its limits'], ['honest test', 'trials where and how it will really be used']],
 };
 
-export const ALL_PI_4A = [...MEET_PI, ...GPIO, ...TEAM, ...VISION, CAPSTONE_4A];
+export const ALL_PI_3A = [...MEET_PI, ...GPIO, ...TEAM, ...VISION, CAPSTONE_3A];

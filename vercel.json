@@ -9,6 +9,26 @@
       "source": "/",
       "destination": "/editor",
       "permanent": false
+    },
+    {
+      "source": "/lessons/stage-3a/:slug(asking-questions|best-fit|class-marks|data-logger|data-story|first-charts|guess-the-number|hello-python|honest-charts|name-card|pandas-tables|plot-sensor-log|privacy-fairness|quiz-master|river-watch|robot-grid|score-keeper|secret-code|soil-rain-station|times-tables|unit-converter|will-it-rain|word-book)/:path*",
+      "destination": "/lessons/stage-4a/:slug/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/lessons/stage-3b/:slug(cleaning-data|clustering|decision-tree|distributions|first-classifier|flood-alarm|images-are-numbers|library-tour|ml-project|model-on-board|numpy-arrays|objects|overfitting|predict-a-score|rain-report|real-world-test|room-logger|spam-filter|text-data|train-room-model|who-is-missing)/:path*",
+      "destination": "/lessons/stage-4b/:slug/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/lessons/stage-4a/:slug(blink|button|buzzer-music|camera|colour-tracker|distance-sensor|face-finder|files-and-logs|motion-alarm|motion-camera|object-finder|power-on|pwm-colour|remote-control|sensor-chart|servo-gauge|set-up-pi|smart-device|teach-the-pi|terminal|traffic-lights|two-boards|uno-friend|web-dashboard)/:path*",
+      "destination": "/lessons/stage-3a/:slug/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/lessons/stage-4b/:slug(autonomous-robot|black-box|break-it|calibrate|chase-the-ball|colour-signs|explain-decisions|explore-and-map|follow-the-line|guard-and-stop|hazards|loop-timing|meet-the-car|obstacle-on-the-line|parts-as-classes|people-first|power-and-heat|remote-car|requirements|see-the-line|smooth-and-fast|state-machine|stopping-distance|test-many-times)/:path*",
+      "destination": "/lessons/stage-3b/:slug/:path*",
+      "permanent": true
     }
   ],
   "headers": [

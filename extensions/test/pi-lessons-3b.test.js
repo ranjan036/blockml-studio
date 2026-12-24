@@ -1,16 +1,16 @@
-// Stage 4B Raspberry Pi lessons (the autonomous car), run in real CPython: most drive the virtual
+// Stage 3B Raspberry Pi lessons (the autonomous car), run in real CPython: most drive the virtual
 // car (pi/codeai/sim.py) with the real toolkit; people-first uses the simulated Uno and photos.
 // Every program does what its page says, and every fix-the-bug version shows its symptom.
 import { describe, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { ALL_PI_4B } from '../starters/pi-lessons-4b.mjs';
+import { ALL_PI_3B } from '../starters/pi-lessons-3b.mjs';
 import { runPiProgram, PI_PYTHON, bugCode } from './pi-run.mjs';
 import { check, runOf } from './pi-check.mjs';
 
 const ready = spawnSync(PI_PYTHON, ['-c', 'import gpiozero, serial, flask, cv2, sklearn'], { encoding: 'utf8' }).status === 0;
 const run4b = (lesson, run) => ({ timeout: 170000, ...runOf(lesson, run) });
 
-describe.skipIf(!ready).each(ALL_PI_4B.map((l) => [l.slug, l]))('%s', (slug, lesson) => {
+describe.skipIf(!ready).each(ALL_PI_3B.map((l) => [l.slug, l]))('%s', (slug, lesson) => {
   it('runs as its page says', async () => {
     for (const run of lesson.runs) check(await runPiProgram(lesson.code, run4b(lesson, run)), run);
     for (const p of lesson.extraPrograms || []) {
