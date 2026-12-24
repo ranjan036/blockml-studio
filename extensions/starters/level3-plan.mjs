@@ -38,7 +38,7 @@ export const MODULES_3B = [
     pick('obstacle-on-the-line', 'colour-signs', 'chase-the-ball', 'people-first', 'wall-maze', 'line-maze')],
   ['The robot arm', 'Four servos: joints, safe limits and forward kinematics; inverse kinematics to pick and stack blocks; and a camera that finds a block so the arm can pick it up anywhere.',
     pick('arm-joints', 'pick-and-place', 'camera-pick')],
-  ['Make it real', 'Design your own chassis around its centre of mass, then solder a voltage divider so the robot knows its battery.',
+  ['Make it real', 'Design your own chassis around its centre of mass, then solder (or screw together) a voltage divider so the robot knows its battery.',
     pick('chassis-design', 'solder-and-power')],
   ['Safety testing', 'Hazard analysis, and breaking the robot on purpose to see that it fails safely.',
     pick('hazards', 'break-it')],

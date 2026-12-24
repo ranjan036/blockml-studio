@@ -173,7 +173,7 @@ const intro = `<section><h2>Stage 4B: 32 sessions, one school year</h2>
 <ul><li><b>Sessions 1–30:</b> the lessons below, in order.</li><li><b>Plus one catch-up session</b> after Module 2 (finish programs, portfolio).</li><li><b>Plus the Stage 4B check</b> before the capstone presentations: train and evaluate a model from a description, and explain a confusion table.</li></ul>
 <p class="small">Data files in the lessons are practice data invented for teaching, and each page says so. Students replace them with their own data whenever they can. No Arduino? The Studio projects run on the virtual board.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
-  title: 'Stage 4B', kicker: 'BlockML Studio · CODE AI Level 4 · Stage 4B (Class 11)', h1: 'Stage 4B: machine learning, honestly',
+  title: 'Stage 4B', kicker: 'BlockML Studio · CODE AI Level 4 (Innovator) · Stage 4B (Class 11)', h1: 'Stage 4B: machine learning, honestly',
   objective: '“I can train a model, test it honestly, and put it to work.” Python libraries, machine learning with scikit-learn, and a model trained on your own sensor data that runs on the Arduino.',
 }));
 console.log('stage-4b: index.html');

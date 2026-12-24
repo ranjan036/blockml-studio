@@ -83,7 +83,7 @@ const intro = `<section><h2>Stage 3A: 20 classes, the first half of the year</h2
 <li>Parts: breadboard, female-to-male jumper wires, LEDs (red, amber, green) and an RGB LED, 220 Ω, 1 kΩ and 2 kΩ resistors, push buttons, an active and a passive buzzer, an HC-SR04 distance sensor, an SG90 servo, an HC-SR501 PIR sensor, an LDR module, a thermistor module, a 10 kΩ potentiometer.</li></ul>
 <p class="small">Everything except the Pi, its power supply, card and camera is already in the Level 1–3 kits.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
-  title: 'Stage 3A', kicker: 'CODE AI Level 3 · Stage 3A (Class 8)', h1: 'Stage 3A: the Raspberry Pi, and AI on the device',
+  title: 'Stage 3A', kicker: 'CODE AI Level 3 (Engineer) · Stage 3A (Class 8)', h1: 'Stage 3A: the Raspberry Pi, and AI on the device',
   objective: '“I can build a device that senses, thinks with AI on the device, acts and starts by itself.” Python on a Raspberry Pi, gpiozero, the Uno as a helper, web pages, and the camera with on-device AI.',
 }));
 console.log('stage-3a: index.html');

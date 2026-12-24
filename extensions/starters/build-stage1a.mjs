@@ -673,7 +673,7 @@ const intro = `<section><h2>Stage 1A robotics: a start and three modules</h2><ul
 <li><b>AI + robot</b> (5 sessions): the AI from the games controls real parts: a smile, a voice, a face the robot copies and a raised hand. The last session is your own AI robot: plan, build, test, show.</li></ul>
 <p class="small">No board? Every project runs on the virtual board in the Arduino panel. With a board: Arduino Uno on USB, Chrome or Edge, <b>Connect Arduino board</b> (the first time: <b>Prepare board</b>). Safety: unplug USB before changing wires; every LED gets a 220 Ω resistor.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(strand, intro, {
-  title: 'Stage 1A robotics', kicker: 'BlockML Studio · CODE AI Level 1 · Stage 1A (Class 5)', h1: 'Stage 1A robotics: my first circuits',
+  title: 'Stage 1A robotics', kicker: 'BlockML Studio · CODE AI Level 1 (Explorer) · Stage 1A (Class 5)', h1: 'Stage 1A robotics: my first circuits',
   objective: '“My robot can sense, think and act.” Lights, buttons, colours, music, knobs, servos, cardboard mechanisms, and AI that controls real parts.',
 }));
 console.log('stage-1a: index.html');

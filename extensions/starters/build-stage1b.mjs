@@ -537,7 +537,7 @@ const intro = `<section><h2>Stage 1B robotics: three modules</h2><ul>
 <li><b>AI + robot</b> (7 sessions): hand signs drive the car; an AI you train opens a face-lock door; a robot pet with moods; an AI you train sorts apples with a servo arm.</li></ul>
 <p class="small">No car yet? The car lessons put a <b>virtual car</b> on the stage, driven by the same blocks. With a car: Arduino Uno on USB, Chrome or Edge, <b>Connect Arduino board</b>. Safety: lift the car (wheels in the air) for the first test of every program; the teacher checks the battery wiring.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(strand, intro, {
-  title: 'Stage 1B robotics', kicker: 'BlockML Studio · CODE AI Level 1 · Stage 1B (Class 6)', h1: 'Stage 1B robotics: robots that sense and move',
+  title: 'Stage 1B robotics', kicker: 'BlockML Studio · CODE AI Level 1 (Explorer) · Stage 1B (Class 6)', h1: 'Stage 1B robotics: robots that sense and move',
   objective: '“My robot moves by itself.” Sensors, a smart dustbin, your first robot car, a line follower, an obstacle-avoiding car, and AI that drives and sorts.',
 }));
 console.log('stage-1b: index.html');

@@ -39,7 +39,7 @@ const intro = `<section><h2>Stage 3B: the second half of the year</h2>
 <li>For the class: black insulating tape (19 mm), white chart paper if the floor is dark, red, blue and green card, a few boxes, a red ball.</li></ul>
 <p class="small">Two separate batteries on purpose: the motors on their own pack, the Pi on the power bank. Never power the motors from the Pi.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
-  title: 'Stage 3B', kicker: 'CODE AI Level 3 · Stage 3B (Class 9)', h1: 'Stage 3B: an autonomous robot, designed and tested',
+  title: 'Stage 3B', kicker: 'CODE AI Level 3 (Engineer) · Stage 3B (Class 9)', h1: 'Stage 3B: an autonomous robot, designed and tested',
   objective: '“I can design an autonomous robot, make it safe, and prove it with tests.” Systems design, a self-driving car with the Raspberry Pi and the Uno, and safety testing, ending with a competition or ATL-style entry.',
 }));
 console.log('stage-3b: index.html');

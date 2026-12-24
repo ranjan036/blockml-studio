@@ -132,11 +132,11 @@ for (const [i, [name, about, lessons]] of MODULES.entries()) {
 if (n !== 30) throw new Error(`Stage 4A plan has ${n} sessions, expected 30 (+2 for catch-up and the Stage 4A check)`);
 
 const intro = `<section><h2>Stage 4A: 32 sessions, one school year</h2>
-<p>Level 4 starts typing real Python. Every program opens in the <b>BlockML Python Lab</b> with its data: nothing to install, free, and it works offline once opened. Python basics come first; then tables, charts and the AI project cycle; then the Arduino logs sensor data for Python to study. It ends with a data story from your own sensors.</p>
+<p>In Level 3 you wrote Python to drive a robot. Level 4 turns Python on <b>data</b>: the readings, tables and pictures behind every AI. Every program opens in the <b>BlockML Python Lab</b> with its data: nothing to install, free, and it works offline once opened. A quick Python refresher comes first (new students start here too); then tables, charts and the AI project cycle; then the Arduino logs sensor data for Python to study. It ends with a data story from your own sensors.</p>
 <ul><li><b>Sessions 1–30:</b> the lessons below, in order.</li><li><b>Plus one catch-up session</b> after Module 2 (finish programs, portfolio).</li><li><b>Plus the Stage 4A check</b> before the capstone presentations: write a short program from a description, and explain a chart.</li></ul>
 <p class="small">Data files in the lessons are practice data invented for teaching, and each page says so. Students replace them with their own data whenever they can. No Arduino? The logger lessons run on Studio's virtual board.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
-  title: 'Stage 4A', kicker: 'BlockML Studio · CODE AI Level 4 · Stage 4A (Class 10)', h1: 'Stage 4A: Python and data',
+  title: 'Stage 4A', kicker: 'BlockML Studio · CODE AI Level 4 (Innovator) · Stage 4A (Class 10)', h1: 'Stage 4A: Python and data',
   objective: '“I can ask a question, collect data and answer it with Python.” Python basics, pandas and charts, the AI project cycle, and sensor data from your own Arduino.',
 }));
 console.log('stage-4a: index.html');
