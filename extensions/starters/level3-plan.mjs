@@ -8,8 +8,9 @@ import path from 'node:path';
 import { piPage } from './lesson-pages.mjs';
 import * as A from './pi-lessons-3a.mjs';
 import * as B from './pi-lessons-3b.mjs';
+import * as R from './pi-lessons-3b-robotics.mjs';
 
-const bySlug = new Map([...A.ALL_PI_3A, ...B.ALL_PI_3B].map((l) => [l.slug, l]));
+const bySlug = new Map([...A.ALL_PI_3A, ...B.ALL_PI_3B, ...R.ALL_ROBOTICS_3B].map((l) => [l.slug, l]));
 const pick = (...slugs) => slugs.map((s) => {
   if (!bySlug.has(s)) throw new Error(`Level 3 plan: no lesson ${s}`);
   return bySlug.get(s);
@@ -27,17 +28,23 @@ export const MODULES_3A = [
   ['Capstone: your smart device', 'A device that senses, thinks with AI on the Pi, acts and starts by itself, tested honestly. The Stage 3A check is part of the presentations.', [A.CAPSTONE_3A]],
 ];
 
+// Modules marked { extra: true } are for clubs and fast teams: on the page, not in the 20 classes.
 export const MODULES_3B = [
   ['Systems design', 'From a need to requirements with tests, state machines, loop timing, parts as classes, a black box that records every run, and power and heat.',
     pick('requirements', 'state-machine', 'loop-timing', 'parts-as-classes', 'black-box', 'power-and-heat')],
-  ['Autonomy', 'The camera sees the line; proportional and PD steering, obstacles, colour signs, chasing a ball, stopping for people, and exploring and mapping a room.',
-    pick('see-the-line', 'follow-the-line', 'smooth-and-fast', 'obstacle-on-the-line', 'colour-signs', 'chase-the-ball', 'people-first', 'explore-and-map')],
-  ['Safety testing', 'Hazard analysis, testing many times, breaking it on purpose, and a robot that can explain its decisions.',
-    pick('hazards', 'test-many-times', 'break-it', 'explain-decisions')],
-  ['Capstone: your autonomous robot', 'A competition course or an ATL-style entry, with requirements, tests and a robot card.', [B.CAPSTONE_3B]],
+  ['Line following', 'Five IR sensors through the Uno, then the camera; proportional steering; wheel encoders that measure distance and speed; and PID, so the car drives straight even when a motor weakens.',
+    pick('ir-line-sensors', 'see-the-line', 'follow-the-line', 'smooth-and-fast', 'wheel-encoders', 'pid-speed')],
+  ['Obstacles and challenges', 'An obstacle on the line, colour signs, chasing a ball and stopping for people.',
+    pick('obstacle-on-the-line', 'colour-signs', 'chase-the-ball', 'people-first')],
+  ['Safety testing', 'Hazard analysis, and breaking the robot on purpose to see that it fails safely.',
+    pick('hazards', 'break-it')],
+  ['Mission Day: your autonomous robot', 'A competition course or an ATL-style entry, with requirements, tests and a robot card.', [B.CAPSTONE_3B]],
+  ['Extra lessons', 'For clubs and teams that finish early: exploring and mapping a room, testing many times, and a robot that explains its decisions.',
+    pick('explore-and-map', 'test-many-times', 'explain-decisions'), { extra: true }],
 ];
 
 export const lessonsOf = (modules) => modules.flatMap(([, , lessons]) => lessons);
+export const classLessonsOf = (modules) => modules.filter(([, , , o = {}]) => !o.extra).flatMap(([, , lessons]) => lessons);
 
 /** "Class 3" or "Classes 3–4": a lesson filling 40-minute halves first..last. */
 export const classLabel = (first, last) => {
@@ -60,12 +67,12 @@ export function buildStage(stage, modules, { out, footer, fileOf }) {
   let n = 0;
   const entries = [];
   const cards = [];
-  for (const [i, [name, , lessons]] of modules.entries()) {
+  for (const [i, [name, , lessons, opts = {}]] of modules.entries()) {
     for (const l of lessons) {
       const k = l.sessions || 1;
       const first = n + 1;
-      n += k;
-      const kicker = `Stage ${stage} · ${classLabel(first, n)} · Module ${i + 1}: ${name}`;
+      if (!opts.extra) n += k;
+      const kicker = opts.extra ? `Stage ${stage} · Extra lesson (not in the 20 classes)` : `Stage ${stage} · ${classLabel(first, n)} · Module ${i + 1}: ${name}`;
       (l.plan || []).forEach((p, j) => {
         const want = l.plan.length === 1 ? 'Steps' : `Part ${j + 1}`;
         if (!p.title.startsWith(want)) throw new Error(`${l.slug}: heading "${p.title}" should start "${want}"`);

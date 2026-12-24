@@ -1,9 +1,9 @@
-"""CODE AI toolkit for the Raspberry Pi (CODE AI Level 4). Part of BlockML Studio, GPL-3.0.
+"""CODE AI toolkit for the Raspberry Pi (CODE AI Level 3). Part of BlockML Studio, GPL-3.0.
 
     from codeai import Uno, Camera, FaceFinder, ObjectFinder, ImageFeatures, show
 
 Uno            an Arduino Uno with the CODE AI firmware, on USB (Studio's "Prepare board")
-Car            the two-wheel robot car on the Uno, with its safety guard (Stage 4B)
+Car            the two-wheel robot car on the Uno, with its safety guard, line sensors and wheel encoders (Stage 3A/3B)
 Camera         the Raspberry Pi camera, or a USB webcam (also on a laptop)
 FaceFinder     finds faces in a photo (YuNet, on the device)
 ObjectFinder   finds 80 kinds of everyday things (NanoDet, on the device)

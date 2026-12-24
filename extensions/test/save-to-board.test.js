@@ -171,7 +171,7 @@ describe('save to board: Studio and the saved program share the board', () => {
     const { uno } = await savedBoard(blink());
     uno.run(150);
     expect(rises(uno, 8)).toBeGreaterThan(0);
-    expect(uno.ask('1 V')).toBe('1 CODEAI 5');
+    expect(uno.ask('1 V')).toBe('1 CODEAI 6');
     expect(uno.levels[8]).toBe(false);
     const t = uno.micros();
     uno.run(500);
@@ -192,7 +192,7 @@ describe('save to board: Studio and the saved program share the board', () => {
     expect(await send('K')).toMatch(/^0 /);
     const after = new SimUno(HEX, { eeprom: uno.eeprom });
     after.run(300);
-    expect(after.serialOut).toContain('CODEAI 5 ready');
+    expect(after.serialOut).toContain('CODEAI 6 ready');
     expect(after.serialOut).not.toContain('running');
     expect(rises(after, 8)).toBe(0);
   });

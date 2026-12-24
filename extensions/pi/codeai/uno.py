@@ -189,6 +189,22 @@ class Uno:
         p = pin_number(pin)
         return float(self._ask("H", p, 0, wait=max(1.0, self._wait))), float(self._ask("H", p, 1, wait=max(1.0, self._wait)))
 
+    def count(self, pin, reset=False):
+        """Pulses counted on `pin` (a wheel encoder's slots). The first call starts counting
+        at 0; `reset=True` answers, then starts again from 0. Up to 4 pins. Needs firmware 6."""
+        self._need(6, "Counting pulses (wheel encoders)")
+        return int(self._ask("C", pin_number(pin), 1 if reset else 0))
+
+    def analog_all(self):
+        """A0-A5 in one message: six numbers 0-1023 (a line-sensor array). Needs firmware 6."""
+        self._need(6, "Reading all six analog pins at once")
+        return [int(v) for v in self._ask("L").split()]
+
+    def _need(self, version, what):
+        if self.version < version:
+            raise UnoError(f"{what} needs CODE AI firmware {version}; this Uno has firmware {self.version}. "
+                           "Open BlockML Studio, add the Arduino blocks, connect the Uno and press 'Prepare board' once.")
+
     def all_off(self):
         """Every output LOW, every buzzer quiet."""
         self._ask("Z")

@@ -45,85 +45,106 @@
    "answer": "The 🐞 version tests <code>value &amp; bit</code> instead of <code>value &amp; (1 &lt;&lt; bit)</code>. Bit 3 is the number 8 (1 shifted left 3 times), not 3; <code>5 &amp; 3</code> is 1, so it wrongly says \"too hot\". Always turn the bit's position into its value with <code>1 &lt;&lt; bit</code>."
   },
   {
+   "slug": "ir-line-sensors",
+   "title": "Stage 3B · Class 4 · Module 2: Line following · Five Eyes on the Floor: IR Line Sensors",
+   "url": "/lessons/stage-3b/ir-line-sensors/",
+   "symptom": "The car drives off the tape at once, wanders across the floor and hits the wall. It never \"loses\" the line.",
+   "answer": "The 🐞 version says <code>r &lt; DARK</code>: it treats the <b>floor</b> as the line. Four sensors are always \"on the line\" (the floor around the tape), so the position points away from the real tape and the car steers off it. The tape is dark, which reflects little light: a <b>high</b> reading. <code>r &gt; DARK</code> is right."
+  },
+  {
    "slug": "see-the-line",
-   "title": "Stage 3B · Class 4 · Module 2: Autonomy · The Camera Sees the Line",
+   "title": "Stage 3B · Class 5 · Module 2: Line following · The Camera Sees the Line",
    "url": "/lessons/stage-3b/see-the-line/",
    "symptom": "The error stays near 0.00 whatever the car does, and \"line pixels\" says about 85%.",
    "answer": "The 🐞 version uses <code>THRESH_BINARY</code>, which makes the <i>light floor</i> white and the line black, so the \"line\" is almost the whole strip and its middle is always the middle of the picture. <code>THRESH_BINARY_INV</code> turns the dark tape white. Always check what a vision step really found, not only its number."
   },
   {
    "slug": "follow-the-line",
-   "title": "Stage 3B · Classes 4–5 · Module 2: Autonomy · Follow the Line",
+   "title": "Stage 3B · Classes 5–6 · Module 2: Line following · Follow the Line",
    "url": "/lessons/stage-3b/follow-the-line/",
    "symptom": "The car drives away from the line as soon as it starts, spins round looking for it and never does a lap.",
    "answer": "The 🐞 version swaps the turn: <code>car.drive(BASE - turn, BASE + turn)</code>. When the line is on the right it turns left, away from it, so every correction makes the error bigger (positive feedback). To turn right, the left wheel must go faster: <code>car.drive(BASE + turn, BASE - turn)</code>."
   },
   {
    "slug": "smooth-and-fast",
-   "title": "Stage 3B · Class 5 · Module 2: Autonomy · Smooth and Fast: PD Steering",
+   "title": "Stage 3B · Class 6 · Module 2: Line following · Smooth and Fast: PD Steering",
    "url": "/lessons/stage-3b/smooth-and-fast/",
    "symptom": "The car swings wildly from side to side, the lap takes far longer (or never finishes), and it may count a lap of a fraction of a second.",
    "answer": "The 🐞 version works out <code>(last_error - error)</code>, the change the wrong way round, so the D term pushes <i>with</i> every swing instead of against it: anti-damping. Each wobble grows. The derivative must be <code>(error - last_error) / dt</code>. A sign error in a controller is one of the commonest bugs in robotics: test each term on its own."
   },
   {
+   "slug": "wheel-encoders",
+   "title": "Stage 3B · Class 7 · Module 2: Line following · Wheel Encoders: How Far, How Fast",
+   "url": "/lessons/stage-3b/wheel-encoders/",
+   "symptom": "The car does not stop at 1 metre: it drives on until it hits the wall.",
+   "answer": "The 🐞 version reads <code>car.counts(reset=True)</code> inside the loop. Every reading starts the count again from 0, so <code>travelled</code> is only the last 2 cm and never reaches 100. Reset once before driving, and read without reset in the loop. Only <code>MAX_SECONDS</code> stops it in the end: that is why a robot program always has a time limit."
+  },
+  {
+   "slug": "pid-speed",
+   "title": "Stage 3B · Class 8 · Module 2: Line following · PID: Drive Straight with Encoders",
+   "url": "/lessons/stage-3b/pid-speed/",
+   "symptom": "At the end the program says both wheels went about 154 cm, just right. But the car is almost where it started: it spun round on the spot.",
+   "answer": "The 🐞 version works out <code>left_error = left * CM_PER_SLOT - ghost</code>: behind the ghost gives a <b>negative</b> error, so the controller takes power away just when the wheel needs more, until the power is below 0 and the wheel turns <b>backwards</b>. A single slot sensor counts a slot either way, so the counts still go up and the program thinks the wheel is catching up. Two lessons: error is always <b>goal − measured</b>; and a sensor can fool you, so check with your eyes (or a second sensor: real robots use two-channel \"quadrature\" encoders that know the direction)."
+  },
+  {
    "slug": "obstacle-on-the-line",
-   "title": "Stage 3B · Class 6 · Module 2: Autonomy · Something on the Line",
+   "title": "Stage 3B · Class 9 · Module 3: Obstacles and challenges · Something on the Line",
    "url": "/lessons/stage-3b/obstacle-on-the-line/",
    "symptom": "Near the box the car jerks forward and stops again and again, switching FOLLOW → WAIT → FOLLOW dozens of times, creeping closer.",
    "answer": "The 🐞 version goes back to FOLLOW when <code>d &gt; 5</code>: a box 19 cm away is \"clear\", so the car drives on, gets closer than 20 cm, stops, is \"clear\" again… That flip-flopping is called dithering. The cure is <b>hysteresis</b>: go again only when the way is clearly free, <code>d &gt; GO_AT</code> with GO_AT bigger than STOP_AT."
   },
   {
    "slug": "colour-signs",
-   "title": "Stage 3B · Class 6 · Module 2: Autonomy · Read the Signs",
+   "title": "Stage 3B · Class 9 · Module 3: Obstacles and challenges · Read the Signs",
    "url": "/lessons/stage-3b/colour-signs/",
    "symptom": "The car stops at the red card, waits 3 seconds, then stops again, and again: it never gets past it.",
    "answer": "The 🐞 version sets <code>ignore_until = time.monotonic()</code>, which is \"now\", so it ignores nothing. After the 3-second stop the red card is still in view, so the car obeys it again for ever. Ignoring the sign for 3 seconds (<code>+ 3</code>) lets the car drive past it."
   },
   {
    "slug": "chase-the-ball",
-   "title": "Stage 3B · Class 7 · Module 2: Autonomy · Chase the Ball",
+   "title": "Stage 3B · Class 10 · Module 3: Obstacles and challenges · Chase the Ball",
    "url": "/lessons/stage-3b/chase-the-ball/",
    "symptom": "The car keeps finding the ball and losing it again a moment later, spinning back and forth, and never follows it.",
    "answer": "The 🐞 version works out <code>turn = 40 * (160 - x) / 160</code>: the sign is the wrong way round, so the car turns away from the ball as soon as it sees it, loses it, searches back and sees it again. Steering must be <code>(x - 160)</code>: positive when the target is on the right."
   },
   {
    "slug": "people-first",
-   "title": "Stage 3B · Class 7 · Module 2: Autonomy · People First",
+   "title": "Stage 3B · Class 10 · Module 3: Obstacles and challenges · People First",
    "url": "/lessons/stage-3b/people-first/",
    "symptom": "The car drives on for every picture, even the one with two people in it.",
    "answer": "The 🐞 version sets <code>min_score=0.95</code>: the AI must be 95% sure before it reports anything, and it rarely is, so it reports no people (and nothing else). For safety, a <b>miss</b> (a person not seen) is far worse than a false alarm (stopping for a coat stand), so safety rules use a <i>lower</i> threshold, and test it on many pictures of people."
   },
   {
-   "slug": "explore-and-map",
-   "title": "Stage 3B · Class 8 · Module 2: Autonomy · Explore and Map a Room",
-   "url": "/lessons/stage-3b/explore-and-map/",
-   "symptom": "The car keeps hitting the boxes, then sits pushing against them until it decides it is stuck.",
-   "answer": "The 🐞 version sets <code>AVOID_AT = 3</code>: it turns only when a box is 3 cm away, but the car slides further than that after braking (Stopping Distance) and the HC-SR04 cannot measure under about 2 cm, so it hits first. AVOID_AT must be more than the stopping distance plus a margin."
-  },
-  {
    "slug": "hazards",
-   "title": "Stage 3B · Class 9 · Module 3: Safety testing · What Could Go Wrong? Hazard Analysis",
+   "title": "Stage 3B · Class 11 · Module 4: Safety testing · What Could Go Wrong? Hazard Analysis",
    "url": "/lessons/stage-3b/hazards/",
    "symptom": "The table starts with the least risky hazard (the USB cable, RPN 24) and ends with the person's foot.",
    "answer": "The 🐞 version sorts without <code>reverse=True</code>, so the smallest risk comes first. A hazard list is read from the top: the most dangerous must be first, or a busy team fixes the easy things and never reaches the dangerous ones."
   },
   {
-   "slug": "test-many-times",
-   "title": "Stage 3B · Class 9 · Module 3: Safety testing · One Run Proves Nothing",
-   "url": "/lessons/stage-3b/test-many-times/",
-   "symptom": "Every run starts at exactly the same place and angle, so all five give the same result: it tests one situation five times.",
-   "answer": "The 🐞 version calls <code>random.seed(4)</code> inside the loop, which restarts the random numbers before every run, so every \"random\" start is the same. Seed once, before the loop: the starts are different from each other but the same every time you run the test, which makes results repeatable."
-  },
-  {
    "slug": "break-it",
-   "title": "Stage 3B · Class 10 · Module 3: Safety testing · Break It on Purpose",
+   "title": "Stage 3B · Class 11 · Module 4: Safety testing · Break It on Purpose",
    "url": "/lessons/stage-3b/break-it/",
    "symptom": "With the camera covered, the car drives straight off the line into the wall, and still prints \"20 s with no faults\".",
    "answer": "The 🐞 version calls a picture dark only below 4, but a covered camera still has noise, so its pictures average about 10–20. The check never fires. With dark pictures every pixel looks like \"line\", so the car steers straight and leaves the track. Set limits from measurements: print the brightness with the lens covered and uncovered, then choose a level between them."
   },
   {
+   "slug": "explore-and-map",
+   "title": "Stage 3B · Extra lesson (not in the 20 classes) · Explore and Map a Room",
+   "url": "/lessons/stage-3b/explore-and-map/",
+   "symptom": "The car keeps hitting the boxes, then sits pushing against them until it decides it is stuck.",
+   "answer": "The 🐞 version sets <code>AVOID_AT = 3</code>: it turns only when a box is 3 cm away, but the car slides further than that after braking (Stopping Distance) and the HC-SR04 cannot measure under about 2 cm, so it hits first. AVOID_AT must be more than the stopping distance plus a margin."
+  },
+  {
+   "slug": "test-many-times",
+   "title": "Stage 3B · Extra lesson (not in the 20 classes) · One Run Proves Nothing",
+   "url": "/lessons/stage-3b/test-many-times/",
+   "symptom": "Every run starts at exactly the same place and angle, so all five give the same result: it tests one situation five times.",
+   "answer": "The 🐞 version calls <code>random.seed(4)</code> inside the loop, which restarts the random numbers before every run, so every \"random\" start is the same. Seed once, before the loop: the starts are different from each other but the same every time you run the test, which makes results repeatable."
+  },
+  {
    "slug": "explain-decisions",
-   "title": "Stage 3B · Class 10 · Module 3: Safety testing · A Robot That Can Explain Itself",
+   "title": "Stage 3B · Extra lesson (not in the 20 classes) · A Robot That Can Explain Itself",
    "url": "/lessons/stage-3b/explain-decisions/",
    "symptom": "It records more than a thousand decisions, and every answer says the decision started at the very moment you asked about.",
    "answer": "The 🐞 version forgets to remember the decision (<code>current = decision</code> is missing), so <code>current</code> stays None and every loop counts as a new decision: about 30 rows a second. The log is huge and useless for \"since when?\". Log changes, with reasons: that is what an investigator needs."

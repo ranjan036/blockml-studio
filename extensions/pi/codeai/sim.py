@@ -1,4 +1,4 @@
-"""The virtual world: practise Stage 4B robot programs with no car, no Uno and no Pi.
+"""The virtual world: practise Stage 3A/3B robot programs with no car, no Uno and no Pi.
 
 A floor with tracks, boxes and coloured cards, and a virtual car wired like the real one
 (car.py). The same program runs on both:
@@ -7,7 +7,7 @@ A floor with tracks, boxes and coloured cards, and a virtual car wired like the 
     car = Car(uno)
     camera = Camera()                # sees the virtual floor from the car's camera
 
-Worlds: line, track, obstacle, cards, ball, room, course. For testing: CODEAI_SIM_START="x,y,heading"
+Worlds: line, track, obstacle, cards, ball, room, course, floor. For testing: CODEAI_SIM_START="x,y,heading"
 (cm, cm, degrees) starts the car elsewhere, CODEAI_SIM_FAULT=camera-dark (or camera-frozen,
 sensor-zero, left-motor-weak) breaks something after CODEAI_SIM_FAULT_AT seconds (5), and
 CODEAI_SIM_SPEED=5 runs the program's clock 5 times faster. Like a real car, the virtual one is not
@@ -35,13 +35,14 @@ CAMERA_DELAY = 0.1  # seconds between taking a picture and the program getting i
 WHEELBASE = 13.0
 CAR_LEN, CAR_WIDTH = 20.0, 14.0
 SENSOR_AHEAD = 10.0  # the HC-SR04 is 10 cm in front of the car's centre
+LINE_AHEAD, LINE_GAP = 8.0, 1.6  # the IR line-sensor array: 8 cm ahead, sensors 1.6 cm apart
 CAMERA_VIEW = ((14, 9), (58, 32))  # (cm ahead of the centre, half-width) at the bottom and top of the picture; the bumper is 10 cm ahead
 
 FLOOR = (205, 205, 200)
 WALL = (90, 90, 90)
 TAPE = (25, 25, 25)
 COLOURS = {"red": (40, 40, 210), "green": (60, 170, 60), "blue": (200, 90, 30), "yellow": (40, 200, 220),
-           "brown": (40, 90, 150), "orange": (30, 130, 240)}
+           "brown": (40, 90, 150), "orange": (30, 130, 240), "black": TAPE}
 
 _world = None
 
@@ -98,6 +99,7 @@ class World:
         self.trail = [(self.x, self.y)]
         self.vl = self.vr = 0.0  # the wheels' real speeds, cm/s
         self.driven = 0.0
+        self.wheel_cm = [0.0, 0.0]  # how far each wheel has rolled (what the encoders count)
         self.bumps = 0
         self.blocked = False
         self._bumped_at = (0.0, 0.0)
@@ -307,6 +309,8 @@ class World:
                 if self.blocked and math.hypot(self.x - self._bumped_at[0], self.y - self._bumped_at[1]) > 3:
                     self.blocked = False
                 self.driven += math.hypot(x - self.x, y - self.y)
+                self.wheel_cm[0] += abs(left) * dt
+                self.wheel_cm[1] += abs(right) * dt
                 self.x, self.y, self.heading = x, y, heading
                 if not self.trail or math.hypot(x - self.trail[-1][0], y - self.trail[-1][1]) > 1:
                     self.trail.append((x, y))
@@ -392,6 +396,27 @@ class World:
             return 0.0 if d == 0 else 2.0
         return round(d + self._random.uniform(-0.3, 0.3), 1)
 
+    def line_sensors(self):
+        """The five IR sensors, A0 (right) … A4 (left): 0-1023, about 60 on the floor and 900 on tape."""
+        self.update()
+        img = self.floor()
+        c, s = math.cos(self.heading), math.sin(self.heading)
+        out = []
+        for k in range(5):
+            b = (k - 2) * LINE_GAP  # A0 on the right (b = -3.2) … A4 on the left (b = +3.2)
+            px, py = self.x + LINE_AHEAD * c + b * s, self.y + LINE_AHEAD * s - b * c
+            grey = 205.0
+            card = next((t for t in self.things if t.here and not t.solid and t.contains(px, py)), None)
+            if card is not None:
+                grey = float(np.mean(COLOURS.get(card.colour, FLOOR)))
+            else:
+                ix, iy = int(px * PX), int(py * PX)
+                if 1 <= ix < img.shape[1] - 1 and 1 <= iy < img.shape[0] - 1:
+                    grey = float(img[iy - 1:iy + 2, ix - 1:ix + 2].mean())
+            v = 60 + (205 - grey) / 180 * 840 + self._noise.normal(0, 8)
+            out.append(int(max(0, min(1023, v))))
+        return out
+
     # ---- the end ------------------------------------------------------------------------
     def report(self):
         if self._reported:
@@ -401,6 +426,12 @@ class World:
         laps = f", {self.laps} lap{'s' if self.laps != 1 else ''}" if self.loop else ""
         self.say(f"the car drove {self.driven / 100:.2f} m in {self.now - self.started:.1f} s, "
                  f"{self.bumps} bump{'s' if self.bumps != 1 else ''}{laps}")
+        if self.name == "floor":  # a straight-line test: how far ahead, and how far to the side
+            sx, sy, sh = self.start
+            dx, dy = self.x - sx, self.y - sy
+            ahead = dx * math.cos(sh) + dy * math.sin(sh)
+            side = -dx * math.sin(sh) + dy * math.cos(sh)  # + = to the right of the start line
+            self.say(f"it ended {round(ahead) + 0} cm ahead and {abs(side):.1f} cm to the {'right' if side >= 0 else 'left'} of its start line")
         try:
             home = os.environ.get("CODEAI_HOME") or os.path.join(os.path.expanduser("~"), "codeai")
             if os.path.isdir(home):
@@ -460,9 +491,17 @@ def _course(w):
     w.box("the box", 120, 30, 14, 14, "brown", leaves_after_wait=3.0)
 
 
+def _floor(w):
+    # an empty test floor, 3 m × 1.6 m, with a tape mark every 50 cm across the car's path
+    w.width, w.height = 300.0, 160.0
+    for k in range(1, 6):
+        w.card(f"the {k * 50} cm mark", 30 + k * 50, 80, 1.5, 40, "black")
+    w.start = (30.0, 80.0, 0.0)
+
+
 FAULTS = ("camera-dark", "camera-frozen", "sensor-zero", "left-motor-weak")
 
-WORLDS = {"line": _line, "track": _track, "obstacle": _obstacle, "cards": _cards, "ball": _ball, "room": _room, "course": _course}
+WORLDS = {"line": _line, "track": _track, "obstacle": _obstacle, "cards": _cards, "ball": _ball, "room": _room, "course": _course, "floor": _floor}
 
 
 class _Clock:
@@ -502,7 +541,7 @@ def active():
 
 # ---- the virtual Uno ----------------------------------------------------------------------
 class VirtualUno(Uno):
-    """Answers like an Uno with CODE AI firmware 5, wired to the virtual car."""
+    """Answers like an Uno with CODE AI firmware 6, wired to the virtual car."""
 
     def __init__(self, port=None, timeout=None):
         name = None
@@ -511,8 +550,9 @@ class VirtualUno(Uno):
         self.world = world(name)
         self.world.board = self
         self.port = "virtual"
-        self.version = 5
+        self.version = 6
         self.messages = []
+        self._count_from = {}
         self.levels, self.pwm, self.servos = {}, {}, {}
         self.analog = {}
         self._wait = 1.0
@@ -544,7 +584,9 @@ class VirtualUno(Uno):
         self._tripped = False
         a = [int(x) for x in args]
         if cmd == "V":
-            return "CODEAI 5"
+            return "CODEAI 6"
+        if cmd == "L":  # A0-A4: the line sensors; A5: whatever the program set
+            return " ".join(str(v) for v in self.world.line_sensors() + [int(self.analog.get(19, 512))])
         if cmd == "Z":
             self._off()
             return "ok"
@@ -570,7 +612,16 @@ class VirtualUno(Uno):
         if cmd == "R":
             return "1" if self.levels.get(pin) else "0"
         if cmd == "A":
+            if 14 <= pin <= 18:
+                return str(self.world.line_sensors()[pin - 14])
             return str(int(self.analog.get(pin, 512)))
+        if cmd == "C":  # the wheel encoders: pin 2 left, pin 8 right
+            from .car import CM_PER_SLOT, ENCODERS
+            rolled = int(self.world.wheel_cm[ENCODERS.index(pin)] / CM_PER_SLOT) if pin in ENCODERS else 0
+            start = self._count_from.setdefault(pin, rolled)
+            if a[1] == 1:
+                self._count_from[pin] = rolled
+            return str(rolled - start)
         if cmd == "T":
             return "ok"
         if cmd == "H":  # a DHT11: a mild room

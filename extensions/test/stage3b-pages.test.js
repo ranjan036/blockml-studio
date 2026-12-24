@@ -24,7 +24,7 @@ describe('Stage 3B pages', () => {
     const hrefs = [...html.matchAll(/<h2><a href="([^"]+)\/"/g)].map((m) => m[1]);
     expect(hrefs).toEqual(ALL_PI_3B.map((l) => l.slug));
     expect(html).toMatch(/Stage 3B · Class 1 · Module 1: Systems design/);
-    expect(html).toMatch(/Stage 3B · Classes 11–12 · Module 4: Capstone: your autonomous robot/);
+    expect(html).toMatch(/Stage 3B · Classes 12–13 · Module 5: Mission Day: your autonomous robot/);
     expect(html).toContain('href="https://studio.blockml.codeai.ltd/pi/get_codeai.py"');
     expect(html).toContain('pip install opencv-python numpy pyserial');
   });

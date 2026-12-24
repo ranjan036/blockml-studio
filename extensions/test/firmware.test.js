@@ -16,9 +16,9 @@ describe('CODE AI board firmware', () => {
   beforeAll(() => { uno = boot(); });
 
   it('says hello when it starts, and which firmware it is', () => {
-    expect(uno.serialOut).toContain('CODEAI 5 ready');
+    expect(uno.serialOut).toContain('CODEAI 6 ready');
     uno.serialOut = '';
-    expect(uno.ask('1 V')).toBe('1 CODEAI 5');
+    expect(uno.ask('1 V')).toBe('1 CODEAI 6');
   });
 
   it('turns an LED on and off (Robotics 1: Blink)', () => {
@@ -175,5 +175,35 @@ describe('CODE AI board firmware', () => {
     expect(u.ask('2 H 5 1', 300)).toBe('2 0.0');
     expect(u.ask('3 D 8 1')).toBe('3 ok');
     expect(u.levels[8]).toBe(true);
+  });
+
+  it('counts wheel-encoder pulses on any pin (firmware 6), while it is busy too', () => {
+    const u = boot();
+    const pulses = (pin, n) => { for (let i = 0; i < n; i++) { u.setInput(pin, true); u.run(1); u.setInput(pin, false); u.run(1); } };
+    expect(u.ask('1 C 2 0')).toBe('1 0');
+    expect(u.ask('2 C 8 0')).toBe('2 0');
+    expect(u.ask('3 C 16 0')).toBe('3 0');
+    pulses(2, 7);
+    pulses(8, 3);
+    pulses(16, 5);
+    expect(u.ask('4 C 2 0')).toBe('4 7');
+    expect(u.ask('5 C 8 1')).toBe('5 3');   // 1: answer, then start again from 0
+    expect(u.ask('6 C 8 0')).toBe('6 0');
+    expect(u.ask('7 C 16 0')).toBe('7 5');
+    // pulses that come while the board waits for an HC-SR04 echo still count
+    u.write('8 U 9 10\n');
+    pulses(2, 10);
+    u.run(40);
+    expect(u.ask('9 C 2 0')).toBe('9 17');
+    expect(u.ask('10 C 12 0')).toBe('10 0');
+    expect(u.ask('11 C 13 0')).toMatch(/err counters/); // four pins at most
+  });
+
+  it('reads all six analog pins in one message (firmware 6): a line-sensor array', () => {
+    const u = boot();
+    [100, 200, 900, 300, 50, 1023].forEach((v, i) => u.setAnalog(14 + i, v));
+    const values = u.ask('1 L').split(' ').slice(1).map(Number);
+    expect(values).toHaveLength(6);
+    [100, 200, 900, 300, 50, 1023].forEach((v, i) => expect(Math.abs(values[i] - v)).toBeLessThanOrEqual(1));
   });
 });

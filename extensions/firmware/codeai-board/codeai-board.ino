@@ -5,7 +5,7 @@
 //
 // Protocol: 115200 baud, one line per command, one line per answer.
 //   request  "<id> <cmd> <args...>\n"     answer "<id> <value>\n"
-//   V                  -> "CODEAI 5"            (which firmware is this?)
+//   V                  -> "CODEAI 6"            (which firmware is this?)
 //   P pin mode         -> "ok"   pinMode: 0 INPUT, 1 OUTPUT, 2 INPUT_PULLUP
 //   D pin value        -> "ok"   digitalWrite (0 or 1)
 //   W pin value        -> "ok"   analogWrite (0-255, PWM pins 3 5 6 9 10 11)
@@ -16,6 +16,11 @@
 //   H pin what         -> value  DHT11 (firmware 5): what 0 = temperature °C, 1 = humidity %;
 //                                 0 if the sensor does not answer (check the wiring)
 //   T pin hz           -> "ok"   tone() on a buzzer (31-20000 Hz); 0 = noTone() (one pin at a time)
+//   C pin reset        -> count  pulses counted on the pin (firmware 6): a wheel encoder. The
+//                                 first C starts counting; reset 1 = start again from 0 after
+//                                 answering. Up to 4 pins, any pin 2-19 (pin-change interrupts)
+//   L                  -> "a0 a1 a2 a3 a4 a5"   all six analog pins at once (firmware 6): a
+//                                 line-sensor array in one message instead of five
 //   Z                  -> "ok"   all outputs LOW (the project stopped)
 // The saved program (version 3):
 //   E addr hex         -> "ok"   write bytes (hex pairs, up to 40) to the EEPROM at addr
@@ -23,7 +28,7 @@
 //   Q                  -> "ok"   run the saved program now ("err none": nothing saved)
 //   X                  -> "ok"   forget the saved program
 // Pins 0 and 1 carry the USB serial, so they are refused ("err pin").
-// When it starts, the board says "CODEAI 5 ready", and then "CODEAI running saved program"
+// When it starts, the board says "CODEAI 6 ready", and then "CODEAI running saved program"
 // if a program is saved. Any command from Studio stops that program (outputs off) first.
 #include <Servo.h>
 #include <EEPROM.h>
@@ -167,6 +172,54 @@ int doDigitalRead(int pin) {
 }
 void allOff() {
   for (int p = 2; p < 20; p++) if (isOutput[p]) { noTone(p); digitalWrite(p, LOW); }
+}
+
+// Pulse counting (firmware 6): wheel encoders. A slotted disc on the wheel turns an IR slot
+// sensor on and off; every rising edge is one slot. The Uno's pin-change interrupts see every
+// pin, so the count is right even while the board is busy (an HC-SR04 reading takes 25 ms).
+const int COUNT_SLOTS = 4;
+int countPin[COUNT_SLOTS] = {-1, -1, -1, -1};
+volatile unsigned long counts[COUNT_SLOTS];
+volatile uint8_t lastPort[3];
+
+void countEdges(uint8_t port, uint8_t now) {
+  uint8_t rose = now & ~lastPort[port];
+  lastPort[port] = now;
+  if (!rose) return;
+  for (int i = 0; i < COUNT_SLOTS; i++) {
+    int p = countPin[i];
+    if (p < 0) continue;
+    uint8_t which = p < 8 ? 2 : (p < 14 ? 0 : 1);
+    uint8_t bit = p < 8 ? p : (p < 14 ? p - 8 : p - 14);
+    if (which == port && (rose & _BV(bit))) counts[i]++;
+  }
+}
+ISR(PCINT0_vect) { countEdges(0, PINB); }
+ISR(PCINT1_vect) { countEdges(1, PINC); }
+ISR(PCINT2_vect) { countEdges(2, PIND); }
+
+long doCount(int pin, bool reset) {
+  int i = 0;
+  while (i < COUNT_SLOTS && countPin[i] != pin) i++;
+  if (i == COUNT_SLOTS) {
+    for (i = 0; i < COUNT_SLOTS && countPin[i] >= 0; i++) {}
+    if (i == COUNT_SLOTS) return -1;
+    stopServo(pin);
+    pinMode(pin, INPUT);
+    isOutput[pin] = false;
+    noInterrupts();
+    countPin[i] = pin;
+    counts[i] = 0;
+    lastPort[0] = PINB; lastPort[1] = PINC; lastPort[2] = PIND;
+    *digitalPinToPCMSK(pin) |= _BV(digitalPinToPCMSKbit(pin));
+    PCICR |= _BV(digitalPinToPCICRbit(pin));
+    interrupts();
+  }
+  noInterrupts();
+  unsigned long n = counts[i];
+  if (reset) counts[i] = 0;
+  interrupts();
+  return (long)n;
 }
 
 // The guard (firmware 4): "G <ms>" asks the board to switch every output off if no message
@@ -488,7 +541,7 @@ void handle(char *s) {
   Serial.print(' ');
   switch (cmd) {
     case 'V':
-      Serial.println(F("CODEAI 5"));
+      Serial.println(F("CODEAI 6"));
       return;
     case 'G':
       guardMs = a > 0 ? (unsigned long)a : 0;
@@ -528,6 +581,13 @@ void handle(char *s) {
       if (!programValid()) { Serial.println(F("err none")); return; }
       Serial.println(F("ok"));
       vmStart();
+      return;
+    case 'L':
+      for (int i = 0; i < 6; i++) {
+        if (i) Serial.print(' ');
+        Serial.print(analogRead(i));
+      }
+      Serial.println();
       return;
     case 'X':
       EEPROM.update(0, 0xFF);
@@ -575,6 +635,12 @@ void handle(char *s) {
     case 'H':
       Serial.println(doDht(pin, (int)b), 1);
       break;
+    case 'C': {
+      long n = doCount(pin, b == 1);
+      if (n < 0) { Serial.println(F("err counters")); break; }
+      Serial.println(n);
+      break;
+    }
     default:
       Serial.println(F("err command"));
   }
@@ -582,7 +648,7 @@ void handle(char *s) {
 
 void setup() {
   Serial.begin(115200);
-  Serial.println(F("CODEAI 5 ready"));
+  Serial.println(F("CODEAI 6 ready"));
   if (programValid()) {
     Serial.println(F("CODEAI running saved program"));
     vmStart();

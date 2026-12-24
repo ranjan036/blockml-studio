@@ -1,9 +1,11 @@
-"""The robot car (Stage 4B): the Level 1-2 two-wheel car, driven by the Uno, with the Pi on top.
+"""The robot car (Stage 3A/3B): the Level 1-2 two-wheel car, driven by the Uno, with the Pi on top.
 
 Wiring (the same as Stage 1B and Intermediate Robotics):
     L298N ENA / IN1 / IN2 (left motor)   -> Uno pin 11 / 6 / 7
     L298N ENB / IN3 / IN4 (right motor)  -> Uno pin 3 / 5 / 4
     HC-SR04 Trig / Echo                  -> Uno pin 9 / 10
+    5 IR line sensors (analog out)       -> Uno A4 (left) A3 A2 (middle) A1 A0 (right), as in Level 2
+    Wheel encoders (slot sensors, D0)    -> Uno pin 2 (left wheel), pin 8 (right wheel)
 
 The car turns on the Uno's guard: if the Pi sends nothing for `guard` seconds (the program
 hangs, crashes or the USB cable comes out), the Uno switches the motors off by itself.
@@ -12,11 +14,16 @@ So while driving, wait with car.wait(seconds), not time.sleep(seconds).
 import atexit
 import time
 
-from .uno import Uno, UnoError
+from .uno import Uno, UnoError, pin_number
 
 LEFT = (11, 6, 7)
 RIGHT = (3, 5, 4)
 TRIG, ECHO = 9, 10
+LINE = ("A4", "A3", "A2", "A1", "A0")  # left to right
+ENCODERS = (2, 8)  # left, right
+SLOTS = 20  # slots in the encoder disc: 20 pulses a wheel turn
+WHEEL_CM = 20.4  # a 65 mm TT wheel rolls 20.4 cm a turn
+CM_PER_SLOT = WHEEL_CM / SLOTS
 
 
 def _clamp(speed):
@@ -30,10 +37,11 @@ def _clamp(speed):
 class Car:
     """`Car(uno)`; `uno=None` connects to the Uno itself. `guard`: seconds (0 = off, not on a robot)."""
 
-    def __init__(self, uno=None, guard=1.0, left=LEFT, right=RIGHT, trig=TRIG, echo=ECHO):
+    def __init__(self, uno=None, guard=1.0, left=LEFT, right=RIGHT, trig=TRIG, echo=ECHO, line=LINE, encoders=ENCODERS):
         self.uno = uno or Uno()
         self.left_pins, self.right_pins = left, right
         self.trig, self.echo = trig, echo
+        self.line_pins, self.encoders = tuple(line), tuple(encoders)
         self.left_speed = self.right_speed = 0.0
         if guard:
             if self.uno.version < 4:
@@ -91,6 +99,20 @@ class Car:
     def distance_cm(self):
         """The HC-SR04 at the front: centimetres, or 0 when no echo came back."""
         return self.uno.distance_cm(self.trig, self.echo)
+
+    def line(self):
+        """The five IR line sensors, left to right: 0-1023 each, higher = darker (on the tape)."""
+        if self.uno.version >= 6:
+            values = self.uno.analog_all()  # one message for all five: a faster loop
+            return [values[pin_number(p) - 14] for p in self.line_pins]
+        return [self.uno.analog_read(p) for p in self.line_pins]
+
+    def counts(self, reset=False):
+        """(left, right): encoder slots counted since the first call, or since reset=True.
+        One slot is CM_PER_SLOT (about 1 cm) of wheel travel. Needs firmware 6."""
+        left = self.uno.count(self.encoders[0], reset)
+        right = self.uno.count(self.encoders[1], reset)
+        return left, right
 
     def _park(self):
         try:
