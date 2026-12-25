@@ -103,16 +103,17 @@ export function indexPage(cards) {
 <p class="objective">Each game has a basic version, an AI version and a fix-the-bug version, with a lesson card.</p></div></header>
 <main>${cards.map((c) => `<section><div class="kicker" style="color:var(--navy)">${esc(c.kicker)}</div>
 <h2><a href="${c.slug}/" style="color:inherit">${esc(c.title)}</a></h2><p class="small">${esc(c.objective)}</p></section>`).join('\n')}
+<section><div class="kicker" style="color:var(--navy)">Class 5 · before Level 1</div><h2><a href="class-5/" style="color:inherit">Class 5: code, AI and first robots</a></h2><p class="small">48 classes in 9 units: short games and apps where you are the controller (mouse, hand, face, voice), AI you can see and use, first robots with the Arduino Uno, and computer skills. Ends with your own big project and Show Day.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Sessions 18–37</div><h2><a href="ai/" style="color:inherit">AI sessions (AI 1–21)</a></h2><p class="small">One project and a lesson card for each pure-AI session, plus a bonus game.</p></section>
 <section><div class="kicker" style="color:var(--navy)">Sessions 42–51</div><h2><a href="robotics/" style="color:inherit">Fundamental Robotics (Arduino)</a></h2><p class="small">Seven Arduino projects and the showcase, with a virtual board for home practice and the C++ behind every program.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 1 (Explorer) · Stage 1A (Class 5)</div><h2><a href="stage-1a/" style="color:inherit">Stage 1A robotics: my first circuits</a></h2><p class="small">Buttons, colours, music, knobs, servos and cardboard mechanisms, and AI from the games controlling real parts: 11 new projects plus four from Fundamental Robotics.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 1 (Explorer) · Stage 1B (Class 6)</div><h2><a href="stage-1b/" style="color:inherit">Stage 1B robotics: robots that sense and move</a></h2><p class="small">A soil alarm and a smart dustbin, then your own two-wheel robot car: squares, a dance, remote control, a line follower, an obstacle-avoiding car, and AI that drives and sorts. 10 new projects plus four from Fundamental Robotics.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 2 (Creator) · Stage 2A (Class 7)</div><h2><a href="stage-2a/" style="color:inherit">Stage 2A: programs that solve problems</a></h2><p class="small">A 32-session year: bigger block programs, AgriBot, Health Guard, Smart Home and Park Assist, chat and sentiment AI, a Mood Lamp, and a smart home you can talk to.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 2 (Creator) · Stage 2B (Class 8)</div><h2><a href="stage-2b/" style="color:inherit">Stage 2B: robots that decide</a></h2><p class="small">State machines and timers, Sentinel, Clean City, Guide Bot, Rescue Alert and the Mars Rover mission, AI that controls robots (a hand-following camera, a voice-driven rover, a card-coded rover), and your own invention.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 3 (Engineer) · Stage 3A (Class 8)</div><h2><a href="stage-3a/" style="color:inherit">Stage 3A: the Raspberry Pi, and AI on the device</a></h2><p class="small">Python on a Raspberry Pi: the Linux terminal, gpiozero for LEDs, buttons, sensors and servos, the Uno as a helper for analog sensors, charts, a web dashboard and a phone remote with a secret code. Then the camera: a colour tracker, a motion camera, face and object finders that run on the Pi, and your own image classifier. Ends with your own smart device.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 3 (Engineer) · Stage 3B (Class 9)</div><h2><a href="stage-3b/" style="color:inherit">Stage 3B: an autonomous robot, designed and tested</a></h2><p class="small">One machine all year: a self-driving robot car with the Raspberry Pi and its camera on board and the Uno driving the motors. Requirements with tests, state machines, safety layers (a firmware guard, a stop button, a watchdog), line following with PD steering, signs, obstacles, a people-first rule and mapping a room, then hazard analysis, many-run tests and fault injection, with a virtual car for practice at home. Ends with a competition or ATL-style entry.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 4 (Innovator) · Stage 4A (Class 10)</div><h2><a href="stage-4a/" style="color:inherit">Stage 4A: Python and data</a></h2><p class="small">Real Python in the BlockML Python Lab: basics to files, pandas tables and honest charts, the AI project cycle with a model tested fairly, privacy, and an Arduino data logger whose readings Python studies. Ends with a data story from your own sensors.</p></section>
-<section><div class="kicker" style="color:var(--navy)">Level 4 (Innovator) · Stage 4B (Class 11)</div><h2><a href="stage-4b/" style="color:inherit">Stage 4B: machine learning, honestly</a></h2><p class="small">Python's libraries, then machine learning with scikit-learn: classifiers, decision trees, a flood alarm's two kinds of mistake, overfitting, clustering, a spam filter and biased data. Then a model trained on your own labelled sensor data runs on the Arduino, tested in real rooms. Ends with your own ML project and its model card.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 1 (Explorer) · Stage 1A</div><h2><a href="stage-1a/" style="color:inherit">Stage 1A robotics: my first circuits</a></h2><p class="small">Buttons, colours, music, knobs, servos and cardboard mechanisms, and AI from the games controlling real parts: 11 new projects plus four from Fundamental Robotics.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 1 (Explorer) · Stage 1B</div><h2><a href="stage-1b/" style="color:inherit">Stage 1B robotics: robots that sense and move</a></h2><p class="small">A soil alarm and a smart dustbin, then your own two-wheel robot car: squares, a dance, remote control, a line follower, an obstacle-avoiding car, and AI that drives and sorts. 10 new projects plus four from Fundamental Robotics.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 2 (Creator) · Stage 2A</div><h2><a href="stage-2a/" style="color:inherit">Stage 2A: programs that solve problems</a></h2><p class="small">A 32-session year: bigger block programs, AgriBot, Health Guard, Smart Home and Park Assist, chat and sentiment AI, a Mood Lamp, and a smart home you can talk to.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 2 (Creator) · Stage 2B</div><h2><a href="stage-2b/" style="color:inherit">Stage 2B: robots that decide</a></h2><p class="small">State machines and timers, Sentinel, Clean City, Guide Bot, Rescue Alert and the Mars Rover mission, AI that controls robots (a hand-following camera, a voice-driven rover, a card-coded rover), and your own invention.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 3 (Engineer) · Stage 3A</div><h2><a href="stage-3a/" style="color:inherit">Stage 3A: the Raspberry Pi, and AI on the device</a></h2><p class="small">Python on a Raspberry Pi: the Linux terminal, gpiozero for LEDs, buttons, sensors and servos, the Uno as a helper for analog sensors, charts, a web dashboard and a phone remote with a secret code. Then the camera: a colour tracker, a motion camera, face and object finders that run on the Pi, and your own image classifier. Ends with your own smart device.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 3 (Engineer) · Stage 3B</div><h2><a href="stage-3b/" style="color:inherit">Stage 3B: an autonomous robot, designed and tested</a></h2><p class="small">One machine all year: a self-driving robot car with the Raspberry Pi and its camera on board and the Uno driving the motors. Requirements with tests, state machines, safety layers (a firmware guard, a stop button, a watchdog), line following with PD steering, signs, obstacles, a people-first rule and mapping a room, then hazard analysis, many-run tests and fault injection, with a virtual car for practice at home. Ends with a competition or ATL-style entry.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 4 (Innovator) · Stage 4A</div><h2><a href="stage-4a/" style="color:inherit">Stage 4A: Python and data</a></h2><p class="small">Real Python in the BlockML Python Lab: basics to files, pandas tables and honest charts, the AI project cycle with a model tested fairly, privacy, and an Arduino data logger whose readings Python studies. Ends with a data story from your own sensors.</p></section>
+<section><div class="kicker" style="color:var(--navy)">Level 4 (Innovator) · Stage 4B</div><h2><a href="stage-4b/" style="color:inherit">Stage 4B: machine learning, honestly</a></h2><p class="small">Python's libraries, then machine learning with scikit-learn: classifiers, decision trees, a flood alarm's two kinds of mistake, overfitting, clustering, a spam filter and biased data. Then a model trained on your own labelled sensor data runs on the Arduino, tested in real rooms. Ends with your own ML project and its model card.</p></section>
 <section><div class="kicker" style="color:var(--navy)">9 months · after the Foundation course</div><h2><a href="advanced/" style="color:inherit">Intermediate Robotics</a></h2><p class="small">The CODE AI Robotics Curriculum: ten real-world robots and your own invention, 36 weekly sessions plus the Bridge Module, in blocks and real Arduino C++.</p></section>
 <section><h2>Printables</h2><p class="small"><a href="printables/vocabulary">AI Vocabulary Cards</a> (Example, Label, Train, Predict, Confidence) · For the Codes &amp; Cards blocks: <a href="printables/cards">recognition cards</a> · <a href="printables/tags">AprilTags</a> · <a href="printables/qr">QR codes</a></p></section>
 <p class="small"><a href="../editor">Open BlockML Studio</a></p></main></body></html>`;
@@ -532,4 +533,62 @@ ${TEACHER_NOTE(card.slug)}</section>` : ''}
 ${card.words ? `<section><h2>Python words in this lesson</h2><table>${card.words.map(([w, m]) => `<tr><td><code>${esc(w)}</code></td><td>${m}</td></tr>`).join('')}</table></section>` : ''}
 <p class="small">${card.footer}</p>
 </main>${COPY_SCRIPT}</body></html>`;
+}
+
+/**
+ * A Class 5 lesson (a game, app, AI or robot project, or an unplugged / computer-skills class).
+ * card: {slug, kicker, title, objective, kind, idea, ai?, about, learn[], need[], steps[], tryThis[],
+ *        bug?: {symptom, hints[]}, challenges[], quiz[[question, [right, wrong…]]], wiring?, extraSections?, footer}
+ * Projects open in Studio; quiz answers are on the teacher page (the right answer is listed first
+ * in the data and shuffled here by a fixed rule, so the page is the same on every build).
+ */
+export function class5Page(card) {
+  const open = (file, label, cls) => `<a class="btn ${cls}" data-project="${file}" target="_blank" rel="noopener">${label}</a>`;
+  const hasProject = ['game', 'app', 'ai', 'robot'].includes(card.kind);
+  const quiz = (card.quiz || []).map(([q, opts], i) => {
+    const r = (i * 7 + q.length) % opts.length;
+    const shown = [...opts.slice(1, 1 + r), opts[0], ...opts.slice(1 + r)];
+    return `<li>${q}<br>${shown.map((o, k) => `<span class="tag">${'abcd'[k]}) ${o}</span>`).join(' ')}</li>`;
+  }).join('');
+  return `${HEAD(card.title)}<body>
+<header><div class="wrap">
+<div class="kicker">${esc(card.kicker)}</div>
+<h1>${esc(card.title)}</h1>
+<p class="objective">“${esc(card.objective)}”</p>
+</div></header>
+<main>
+${hasProject ? `<section>
+<h2>Open the project</h2>
+<div class="buttons">
+${open('project.sb3', '▶ Project', 'ai')}
+${card.bug ? open('fix-the-bug.sb3', '🐞 Fix the bug', 'light') : ''}
+</div>
+<p class="small">Opens in BlockML Studio. ${card.kind === 'robot' ? 'No board? It runs on the <b>virtual board</b>. With an Arduino Uno on USB, press <b>Connect Arduino board</b> (Chrome or Edge).' : card.kind === 'ai' ? 'Allow the camera or microphone when Studio asks; the AI runs on this computer and nothing is sent away.' : 'Save your own copy with File → Save to your computer.'} Download: <a href="project.sb3" download="${card.slug}.sb3">${card.slug}.sb3</a>${card.bug ? ` · <a href="fix-the-bug.sb3" download="${card.slug}-fix-the-bug.sb3">fix-the-bug.sb3</a>` : ''}</p>
+</section>` : ''}
+<section class="grid2">
+<div><h2>Coding idea</h2><span class="tag">${esc(card.idea)}</span></div>
+<div><h2>AI</h2>${card.ai ? `<span class="tag">${esc(card.ai)}</span>` : '<span class="small">none in this lesson</span>'}</div>
+</section>
+<section><h2>What it's about</h2><p>${card.about}</p><h3>Students learn</h3>${list(card.learn)}</section>
+<section><h2>You need</h2>${list(card.need)}${card.wiring && card.wiring.length ? `<h3>Wiring</h3><table><tr><th>Part</th><th>Leg / wire</th><th>Uno</th></tr>${card.wiring.map(([p, l, pin]) => `<tr><td>${esc(p)}</td><td>${esc(l)}</td><td><b>${esc(pin)}</b></td></tr>`).join('')}</table><p class="small">Unplug USB before changing wires. Every LED gets a 220 Ω resistor.</p>` : ''}</section>
+<section><h2>Let's do it</h2>${steps(card.steps)}</section>
+${card.tryThis && card.tryThis.length ? `<section><h2>Try this</h2>${list(card.tryThis)}</section>` : ''}
+${card.extraSections || ''}
+${card.bug ? `<section><h2>🐞 Fix the bug</h2><p>${card.bug.symptom}</p>${list(card.bug.hints)}${TEACHER_NOTE(card.slug)}</section>` : ''}
+${card.challenges && card.challenges.length ? `<section><h2>Challenges</h2>${list(card.challenges)}</section>` : ''}
+${quiz ? `<section><h2>Quick quiz</h2><ol>${quiz}</ol><p class="small">Answers: teacher page.</p></section>` : ''}
+<p class="small">${card.footer}</p>
+</main>${OPEN_SCRIPT.replace("'../../editor", "'../../../editor")}</body></html>`;
+}
+
+/** The Class 5 index: units with their lessons, badges and the coding idea of each. */
+export function class5IndexPage(units, cards) {
+  const by = Object.fromEntries(cards.map((c) => [c.slug, c]));
+  let n = 0;
+  return `${HEAD('Class 5')}<body>
+<header><div class="wrap"><div class="kicker">BlockML Studio · CODE AI · Class 5</div><h1>Class 5: code, AI and first robots</h1>
+<p class="objective">48 classes in 9 units: short games and apps where you are the controller, AI you can see and use, first robots with the Arduino Uno, and computer skills.</p></div></header>
+<main>${units.map((u) => `<section><div class="kicker" style="color:var(--navy)">Unit ${u.n}${u.badge ? ` · 🏅 ${esc(u.badge)} badge` : ''}</div>
+<h2>${u.icon} ${esc(u.title)}</h2><p class="small">${esc(u.about)}</p><ol start="${n + 1}">${u.lessons.map(([slug, , title, idea]) => { n++; return by[slug] ? `<li><a href="${slug}/">${esc(title)}</a> <span class="small">· ${esc(idea)}</span></li>` : `<li>${esc(title)} <span class="small">· ${esc(idea)} (coming soon)</span></li>`; }).join('')}</ol></section>`).join('\n')}
+<p class="small"><a href="../">All lessons</a> · <a href="../../editor">Open BlockML Studio</a></p></main></body></html>`;
 }

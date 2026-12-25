@@ -1,0 +1,342 @@
+{
+ "name": "Class 5",
+ "order": 0.5,
+ "items": [
+  {
+   "slug": "robot-friend",
+   "title": "Class 5 · Unit 1: Think Like a Coder · Lesson 1 · My Robot Friend",
+   "url": "/lessons/class-5/robot-friend/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 a · 2 a · 3 a"
+  },
+  {
+   "slug": "walking-cat",
+   "title": "Class 5 · Unit 1: Think Like a Coder · Lesson 2 · Walking Cat",
+   "url": "/lessons/class-5/walking-cat/",
+   "symptom": "The cat walks to the edge of the stage and gets stuck there, legs still moving.",
+   "answer": "The <b>if on edge, bounce</b> block is missing from the forever loop. Put it after <b>move 6 steps</b>.<br><b>Quiz:</b> 1 c · 2 a · 3 b"
+  },
+  {
+   "slug": "hungry-fish",
+   "title": "Class 5 · Unit 1: Think Like a Coder · Lesson 3 · Hungry Fish",
+   "url": "/lessons/class-5/hungry-fish/",
+   "symptom": "One bite gives lots of points, and the food never moves.",
+   "answer": "The Food’s <b>when I receive eaten</b> script is empty. Add <b>go to random position</b> so the food moves away.<br><b>Quiz:</b> 1 c · 2 a · 3 b"
+  },
+  {
+   "slug": "cat-and-mouse",
+   "title": "Class 5 · Unit 1: Think Like a Coder · Lesson 4 · Cat and Mouse",
+   "url": "/lessons/class-5/cat-and-mouse/",
+   "symptom": "The cat never chases you: it just sits on the cheese.",
+   "answer": "The cat <b>points towards Cheese</b>. Change it to <b>Mouse</b>.<br><b>Quiz:</b> 1 a · 2 d · 3 a"
+  },
+  {
+   "slug": "birthday-card",
+   "title": "Class 5 · Unit 2: Animation Studio · Lesson 5 · Birthday Card",
+   "url": "/lessons/class-5/birthday-card/",
+   "symptom": "The child says “Happy Birthday” while still off the screen, then walks in without a word.",
+   "answer": "The <b>say</b> block is before the walk. Move <b>say Happy Birthday</b> after <b>glide</b>.<br><b>Quiz:</b> 1 a · 2 b · 3 c"
+  },
+  {
+   "slug": "earth-to-saturn",
+   "title": "Class 5 · Unit 2: Animation Studio · Lesson 6 · Earth to Saturn",
+   "url": "/lessons/class-5/earth-to-saturn/",
+   "symptom": "The astronaut visits Jupiter before Mars, but Mars is closer to Earth.",
+   "answer": "Stops 3 and 4 are swapped: stop 3 must glide to <b>Mars</b>, stop 4 to <b>Jupiter</b>.<br><b>Quiz:</b> 1 c · 2 b · 3 d"
+  },
+  {
+   "slug": "dance-party",
+   "title": "Class 5 · Unit 2: Animation Studio · Lesson 7 · Dance Party",
+   "url": "/lessons/class-5/dance-party/",
+   "symptom": "The poses flash so fast you can’t see them, and the dance is over in a blink.",
+   "answer": "The <b>wait 0.4</b> block is missing inside the repeat loop. Put it back after <b>next costume</b>.<br><b>Quiz:</b> 1 a · 2 b · 3 b"
+  },
+  {
+   "slug": "emoji-mirror",
+   "title": "Class 5 · Unit 2: Animation Studio · Lesson 8 · Emoji Mirror",
+   "url": "/lessons/class-5/emoji-mirror/",
+   "symptom": "When you smile, the emoji looks surprised; when you open your mouth, it smiles.",
+   "answer": "The costumes are swapped: <b>smiling</b> must switch to <b>happy</b>, and <b>mouth open</b> to <b>surprised</b>.<br><b>Quiz:</b> 1 a · 2 b · 3 b"
+  },
+  {
+   "slug": "my-animated-story",
+   "title": "Class 5 · Unit 2: Animation Studio · Lesson 9 · My Animated Story",
+   "url": "/lessons/class-5/my-animated-story/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 a · 2 a · 3 a"
+  },
+  {
+   "slug": "parachute-pal",
+   "title": "Class 5 · Unit 3: You Are the Controller · Lesson 10 · Parachute Pal",
+   "url": "/lessons/class-5/parachute-pal/",
+   "symptom": "When you raise your hand, Pal falls even faster instead of flying up.",
+   "answer": "The flying part changes y by <b>−4</b>. It must be <b>+4</b> to go up.<br><b>Quiz:</b> 1 c · 2 a · 3 a"
+  },
+  {
+   "slug": "fruit-catcher",
+   "title": "Class 5 · Unit 3: You Are the Controller · Lesson 11 · Fruit Catcher",
+   "url": "/lessons/class-5/fruit-catcher/",
+   "symptom": "The basket doesn’t follow your head left and right; it jumps about when you nod.",
+   "answer": "The basket copies the nose’s <b>y</b> (up and down). Change it to <b>x</b>.<br><b>Quiz:</b> 1 b · 2 b · 3 a"
+  },
+  {
+   "slug": "loud-rocket",
+   "title": "Class 5 · Unit 3: You Are the Controller · Lesson 12 · Loud Rocket",
+   "url": "/lessons/class-5/loud-rocket/",
+   "symptom": "The rocket flies up when the room is quiet and drops when you clap.",
+   "answer": "It checks <b>loudness &lt; 30</b>. It must be <b>loudness &gt; 30</b>.<br><b>Quiz:</b> 1 a · 2 a · 3 a"
+  },
+  {
+   "slug": "air-painter",
+   "title": "Class 5 · Unit 3: You Are the Controller · Lesson 13 · Air Painter",
+   "url": "/lessons/class-5/air-painter/",
+   "symptom": "The brush draws even when your hand is open, so all the letters join up.",
+   "answer": "The pen is always down. Use <b>if hand shows pointing → pen down, else → pen up</b>.<br><b>Quiz:</b> 1 d · 2 d · 3 b"
+  },
+  {
+   "slug": "talking-pet",
+   "title": "Class 5 · Unit 3: You Are the Controller · Lesson 14 · Talking Pet",
+   "url": "/lessons/class-5/talking-pet/",
+   "symptom": "Say “sit” and the pet goes to sleep.",
+   "answer": "It switches to the <b>sleep</b> costume. Change it to <b>sit</b>.<br><b>Quiz:</b> 1 c · 2 b · 3 d"
+  },
+  {
+   "slug": "controller-challenge",
+   "title": "Class 5 · Unit 3: You Are the Controller · Lesson 15 · Controller Challenge",
+   "url": "/lessons/class-5/controller-challenge/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 a · 2 b · 3 a"
+  },
+  {
+   "slug": "calculator",
+   "title": "Class 5 · Unit 4: Apps That Help · Lesson 16 · My Calculator",
+   "url": "/lessons/class-5/calculator/",
+   "symptom": "9 − 4 gives 13.",
+   "answer": "The <b>-</b> if uses the <b>+</b> block. Change it to <b>a − b</b>.<br><b>Quiz:</b> 1 d · 2 d · 3 b"
+  },
+  {
+   "slug": "quiz-master",
+   "title": "Class 5 · Unit 4: Apps That Help · Lesson 17 · Quiz Master",
+   "url": "/lessons/class-5/quiz-master/",
+   "symptom": "You answer 56 for 7 × 8 and the quiz says “Oops”.",
+   "answer": "It checks for <b>54</b>. Change it to <b>56</b>.<br><b>Quiz:</b> 1 b · 2 d · 3 b"
+  },
+  {
+   "slug": "times-table-tutor",
+   "title": "Class 5 · Unit 4: Apps That Help · Lesson 18 · Times-Table Tutor",
+   "url": "/lessons/class-5/times-table-tutor/",
+   "symptom": "The tutor says “7 × 1 = 7” ten times.",
+   "answer": "The <b>change i by 1</b> block is missing at the end of the loop.<br><b>Quiz:</b> 1 c · 2 c · 3 d"
+  },
+  {
+   "slug": "class-vote",
+   "title": "Class 5 · Unit 4: Apps That Help · Lesson 19 · Class Vote",
+   "url": "/lessons/class-5/class-vote/",
+   "symptom": "Clicking Banana gives the vote to Apple.",
+   "answer": "Banana changes <b>Apple</b>. Change it to <b>Banana</b>.<br><b>Quiz:</b> 1 b · 2 b · 3 a"
+  },
+  {
+   "slug": "qr-reader",
+   "title": "Class 5 · Unit 4: Apps That Help · Lesson 20 · QR Code Reader",
+   "url": "/lessons/class-5/qr-reader/",
+   "symptom": "The reader never reads anything when you show a code.",
+   "answer": "It checks <b>not</b> QR seen. Remove the <b>not</b>.<br><b>Quiz:</b> 1 a · 2 a · 3 c"
+  },
+  {
+   "slug": "maze-runner",
+   "title": "Class 5 · Unit 5: Game Maker · Lesson 21 · Maze Runner",
+   "url": "/lessons/class-5/maze-runner/",
+   "symptom": "The runner walks straight through walls when going right.",
+   "answer": "The right-arrow if has no <b>if touching colour → change x by −3</b>. Add it.<br><b>Quiz:</b> 1 d · 2 b · 3 b"
+  },
+  {
+   "slug": "guess-my-number",
+   "title": "Class 5 · Unit 5: Game Maker · Lesson 22 · Guess My Number",
+   "url": "/lessons/class-5/guess-my-number/",
+   "symptom": "The secret is 30, you guess 50, and it says “Bigger!”",
+   "answer": "The two messages are swapped: <b>less than</b> → “Bigger!”, else → “Smaller!”.<br><b>Quiz:</b> 1 a · 2 a · 3 d"
+  },
+  {
+   "slug": "balloon-pop",
+   "title": "Class 5 · Unit 5: Game Maker · Lesson 23 · Balloon Pop",
+   "url": "/lessons/class-5/balloon-pop/",
+   "symptom": "However many balloons you pop, the score stays at 1.",
+   "answer": "It uses <b>set score to 1</b>. Use <b>change score by 1</b>.<br><b>Quiz:</b> 1 d · 2 d · 3 b"
+  },
+  {
+   "slug": "meteor-dodge",
+   "title": "Class 5 · Unit 5: Game Maker · Lesson 24 · Meteor Dodge",
+   "url": "/lessons/class-5/meteor-dodge/",
+   "symptom": "Getting hit gives you more lives, so the game never ends.",
+   "answer": "It changes lives by <b>1</b>. It must be <b>−1</b>.<br><b>Quiz:</b> 1 b · 2 b · 3 a"
+  },
+  {
+   "slug": "race-car",
+   "title": "Class 5 · Unit 5: Game Maker · Lesson 25 · Race Car",
+   "url": "/lessons/class-5/race-car/",
+   "symptom": "The car crawls on the road and goes fast on the grass.",
+   "answer": "It checks the <b>road grey</b>. Pick the <b>grass green</b> instead.<br><b>Quiz:</b> 1 a · 2 c · 3 d"
+  },
+  {
+   "slug": "game-jam",
+   "title": "Class 5 · Unit 5: Game Maker · Lesson 26 · Game Jam",
+   "url": "/lessons/class-5/game-jam/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 d · 2 a · 3 a"
+  },
+  {
+   "slug": "what-is-ai",
+   "title": "Class 5 · Unit 6: Teach the Computer · Lesson 27 · What Is AI?",
+   "url": "/lessons/class-5/what-is-ai/",
+   "symptom": "The robot always says the same thing, whatever you show.",
+   "answer": "The <b>recognize</b> block is missing. The robot reads an old answer. Put <b>recognize</b> before the say block.<br><b>Quiz:</b> 1 d · 2 a · 3 a"
+  },
+  {
+   "slug": "happy-or-sad",
+   "title": "Class 5 · Unit 6: Teach the Computer · Lesson 28 · Happy or Sad?",
+   "url": "/lessons/class-5/happy-or-sad/",
+   "symptom": "When you are happy, the emoji looks sleepy; when sad, it smiles.",
+   "answer": "The costumes are swapped: <b>Happy → happy</b>, <b>Sad → sleepy</b>.<br><b>Quiz:</b> 1 a · 2 a · 3 d"
+  },
+  {
+   "slug": "rock-paper-scissors",
+   "title": "Class 5 · Unit 6: Teach the Computer · Lesson 29 · Rock, Paper, Scissors",
+   "url": "/lessons/class-5/rock-paper-scissors/",
+   "symptom": "You show scissors, the computer shows paper, and the computer wins.",
+   "answer": "The rule says scissors beat <b>rock</b>. Scissors beat <b>paper</b>.<br><b>Quiz:</b> 1 b · 2 d · 3 b"
+  },
+  {
+   "slug": "weather-buddy",
+   "title": "Class 5 · Unit 6: Teach the Computer · Lesson 30 · Weather Buddy",
+   "url": "/lessons/class-5/weather-buddy/",
+   "symptom": "At 25°C the buddy says to carry water for the heat.",
+   "answer": "The numbers are swapped: hot is <b>more than 30</b>, cold is <b>less than 15</b>.<br><b>Quiz:</b> 1 b · 2 c · 3 c"
+  },
+  {
+   "slug": "talk-to-ai",
+   "title": "Class 5 · Unit 6: Teach the Computer · Lesson 31 · Talk to an AI Safely",
+   "url": "/lessons/class-5/talk-to-ai/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 d · 2 c · 3 b"
+  },
+  {
+   "slug": "ai-makes-mistakes",
+   "title": "Class 5 · Unit 6: Teach the Computer · Lesson 32 · When AI Gets It Wrong",
+   "url": "/lessons/class-5/ai-makes-mistakes/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 d · 2 c · 3 c"
+  },
+  {
+   "slug": "what-is-a-robot",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 33 · What Is a Robot?",
+   "url": "/lessons/class-5/what-is-a-robot/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 b · 2 b · 3 c"
+  },
+  {
+   "slug": "blink-and-chase",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 34 · Blink and Chase",
+   "url": "/lessons/class-5/blink-and-chase/",
+   "symptom": "The red light should blink 3 times, but it just flickers and looks almost always on.",
+   "answer": "There is no <b>wait 0.5</b> after <b>LOW</b>, so it is off for no time. Add it.<br><b>Quiz:</b> 1 b · 2 d · 3 d"
+  },
+  {
+   "slug": "traffic-light",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 35 · Traffic Light",
+   "url": "/lessons/class-5/traffic-light/",
+   "symptom": "Green changes straight to red: cars have no warning.",
+   "answer": "The yellow light is missing after green. Add <b>yellow on, wait 1.5, yellow off</b>.<br><b>Quiz:</b> 1 c · 2 c · 3 b"
+  },
+  {
+   "slug": "doorbell",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 36 · Doorbell",
+   "url": "/lessons/class-5/doorbell/",
+   "symptom": "The bell rings again and again by itself, and stops when you press the button.",
+   "answer": "It checks for <b>1</b> (not pressed). Pressed is <b>0</b>.<br><b>Quiz:</b> 1 d · 2 d · 3 b"
+  },
+  {
+   "slug": "night-lamp",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 37 · Night Lamp",
+   "url": "/lessons/class-5/night-lamp/",
+   "symptom": "The lamp is on in the bright room and goes off when you cover the sensor.",
+   "answer": "It checks <b>greater than 300</b>. Dark is <b>less than 300</b>.<br><b>Quiz:</b> 1 d · 2 a · 3 a"
+  },
+  {
+   "slug": "robot-music",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 38 · Robot Music",
+   "url": "/lessons/class-5/robot-music/",
+   "symptom": "The two Sa notes at the start sound like one long note.",
+   "answer": "The tiny <b>wait 0.05</b> after each note is missing. Add it so the notes are separate.<br><b>Quiz:</b> 1 b · 2 d · 3 d"
+  },
+  {
+   "slug": "waving-robot",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 39 · Waving Robot",
+   "url": "/lessons/class-5/waving-robot/",
+   "symptom": "Press space: the arm goes to one side and just stays there, no wave.",
+   "answer": "Both angles are <b>45</b>. The second must be <b>135</b>.<br><b>Quiz:</b> 1 a · 2 a · 3 d"
+  },
+  {
+   "slug": "face-lock-light",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 40 · Face-Lock Light",
+   "url": "/lessons/class-5/face-lock-light/",
+   "symptom": "The red light comes on when you smile.",
+   "answer": "The pins are swapped: when smiling, pin <b>10</b> (green) must be HIGH and pin <b>8</b> (red) LOW.<br><b>Quiz:</b> 1 b · 2 a · 3 a"
+  },
+  {
+   "slug": "my-robot",
+   "title": "Class 5 · Unit 7: First Robots · Lesson 41 · My Robot",
+   "url": "/lessons/class-5/my-robot/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 c · 2 d · 3 d"
+  },
+  {
+   "slug": "know-your-computer",
+   "title": "Class 5 · Unit 8: Computer Skills · Lesson 42 · Know Your Computer",
+   "url": "/lessons/class-5/know-your-computer/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 d · 2 d · 3 c"
+  },
+  {
+   "slug": "files-and-screenshots",
+   "title": "Class 5 · Unit 8: Computer Skills · Lesson 43 · Files, Folders and Screenshots",
+   "url": "/lessons/class-5/files-and-screenshots/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 a · 2 d · 3 c"
+  },
+  {
+   "slug": "draw-and-write",
+   "title": "Class 5 · Unit 8: Computer Skills · Lesson 44 · Draw and Write",
+   "url": "/lessons/class-5/draw-and-write/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 d · 2 d · 3 b"
+  },
+  {
+   "slug": "first-spreadsheet",
+   "title": "Class 5 · Unit 8: Computer Skills · Lesson 45 · My First Spreadsheet",
+   "url": "/lessons/class-5/first-spreadsheet/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 d · 2 a · 3 a"
+  },
+  {
+   "slug": "internet-and-email",
+   "title": "Class 5 · Unit 8: Computer Skills · Lesson 46 · Internet and Email",
+   "url": "/lessons/class-5/internet-and-email/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 b · 2 d · 3 c"
+  },
+  {
+   "slug": "capstone",
+   "title": "Class 5 · Unit 9: My Big Project · Lesson 47 · My Big Project",
+   "url": "/lessons/class-5/capstone/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 c · 2 c · 3 d"
+  },
+  {
+   "slug": "show-day",
+   "title": "Class 5 · Unit 9: My Big Project · Lesson 48 · Show Day",
+   "url": "/lessons/class-5/show-day/",
+   "symptom": "",
+   "answer": "<b>Quiz:</b> 1 a · 2 d · 3 a"
+  }
+ ]
+}

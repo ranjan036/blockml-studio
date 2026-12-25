@@ -12,7 +12,7 @@
     "fetch-ocr-model": "node scripts/fetch-ocr-model.mjs",
     "build-cities": "node scripts/build-cities.mjs",
     "train-kindness": "node --max-old-space-size=6000 scripts/train-kindness.mjs",
-    "build": "vite build && node scripts/assemble.mjs && node starters/build-starters.mjs && node starters/build-lessons.mjs && node starters/build-printables.mjs && node starters/build-ai-sessions.mjs && node starters/build-robotics.mjs && node starters/build-stage1a.mjs && node starters/build-stage1b.mjs && node starters/build-stage2a.mjs && node starters/build-stage2b.mjs && node starters/build-stage3a.mjs && node starters/build-stage3b.mjs && node starters/build-stage4a.mjs && node starters/build-stage4b.mjs && node starters/build-advanced.mjs",
+    "build": "vite build && node scripts/assemble.mjs && node starters/build-starters.mjs && node starters/build-lessons.mjs && node starters/build-printables.mjs && node starters/build-ai-sessions.mjs && node starters/build-robotics.mjs && node starters/build-class5.mjs && node starters/build-stage1a.mjs && node starters/build-stage1b.mjs && node starters/build-stage2a.mjs && node starters/build-stage2b.mjs && node starters/build-stage3a.mjs && node starters/build-stage3b.mjs && node starters/build-stage4a.mjs && node starters/build-stage4b.mjs && node starters/build-advanced.mjs",
     "test": "vitest run",
     "build-firmware": "node scripts/build-firmware.mjs"
   },
