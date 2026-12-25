@@ -113,7 +113,7 @@ const MOODS = {
 // ---- Talk to Your Smart Home (end-of-stage project) --------------------------------------
 const COMMANDS = {
   'Light on': ['switch on the light', 'it is too dark in here', 'I cannot see anything', 'lights please', 'turn the lamp on', 'make the room bright', 'I need light to read', 'it is dark'],
-  'Light off': ['switch off the light', 'turn the lamp off', 'it is too bright', 'I am going to sleep', 'lights off please', 'no more light', 'the light hurts my eyes', 'make it dark'],
+  'Light off': ['switch off the light', 'turn the lamp off', 'it is too bright', 'I am going to sleep', 'lights off please', 'no more light', 'the light hurts my eyes', 'make it dark', 'turn off the lights please', 'please switch the lamp off', 'switch the light off', 'lights off'],
   'Fan on': ['turn on the fan', 'it is so hot in here', 'I am sweating', 'I need some air', 'fan please', 'it is very warm today', 'cool the room down', 'start the fan'],
   'Fan off': ['turn off the fan', 'I am feeling cold', 'stop the fan', 'it is too windy', 'fan off please', 'it is freezing', 'switch the fan off', 'too much air'],
   Auto: ['you decide', 'automatic mode', 'do it yourself', 'use the sensors', 'go back to auto', 'smart mode please', 'you choose', 'back to normal'],
