@@ -1130,7 +1130,7 @@ card({
 
 // ---- Face-Lock Light: AI + robot ----------------------------------------------------------------
 both('face-lock-light', (buggy) => {
-  const p = robot([[flag, faceAI.camera('on'), faceAI.transparency(50), ard.setup(8, 'red LED'), ard.setup(10, 'green LED'), ard.setup(7, 'buzzer'),
+  const p = robot([[flag, faceAI.camera('on'), faceAI.transparency(50), ard.setup(8, 'red LED'), ard.setup(10, 'green LED'),
     forever(ifElse(faceAI.is('smiling'), [ard.write(buggy ? 8 : 10, 'HIGH'), ard.write(buggy ? 10 : 8, 'LOW'), set('lock', 'OPEN: smile seen')],
       [ard.write(buggy ? 10 : 8, 'HIGH'), ard.write(buggy ? 8 : 10, 'LOW'), set('lock', 'LOCKED: smile to open')]), wait(0.2))]], { variables: ['lock'] });
   p.useExtension('blockmlFace', BASE + 'face.js');
