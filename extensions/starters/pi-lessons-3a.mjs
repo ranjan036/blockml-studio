@@ -152,7 +152,7 @@ else:
   {
     slug: 'files-and-logs', title: 'Files and Logs: The Pi Remembers', sessions: 1,
     objective: 'I can save readings with the time into a CSV file, add to it every run, and read it back to find the lowest, highest and average.',
-    about: 'A device that only prints forgets everything when it switches off. A <b>log file</b> remembers. Today the Pi writes its own temperature into a CSV file every 5 seconds, with the time, and then reads the file back. You used CSV files in Level 3; now your own device makes them. Every smart device in Module 4 keeps a log like this.',
+    about: 'A device that only prints forgets everything when it switches off. A <b>log file</b> remembers. Today the Pi writes its own temperature into a CSV file every 5 seconds, with the time, and then reads the file back. A CSV file is a table saved as text: one row per line, commas between the columns. Spreadsheets open it, and so does Python. Every smart device in Module 4 keeps a log like this.',
     learn: ['Opening a file to <b>add</b> (<code>"a"</code>) or to <b>replace</b> (<code>"w"</code>)', 'Writing rows with <code>csv.writer</code>, reading them with <code>csv.DictReader</code>', 'The time now: <code>datetime.now().strftime(...)</code>', '<code>f.flush()</code>: save now, in case the power goes off', 'Paths with <code>pathlib.Path</code>'],
     applied: 'Every aeroplane has a flight recorder: a log of hundreds of readings every second that survives a crash.',
     realLife: 'Your phone keeps logs of battery level and app crashes, which engineers use to fix problems.',
@@ -873,7 +873,7 @@ while True:
   {
     slug: 'sensor-chart', title: 'Sensor Logger and Charts on the Pi', sessions: 1,
     objective: 'I can log readings from both boards into a CSV file and draw a chart of them on the Pi.',
-    about: 'In Level 2 the Uno sent readings to Studio on the laptop. Now the Pi does it all: it reads light and temperature from the Uno and its own CPU temperature, writes them to a CSV file with the time, and then draws a chart with <b>matplotlib</b>, as you did in the Python Lab. A device that measures, remembers and shows: a small weather station.',
+    about: 'In Level 2 the Uno sent readings to Studio on the laptop. Now the Pi does it all: it reads light and temperature from the Uno and its own CPU temperature, writes them to a CSV file with the time, and then draws a chart with <b>matplotlib</b>, the chart library of Python. A device that measures, remembers and shows: a small weather station.',
     learn: ['Time since the start: <code>time.time() - start</code>', 'A CSV file with a header row and one row per reading', 'pandas <code>read_csv</code> and two charts sharing one time axis', '<code>plt.savefig</code>: a chart saved as a picture', 'Raw readings vs real units'],
     applied: 'Weather stations, greenhouses and factory machines log readings every few seconds and draw charts for people to check.',
     realLife: 'The India Meteorological Department\'s automatic weather stations log readings and send them every hour.',
@@ -1380,7 +1380,7 @@ while True:
     bug: {
       symptom: 'It finds "faces" in a bowl of fruit and on walls, and the LED is almost always on.',
       hints: ['What <code>min_score</code> does the 🐞 version use?', 'What does a score of 0.1 mean?'],
-      answer: 'The 🐞 version uses <code>min_score=0.1</code>: it accepts anything the model is even 10% sure about, so patterns in fruit or walls count as faces (false positives). A higher threshold gives fewer false alarms but may miss real faces (false negatives): the same trade-off as the flood alarm in Level 3.',
+      answer: 'The 🐞 version uses <code>min_score=0.1</code>: it accepts anything the model is even 10% sure about, so patterns in fruit or walls count as faces (false positives). A higher threshold gives fewer false alarms but may miss real faces (false negatives): the same trade-off as a smoke alarm that is too sensitive or not sensitive enough.',
       change: ['FaceFinder(min_score=0.7)', 'FaceFinder(min_score=0.1)'],
       run: { setup: 'watch(17)', camera: ['fruit-bowl.jpg'], cameraLimit: 1, expect: [/^[1-9] face\(s\)\n/m] },
     },
@@ -1442,7 +1442,7 @@ while True:
   {
     slug: 'teach-the-pi', title: 'Teach the Pi: Your Own Image Classifier', sessions: 2,
     objective: 'I can collect my own labelled photos, train a classifier on the Pi, test it honestly and use it live.',
-    about: 'The object finder knows 80 things, chosen by other people. Now you teach the Pi <b>your</b> things. Part 1 collects photos of each label into folders. Part 2 turns every photo into 1280 numbers with <b>MobileNetV2</b> (a model that has learned what pictures look like), then trains a <b>k-nearest-neighbours</b> classifier on those numbers with scikit-learn, as in Level 3. It tests on photos it did not learn from, then names what the camera sees, live.',
+    about: 'The object finder knows 80 things, chosen by other people. Now you teach the Pi <b>your</b> things. Part 1 collects photos of each label into folders. Part 2 turns every photo into 1280 numbers with <b>MobileNetV2</b> (a model that has learned what pictures look like), then trains a <b>k-nearest-neighbours</b> classifier on those numbers with <b>scikit-learn</b>: a new photo gets the label of the 3 training photos most like it. It tests on photos it did not learn from, then names what the camera sees, live.',
     learn: ['Collecting a dataset: one folder per label, variety in every label', 'Features: 1280 numbers that describe a photo (<code>ImageFeatures().of(frame)</code>)', 'Transfer learning: reuse a big model, train only a small one', 'Train / test split, accuracy, and <code>predict_proba</code> (how sure)', 'Why a model trained on your desk may fail on another desk'],
     applied: 'Recycling machines sort plastic from cans, and farmers\' apps spot sick leaves, with small classifiers trained on their own photos.',
     realLife: 'A shop\'s self-checkout that recognises loose vegetables was trained on photos of those vegetables.',

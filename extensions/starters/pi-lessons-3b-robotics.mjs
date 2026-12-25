@@ -623,7 +623,7 @@ const ARM_SAFETY = [
   'Start every program at the "ready" pose, and keep a hand on the supply switch for the first run of a new program.',
   'Every joint has limits in the program (<code>JOINTS</code>). Measure your arm\'s real limits before you use the full range.',
 ];
-const ARM_FW = 'The arm needs CODE AI firmware 5 or newer on the Uno (it drives up to 4 servos). Once per Uno: BlockML Studio, Arduino blocks, Connect, <b>Prepare board</b>.';
+const ARM_FW = 'The arm needs CODE AI firmware 6 on the Uno (it drives up to 4 servos; every Level 3 Uno has firmware 6). Once per Uno: BlockML Studio, Arduino blocks, Connect, <b>Prepare board</b>.';
 
 export const ARM = [
   {

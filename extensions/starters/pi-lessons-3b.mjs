@@ -28,7 +28,7 @@ export const CAR_SAFETY = [
   'Drive on the floor, away from stairs, table edges, water and people\'s feet.',
 ];
 const VIRTUAL = 'Practise at home with the <b>virtual car</b>: the same program runs on any computer with the CODE AI toolkit (see the Stage 3B page). <code>Uno()</code> becomes <code>Uno("virtual")</code>, or set <code>CODEAI_SIM</code>.';
-const UNO_FW4 = `The car needs <b>CODE AI firmware 4</b> on the Uno (it has the safety guard). Once per Uno: open BlockML Studio, add the Arduino blocks, Connect, press ${PREPARE}.`;
+const UNO_FW4 = `The car needs <b>CODE AI firmware 6</b> on the Uno (it has the safety guard, the line array and the wheel encoders). Once per Uno: open BlockML Studio, add the Arduino blocks, Connect, press ${PREPARE}.`;
 
 // ---- Module 1: Systems design --------------------------------------------------------------
 export const DESIGN = [
@@ -424,7 +424,7 @@ print("Done:", car)
   {
     slug: 'guard-and-stop', title: 'Two Ways to Stop', sessions: 1,
     objective: 'I can give a robot two independent ways to stop: an emergency stop button, and a guard that stops it when its program freezes.',
-    about: 'A robot must stop safely even when something goes wrong. <b>Layer 1</b>: a big <b>emergency stop button</b> on the Pi that a person can hit. <b>Layer 2</b>: the Uno\'s <b>guard</b> (firmware 4): if the Pi says nothing for half a second, because the program froze, crashed or the cable came out, the Uno switches the motors off <i>by itself</i>. A safety layer must not depend on the thing it protects against: the guard runs on the Uno, so it still works when the Pi does not. Engineers call this a <b>fail-safe</b> design.',
+    about: 'A robot must stop safely even when something goes wrong. <b>Layer 1</b>: a big <b>emergency stop button</b> on the Pi that a person can hit. <b>Layer 2</b>: the Uno\'s <b>guard</b> (CODE AI firmware): if the Pi says nothing for half a second, because the program froze, crashed or the cable came out, the Uno switches the motors off <i>by itself</i>. A safety layer must not depend on the thing it protects against: the guard runs on the Uno, so it still works when the Pi does not. Engineers call this a <b>fail-safe</b> design.',
     learn: ['Fail-safe: when something fails, the system ends up safe', 'An emergency stop button with gpiozero events', 'The Uno\'s guard: <code>Car(uno, guard=0.5)</code>', 'Testing a safety layer by making the failure happen on purpose', 'Independent layers: why the guard lives on the Uno, not the Pi'],
     applied: 'Every industrial robot has a red emergency stop; trains have a "dead man\'s handle" that brakes when the driver lets go; lawn mowers stop when you release the handle.',
     realLife: 'A train driver must keep pressing a pedal or handle; if they faint and let go, the train brakes by itself.',

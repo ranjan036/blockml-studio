@@ -126,7 +126,7 @@
    "title": "Stage 3A · Class 12 · Module 3: Camera, AI and the web · Face Finder on the Device",
    "url": "/lessons/stage-3a/face-finder/",
    "symptom": "It finds \"faces\" in a bowl of fruit and on walls, and the LED is almost always on.",
-   "answer": "The 🐞 version uses <code>min_score=0.1</code>: it accepts anything the model is even 10% sure about, so patterns in fruit or walls count as faces (false positives). A higher threshold gives fewer false alarms but may miss real faces (false negatives): the same trade-off as the flood alarm in Level 3."
+   "answer": "The 🐞 version uses <code>min_score=0.1</code>: it accepts anything the model is even 10% sure about, so patterns in fruit or walls count as faces (false positives). A higher threshold gives fewer false alarms but may miss real faces (false negatives): the same trade-off as a smoke alarm that is too sensitive or not sensitive enough."
   },
   {
    "slug": "object-finder",
