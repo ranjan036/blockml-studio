@@ -32,9 +32,9 @@ describe('teacher answers', () => {
     const r = await call('POST', JSON.stringify({ password: 'right horse' }));
     expect(r.status).toBe(200);
     expect(r.headers['Cache-Control']).toBe('no-store');
-    expect(r.body.groups.map((g) => g.items.length)).toEqual([8, 8, 14, 12, 4, 4, 28, 28, 22, 20]);
+    expect(r.body.groups.map((g) => g.items.length)).toEqual([48, 8, 8, 14, 12, 4, 4, 28, 28, 22, 20]);
     expect(r.body.notes.join(' ')).toMatch(/TEACHER_DATA_KEY is not set up/); // no key here: the reference code stays locked
-    expect(r.body.groups[1].items[0]).toMatchObject({ slug: 'r1-led-blink', url: '/lessons/robotics/r1-led-blink/' });
+    expect(r.body.groups[2].items[0]).toMatchObject({ slug: 'r1-led-blink', url: '/lessons/robotics/r1-led-blink/' });
   });
 
   it('the Intermediate Robotics reference code is encrypted: not readable in the repository', () => {
@@ -48,7 +48,7 @@ describe('teacher answers', () => {
     process.env.TEACHER_DATA_KEY = Buffer.alloc(32, 7).toString('base64');
     const r = await call('POST', { password: 'right horse' });
     expect(r.status).toBe(200);
-    expect(r.body.groups).toHaveLength(10);
+    expect(r.body.groups).toHaveLength(11);
     expect(r.body.notes.join(' ')).toMatch(/does not match/);
   });
 
@@ -68,13 +68,13 @@ describe('teacher answers', () => {
   it('the copy in gui/api is the same', () => {
     const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(read('../../gui/api/teacher.js')).toBe(read('../../api/teacher.js'));
-    for (const g of ['games.json', 'robotics.json', 'stage-1a.json', 'stage-1b.json', 'stage-2a.json', 'stage-2b.json', 'stage-3a.json', 'stage-3b.json', 'stage-4a.json', 'stage-4b.json', 'advanced.enc']) expect(read(`../../gui/api/_teacher/${g}`)).toBe(read(`../../api/_teacher/${g}`));
+    for (const g of ['class-5.json', 'games.json', 'robotics.json', 'stage-1a.json', 'stage-1b.json', 'stage-2a.json', 'stage-2b.json', 'stage-3a.json', 'stage-3b.json', 'stage-4a.json', 'stage-4b.json', 'advanced.enc']) expect(read(`../../gui/api/_teacher/${g}`)).toBe(read(`../../api/_teacher/${g}`));
   });
 
   it('no published lesson page contains an answer', () => {
     const dir = new URL('../../gui/static/lessons/', import.meta.url);
     if (!fs.existsSync(dir)) return;
-    const answers = ['games', 'robotics', 'stage-1a', 'stage-1b', 'stage-2a', 'stage-2b', 'stage-3a', 'stage-3b', 'stage-4a', 'stage-4b'].flatMap((g) => require(`../../api/_teacher/${g}.json`).items.map((i) => i.answer));
+    const answers = ['class-5', 'games', 'robotics', 'stage-1a', 'stage-1b', 'stage-2a', 'stage-2b', 'stage-3a', 'stage-3b', 'stage-4a', 'stage-4b'].flatMap((g) => require(`../../api/_teacher/${g}.json`).items.map((i) => i.answer));
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
     const pages = walk(dir.pathname.replace(/^\/([A-Z]:)/, '$1'));
     expect(pages.length).toBeGreaterThan(20);
