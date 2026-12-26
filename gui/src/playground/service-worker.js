@@ -97,6 +97,31 @@ const findPage = path => {
     return [path, clean, bare, `${bare}/`, `${bare}.html`, `${bare}/index.html`].find(p => FILES[p]);
 };
 
+// Extension scripts, the board firmware and projects keep the same name when they change.
+// From the saved copy, a new project would open with an old extension right after an update,
+// and its new blocks would be blank. So: the website first, like pages.
+const FRESH = /^extensions\/[^/]+\.js$|^extensions\/arduino\/|\.sb3$/;
+const FRESH_MS = 4000;
+const websiteFirst = async (request, path) => {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), FRESH_MS);
+    try {
+        const res = await fetch(request.url, {cache: 'no-cache', signal: stop.signal});
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        // The whole file before the time is up: downloads can stall half-way.
+        const body = await res.blob();
+        const headers = new Headers(res.headers);
+        headers.delete('content-encoding');
+        headers.delete('content-length');
+        return new Response(body, {status: res.status, statusText: res.statusText, headers});
+    } catch (err) {
+        const cache = await caches.open(CACHE);
+        return (await cache.match(keyFor(path))) || fetch(request);
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
 self.addEventListener('fetch', event => {
     const request = event.request;
     if (request.method !== 'GET') return;
@@ -125,6 +150,8 @@ self.addEventListener('fetch', event => {
                 resolve(res);
             }, fallback);
         }));
+    } else if (listed && FRESH.test(path)) {
+        event.respondWith(websiteFirst(request, listed));
     } else if (listed) {
         event.respondWith(caches.open(CACHE)
             .then(cache => cache.match(keyFor(listed)))
