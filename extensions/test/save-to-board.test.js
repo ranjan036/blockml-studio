@@ -86,6 +86,29 @@ describe('save to board: the program runs on the board alone', () => {
     expect(uno.levels[8]).toBe(false);
   });
 
+  it('a soil sensor module: buzzer on when D0 says dry, and the moisture % from A0', async () => {
+    const blocks = program((b) => [
+      b.setup('7', 'soil sensor D0 (dry/wet)'), b.setup('8', 'buzzer'),
+      b.forever([
+        b.ifElse(b.soilIs('dry', '7'), [b.write('8', 'HIGH')], [b.write('8', 'LOW')]),
+        b.ifElse(b.soilIs('wet', '7'), [b.write('9', 'HIGH')], [b.write('9', 'LOW')]),
+        b.print(b.soilPercent('A0')), b.wait(0.1)]),
+    ]);
+    expect(compile(blocks).firmware).toBe(3); // no new firmware needed
+    const { uno } = await savedBoard(blocks);
+    const at = (dry, raw) => {
+      uno.setInput(7, dry); uno.setAnalog(14, raw);
+      uno.run(250);
+      return [uno.levels[8], uno.levels[9], Number(uno.serialOut.trim().split(/\s+/).pop())];
+    };
+    expect(at(true, 1023)).toEqual([true, false, 0]);
+    const damp = at(false, 660);
+    expect(damp.slice(0, 2)).toEqual([false, true]);
+    expect(Math.abs(damp[2] - 50)).toBeLessThanOrEqual(1);
+    expect(at(false, 200)).toEqual([false, true, 100]); // below "in water": stays 100
+    expect(at(true, 1000)[0]).toBe(true);
+  });
+
   it('programs without a DHT11 still need only firmware 3', () => {
     expect(compile(program((b) => [b.write('8', 'HIGH')])).firmware).toBe(3);
   });

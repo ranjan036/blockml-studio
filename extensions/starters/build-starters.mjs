@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Project, op, bool, v } from './sb3.mjs';
+import { ard, arduinoProject } from './arduino-blocks.mjs';
 import { pose, sounds, startSound, waitUntil, sayFor, whenKey, sub, lt } from './blocks.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
@@ -54,6 +55,15 @@ function write(name, project) {
   fs.writeFileSync(path.join(OUT, name), project.toSb3());
   console.log('starter:', name);
 }
+
+// ---- Dry Soil Alarm: soil sensor module (D0 → pin 7, A0 → A0) and a buzzer on pin 8 -----
+// play tone / stop tone, so it works with a passive and with an active buzzer.
+write('dry-soil-alarm.sb3', arduinoProject(BASE, [[flag,
+  ard.setup(7, 'soil sensor D0 (dry/wet)'), ard.setup(8, 'buzzer'),
+  forever(
+    set('moisture %', ard.soilPercent('A0')),
+    ifElse(ard.soilIs('dry', 7), [ard.tone(8, 1000)], [ard.noTone(8)]),
+    wait(0.3))]], { variables: ['moisture %'] }));
 
 // Simple drawings (our own, so no Scratch mascots).
 const smiley = (mouth, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">

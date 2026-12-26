@@ -112,6 +112,20 @@ describe('blocks to Arduino C++', () => {
     expect(uno.serialOut).toContain('H 72.00');
   }, 120000);
 
+  it('soil sensor module: D0 is HIGH when dry, and a readSoilPercent helper for A0', () => {
+    const { code, unsupported } = generate(program((b) => [
+      b.setup('7', 'soil sensor D0 (dry/wet)'), b.setup('8', 'buzzer'),
+      b.forever([b.set('m', b.soilPercent('A0')),
+        b.ifElse(b.soilIs('dry', '7'), [b.tone('8', 1000)], [b.noTone('8')]),
+        b.if(b.soilIs('wet', '7'), [b.wait(1)])]),
+    ]));
+    expect(unsupported).toEqual([]);
+    expect(code).toContain('pinMode(SOIL_D0, INPUT);');
+    expect(code).toContain('m = readSoilPercent(A0);');
+    expect(squash(code)).toContain('if (digitalRead(SOIL_D0) == HIGH) { tone(BUZZER, 1000); } else { noTone(BUZZER); }');
+    expect(squash(code)).toContain('if (digitalRead(SOIL_D0) == LOW) {');
+  });
+
   it('Robotics 6 parking barrier: and, comparisons, servo', () => {
     const { code } = generate(program((b) => [
       b.servo('9', 0),

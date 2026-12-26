@@ -6,7 +6,7 @@
 // The program is a stack machine: values are numbers (floats), text only exists in
 // "Serial print". Studio checks the blocks first and refuses, with the reasons, the ones a
 // board alone cannot do (keys, sprites, AI…).
-import { pinNumber, isInputPart } from './cpp.js';
+import { pinNumber, isInputPart, SOIL_DRY, SOIL_WET } from './cpp.js';
 
 const EXT = 'blockmlArduino_';
 
@@ -55,7 +55,7 @@ export function blockLabel(opcode) {
 
 const isNumberText = (s) => /^\s*-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test(String(s));
 const BOOLEAN_OPS = new Set(['operator_lt', 'operator_gt', 'operator_equals', 'operator_and', 'operator_or', 'operator_not',
-  'data_listcontainsitem', EXT + 'connected']);
+  'data_listcontainsitem', EXT + 'connected', EXT + 'soilIs']);
 
 /** CRC-16/CCITT (0xFFFF start), as crc16() in the firmware. */
 export function crc16(bytes) {
@@ -213,6 +213,12 @@ export function compile(blocks, { variables = {} } = {}) {
       case EXT + 'analogRead': pin(b, 'PIN'); emit(OP.AREAD); return;
       case EXT + 'distance': pin(b, 'TRIG'); pin(b, 'ECHO'); emit(OP.DIST); return;
       case EXT + 'dht': pin(b, 'PIN'); pushNumber(/^h/i.test(b.fields?.WHAT?.value || '') ? 1 : 0); emit(OP.DHT); firmware = Math.max(firmware, 5); return;
+      case EXT + 'soilIs': pin(b, 'PIN'); emit(OP.DREAD); if (b.fields?.STATE?.value === 'wet') emit(OP.NOT); return;
+      case EXT + 'soilPercent':
+        pin(b, 'PIN'); emit(OP.AREAD);
+        for (const n of [SOIL_DRY, SOIL_WET, 0, 100]) pushNumber(n);
+        emit(OP.MAP); pushNumber(0); pushNumber(100); emit(OP.CONSTRAIN);
+        return;
       case EXT + 'millis': emit(OP.MILLIS); return;
       case EXT + 'map': for (const k of ['VALUE', 'FROMLOW', 'FROMHIGH', 'TOLOW', 'TOHIGH']) value(b, k); emit(OP.MAP); return;
       case EXT + 'constrain': value(b, 'VALUE'); value(b, 'LOW'); value(b, 'HIGH'); emit(OP.CONSTRAIN); return;

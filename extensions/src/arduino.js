@@ -30,7 +30,7 @@
   const ANALOG_PINS = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
   // Keep in step with PARTS in runtime/arduino/cpp.js.
   const PARTS = ['LED', 'red LED', 'yellow LED', 'green LED', 'white LED', 'blue LED', 'buzzer', 'vibration motor', 'pump / relay', 'output',
-    'button', 'flame sensor', 'PIR motion sensor', 'tilt switch', 'water probe (wet/dry)', 'input', 'input pull-up',
+    'button', 'flame sensor', 'PIR motion sensor', 'tilt switch', 'water probe (wet/dry)', 'soil sensor D0 (dry/wet)', 'input', 'input pull-up',
     'light sensor (LDR)', 'potentiometer', 'soil moisture sensor', 'thermistor', 'gas sensor (MQ)', 'water-level probe', 'line sensor (IR)'];
 
   /** "8", 8, "A0" → pin number 2–19, or null (pins 0 and 1 are the USB cable's). */
@@ -161,6 +161,18 @@
             text: 'DHT11 on pin [PIN] [WHAT]',
             arguments: { PIN: PIN('4'), WHAT: { type: Scratch.ArgumentType.STRING, menu: 'dhtValues', defaultValue: 'temperature °C' } },
           },
+          {
+            opcode: 'soilIs',
+            blockType: Scratch.BlockType.BOOLEAN,
+            text: 'soil is [STATE] ? sensor D0 on pin [PIN]',
+            arguments: { STATE: { type: Scratch.ArgumentType.STRING, menu: 'soilStates', defaultValue: 'dry' }, PIN: PIN('7') },
+          },
+          {
+            opcode: 'soilPercent',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'soil moisture % : sensor A0 on pin [PIN]',
+            arguments: { PIN: { type: Scratch.ArgumentType.STRING, menu: 'analogPins', defaultValue: 'A0' } },
+          },
           { blockType: Scratch.BlockType.LABEL, text: 'Time and numbers' },
           {
             opcode: 'millis',
@@ -230,6 +242,7 @@
           parts: { acceptReporters: true, items: PARTS },
           motors: { acceptReporters: false, items: ['A', 'B'] },
           dhtValues: { acceptReporters: false, items: ['temperature °C', 'humidity %'] },
+          soilStates: { acceptReporters: false, items: ['dry', 'wet'] },
           directions: { acceptReporters: true, items: ['forward', 'backward', 'stop'] },
         },
       };
@@ -293,6 +306,24 @@
       const what = /^h/i.test(String(WHAT)) ? 1 : 0;
       if (board && !board.connected()) return board.dht(p, what);
       return withBoard((b) => b.dht(p, what));
+    }
+
+    // Soil moisture sensor module (LM393 board): D0 is HIGH when dry, LOW when wet; the
+    // screw on the module sets where dry begins.
+    soilIs({ STATE, PIN }) {
+      const p = pin(PIN);
+      if (p === null) return false;
+      const dry = String(STATE) !== 'wet';
+      if (board && !board.connected()) return board.soilIs(p, dry);
+      return withBoard((b) => b.soilIs(p, dry));
+    }
+
+    // The module's analog pin: 0 % = dry air, 100 % = in water.
+    soilPercent({ PIN }) {
+      const p = analogPin(PIN);
+      if (p === null) return 0;
+      if (board && !board.connected()) return board.soilPercent(p);
+      return withBoard((b) => b.soilPercent(p));
     }
 
     playTone({ HZ, PIN }) {

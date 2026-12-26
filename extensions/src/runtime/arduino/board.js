@@ -1,7 +1,7 @@
 // The Arduino panel: one floating window that shows the board (virtual or real), its
 // parts, the sensors (sliders and switches on the virtual board, live readings on the real
 // one), the Serial Monitor, and the buttons to connect, prepare the board and see the C++.
-import { isInputPart } from './cpp.js';
+import { isInputPart, soilPercent, SOIL_DRY, SOIL_WET } from './cpp.js';
 
 const LED_COLORS = { 'LED': '#ef4444', 'red LED': '#ef4444', 'yellow LED': '#facc15', 'green LED': '#22c55e', 'white LED': '#f8fafc', 'blue LED': '#3b82f6', 'output': '#f97316' };
 const pinLabel = (n) => (n >= 14 ? `A${n - 14}` : `pin ${n}`);
@@ -21,6 +21,7 @@ const DIGITAL = {
   'PIR motion sensor': ['MOTION!', 'no motion', 1],
   'tilt switch': ['TILTED!', 'upright', 1],
   'water probe (wet/dry)': ['WET!', 'dry', 1],
+  'soil sensor D0 (dry/wet)': ['DRY!', 'wet', 1],
   'button': ['pressed', 'not pressed', 1],
   'input pull-up': ['not pressed', 'pressed', 0],
 };
@@ -38,6 +39,7 @@ export class BoardModel {
       this.analog = new Map(); // pin → 0-1023
       this.sonars = new Map(); // "trig,echo" → cm (0 = nothing in front)
       this.dhts = new Map(); // pin → { temp °C, hum % } (DHT11)
+      this.soils = new Map(); // analog pin → moisture % (soil sensor module)
       this.tones = new Map(); // pin → Hz
       this.motors = new Map(); // "A"/"B" → {en, in1, in2}
       this.reads = new Map(); // what the real board said last: key → value
@@ -105,6 +107,8 @@ export class BoardModel {
   }
 
   analogRead(pin) {
+    // The soil module's raw number, in step with its % slider (dry = high number).
+    if (this.soils.has(pin)) return Math.round(SOIL_DRY + (this.soils.get(pin) * (SOIL_WET - SOIL_DRY)) / 100);
     if (!this.analog.has(pin)) this.analog.set(pin, 600);
     return this.analog.get(pin);
   }
@@ -120,6 +124,12 @@ export class BoardModel {
     if (!this.dhts.has(pin)) this.dhts.set(pin, { temp: 27, hum: 60 });
     const r = this.dhts.get(pin);
     return what === 1 ? r.hum : r.temp;
+  }
+
+  /** Soil sensor module on an analog pin: moisture %, a watered pot to start with. */
+  soilPercent(pin) {
+    if (!this.soils.has(pin)) this.soils.set(pin, 60);
+    return this.soils.get(pin);
   }
 
   print(text) {
@@ -384,6 +394,7 @@ export class Panel {
     for (const name of [...m.motors.keys()].sort()) cards.push(this.motorCard(name));
     for (const pin of [...pins].sort((a, b) => a - b)) {
       if (motorPins.has(pin) && !m.parts.has(pin)) continue;
+      if (m.soils.has(pin)) continue; // has its own card
       const part = m.parts.get(pin);
       if (m.servos.has(pin)) { cards.push(this.servoCard(pin, m.servos.get(pin))); continue; }
       if (m.analog.has(pin) || ANALOG[part]) { cards.push(this.analogCard(pin, part)); continue; }
@@ -397,6 +408,7 @@ export class Panel {
     }
     for (const [key, cm] of m.sonars) cards.push(this.sonarCard(key, cm));
     for (const pin of [...m.dhts.keys()].sort((a, b) => a - b)) cards.push(this.dhtCard(pin));
+    for (const pin of [...m.soils.keys()].sort((a, b) => a - b)) cards.push(this.soilCard(pin));
     const carState = this.car && this.car.status();
     if (carState) cards.push(this.carCard(carState));
     if (!cards.length) cards.push(el('div', { class: 'bml-ard-empty', text: 'Parts appear here when your blocks use a pin.' }));
@@ -577,6 +589,21 @@ export class Panel {
     return el('div', { class: 'bml-ard-part wide', style: 'flex-wrap:wrap' },
       el('div', { class: 'name', style: 'width:100%', text: title }),
       ...slider('temp', 0, 50, '°C', 'temperature'), ...slider('hum', 20, 90, '%', 'humidity'));
+  }
+
+  soilCard(pin) {
+    const m = this.model;
+    const title = `${pinLabel(pin)} · soil moisture`;
+    if (this.mode === 'real') {
+      const raw = m.reads.get(`a${pin}`);
+      return el('div', { class: 'bml-ard-part wide' }, el('div', { class: 'name', text: title }),
+        el('div', { class: 'val', text: raw === undefined ? '–' : `${soilPercent(raw)} % (reads ${raw})` }));
+    }
+    const v = m.soilPercent(pin);
+    const out = el('div', { class: 'val', style: 'min-width:44px;text-align:right', text: `${v} %` });
+    const range = el('input', { type: 'range', min: '0', max: '100', value: String(v), title: 'dry ← → wet' });
+    range.addEventListener('input', () => { m.soils.set(pin, Number(range.value)); out.textContent = `${range.value} %`; this.actions.inputChanged?.(); });
+    return el('div', { class: 'bml-ard-part wide' }, el('div', { class: 'name', text: `${title} (dry ↔ wet)` }), range, out);
   }
 
   /** The virtual buzzer: `hz` 0 = silent. */

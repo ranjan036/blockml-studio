@@ -26,6 +26,9 @@ export const ard = {
   distance: (trig, echo) => op('blockmlArduino_distance', { TRIG: menu('pins', trig), ECHO: menu('pins', echo) }),
   // DHT11: what = 'temperature °C' or 'humidity %' (firmware 5 on a real board)
   dht: (pin, what = 'temperature °C') => op('blockmlArduino_dht', { PIN: menu('pins', pin) }, { WHAT: what }),
+  // Soil sensor module: soilIs('dry', 7) on D0 (a condition), soilPercent('A0') on A0
+  soilIs: (state, pin) => op('blockmlArduino_soilIs', { PIN: menu('pins', pin) }, { STATE: state }),
+  soilPercent: (pin) => op('blockmlArduino_soilPercent', { PIN: menu('analogPins', pin) }),
   millis: () => op('blockmlArduino_millis'),
   map: (value, a, b, c, d) => op('blockmlArduino_map', { VALUE: value, FROMLOW: a, FROMHIGH: b, TOLOW: c, TOHIGH: d }),
   // Data logger: a table for the Python Lab.

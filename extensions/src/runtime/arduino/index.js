@@ -5,7 +5,7 @@ import { BoardModel, Panel } from './board.js';
 import { BoardClient, webLink } from './serial.js';
 import { parseHex, upload } from './stk500.js';
 import { VirtualCar } from './car.js';
-import { generate, pinNumber, isInputPart } from './cpp.js';
+import { generate, pinNumber, isInputPart, soilPercent } from './cpp.js';
 import { compile, saveToBoard, clearBoard, MAX_CODE } from './bytecode.js';
 
 export { generate, pinNumber, parseHex, compile };
@@ -278,7 +278,7 @@ export function createArduino(vm, { base }) {
     const p = client.send(command).catch((e) => console.warn('BlockML Studio: board', e.message));
     return client.busy > 8 ? p : undefined;
   }
-  async function ask(command, key) {
+  async function ask(command, key, convert = (n) => n) {
     takeOver();
     try {
       const v = await client.send(command);
@@ -286,7 +286,7 @@ export function createArduino(vm, { base }) {
       const n = Number(v);
       model.reads.set(key, n);
       panel.update();
-      return n;
+      return convert(n);
     } catch {
       return 0;
     }
@@ -390,6 +390,21 @@ export function createArduino(vm, { base }) {
       }
       if (!model.dhts.has(pin)) model.dhts.set(pin, { temp: 0, hum: 0 });
       return ask(`H ${pin} ${what}`, `h${pin},${what}`);
+    },
+    /** Soil sensor module, D0: HIGH = dry, LOW = wet. */
+    soilIs(pin, dry) {
+      if (!model.parts.has(pin)) { // no "set up pin" block: an input anyway
+        model.setup(pin, 'soil sensor D0 (dry/wet)');
+        send(`P ${pin} 0`);
+      }
+      touch();
+      const says = (n) => (n === 1) === dry;
+      return real() ? ask(`R ${pin}`, `d${pin}`, says) : says(model.digitalRead(pin));
+    },
+    soilPercent(pin) {
+      const now = model.soilPercent(pin); // also makes its card
+      touch();
+      return real() ? ask(`A ${pin}`, `a${pin}`, soilPercent) : now;
     },
     print(text) {
       model.print(text);

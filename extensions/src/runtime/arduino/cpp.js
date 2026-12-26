@@ -9,14 +9,20 @@ const EXT = 'blockmlArduino_';
 const PARTS = {
   'LED': 'LED', 'red LED': 'RED_LED', 'yellow LED': 'YELLOW_LED', 'green LED': 'GREEN_LED',
   'white LED': 'WHITE_LED', 'blue LED': 'BLUE_LED', 'buzzer': 'BUZZER', 'vibration motor': 'VIBRATION', 'pump / relay': 'PUMP', 'output': null,
-  'button': 'BUTTON', 'flame sensor': 'FLAME', 'PIR motion sensor': 'PIR', 'tilt switch': 'TILT', 'water probe (wet/dry)': 'WATER_PROBE', 'input': null, 'input pull-up': null,
+  'button': 'BUTTON', 'flame sensor': 'FLAME', 'PIR motion sensor': 'PIR', 'tilt switch': 'TILT', 'water probe (wet/dry)': 'WATER_PROBE', 'soil sensor D0 (dry/wet)': 'SOIL_D0', 'input': null, 'input pull-up': null,
   'light sensor (LDR)': 'LDR', 'potentiometer': 'POT', 'soil moisture sensor': 'SOIL', 'thermistor': 'THERMISTOR',
   'gas sensor (MQ)': 'GAS', 'water-level probe': 'WATER', 'line sensor (IR)': 'LINE',
 };
 export const PART_NAMES = Object.keys(PARTS);
 /** Analog sensors: read with analogRead, no pinMode. */
 export const ANALOG_PARTS = ['light sensor (LDR)', 'potentiometer', 'soil moisture sensor', 'thermistor', 'gas sensor (MQ)', 'water-level probe', 'line sensor (IR)'];
-export const isInputPart = (part) => ['button', 'flame sensor', 'PIR motion sensor', 'tilt switch', 'water probe (wet/dry)', 'input', 'input pull-up', ...ANALOG_PARTS].includes(part);
+export const isInputPart = (part) => ['button', 'flame sensor', 'PIR motion sensor', 'tilt switch', 'water probe (wet/dry)', 'soil sensor D0 (dry/wet)', 'input', 'input pull-up', ...ANALOG_PARTS].includes(part);
+
+// The soil sensor module (LM393 board) gives a HIGH number when dry. Its analog pin reads
+// about 1023 in dry air and about 300 in water: that is 0 % and 100 % moisture.
+export const SOIL_DRY = 1023;
+export const SOIL_WET = 300;
+export const soilPercent = (raw) => Math.max(0, Math.min(100, Math.trunc(((raw - SOIL_DRY) * 100) / (SOIL_WET - SOIL_DRY))));
 
 /** "A0" → 14, "8" → 8, anything else → NaN. */
 export function pinNumber(pin) {
@@ -68,6 +74,7 @@ export function generate(blocks, { variables = {} } = {}) {
   let usesSerial = false;
   let usesDistance = false;
   let usesDht = false;
+  let usesSoil = false;
   let usesRandom = false;
   let loopDepth = 0;
   const motors = new Map(); // "A" → {en, in1, in2} (pin numbers)
@@ -259,6 +266,14 @@ export function generate(blocks, { variables = {} } = {}) {
         usesDht = true;
         const hum = /^h/i.test(b.fields?.WHAT?.value || menuValue(b, 'WHAT') || '');
         return { code: `readDHT11(${pinExpr(b, 'PIN').code}, ${hum ? 'HUMIDITY' : 'TEMPERATURE'})`, float: true };
+      }
+      case EXT + 'soilIs':
+        return { code: `(digitalRead(${pinExpr(b, 'PIN').code}) == ${b.fields?.STATE?.value === 'wet' ? 'LOW' : 'HIGH'})` };
+      case EXT + 'soilPercent': {
+        usesSoil = true;
+        const pe = pinExpr(b, 'PIN');
+        if (pe.pin !== null) analogUsed.add(pe.pin);
+        return { code: `readSoilPercent(${pe.code})` };
       }
       case EXT + 'distance':
         usesDistance = true;
@@ -512,6 +527,11 @@ export function generate(blocks, { variables = {} } = {}) {
       '  pinMode(trig, OUTPUT);', '  pinMode(echo, INPUT);',
       '  digitalWrite(trig, LOW);  delayMicroseconds(2);', '  digitalWrite(trig, HIGH); delayMicroseconds(10);', '  digitalWrite(trig, LOW);',
       '  long t = pulseIn(echo, HIGH, 30000);  // 0 = no echo', '  return t * 0.034 / 2;', '}');
+  }
+  if (usesSoil) {
+    lines.push('', `// Soil sensor module: about ${SOIL_DRY} in dry air, about ${SOIL_WET} in water. Turned into 0-100 % moisture.`,
+      'int readSoilPercent(int pin) {', '  int raw = analogRead(pin);',
+      `  return constrain(map(raw, ${SOIL_DRY}, ${SOIL_WET}, 0, 100), 0, 100);`, '}');
   }
   if (usesDht) {
     lines.push('', '// DHT11: the board pulls the data pin LOW for 20 ms; the sensor answers with 40 bits.',

@@ -19,6 +19,8 @@ export function program(build, { extra } = {}) {
     aread: (pin) => add({ opcode: 'blockmlArduino_analogRead', inputs: { PIN: inp(menu('analogPins', pin)) } }),
     dist: (t, e) => add({ opcode: 'blockmlArduino_distance', inputs: { TRIG: inp(menu('pins', t)), ECHO: inp(menu('pins', e)) } }),
     dht: (p, what = 'temperature °C') => add({ opcode: 'blockmlArduino_dht', inputs: { PIN: inp(menu('pins', p)) }, fields: { WHAT: { name: 'WHAT', value: what } } }),
+    soilIs: (state, p) => add({ opcode: 'blockmlArduino_soilIs', inputs: { PIN: inp(menu('pins', p)) }, fields: { STATE: { name: 'STATE', value: state } } }),
+    soilPercent: (p) => add({ opcode: 'blockmlArduino_soilPercent', inputs: { PIN: inp(menu('analogPins', p)) } }),
     print: (v) => add({ opcode: 'blockmlArduino_print', inputs: { TEXT: inp(typeof v === 'string' && v.startsWith('b') ? v : txt(v)) } }),
     wait: (s) => add({ opcode: 'control_wait', inputs: { DURATION: inp(num(s)) } }),
     forever: (body) => add({ opcode: 'control_forever', inputs: { SUBSTACK: { block: seq(body) } } }),
