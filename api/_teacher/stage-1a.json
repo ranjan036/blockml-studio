@@ -38,6 +38,41 @@
    "answer": "<b>best temperature</b> starts at 0, and no hour is colder than 0. Start it at 100, so the first dry hour always beats it."
   },
   {
+   "slug": "sos-lamp",
+   "title": "Stage 1A · Inputs and outputs · SOS Lamp",
+   "url": "/lessons/stage-1a/sos-lamp/",
+   "symptom": "The lamp should say SOS, but a sailor reads “S S S”.",
+   "answer": "The middle repeat waits 0.2 seconds with the light on, the same as a dot. A dash needs <b>wait 0.6</b>."
+  },
+  {
+   "slug": "crossroads",
+   "title": "Stage 1A · Inputs and outputs · Crossroads",
+   "url": "/lessons/stage-1a/crossroads/",
+   "symptom": "Crash! After a few seconds, both roads have green at the same time.",
+   "answer": "Road A’s green is never switched off. Add <b>digital write pin 8 to LOW</b> before its yellow comes on."
+  },
+  {
+   "slug": "quiz-buzzer",
+   "title": "Stage 1A · Inputs and outputs · Quiz Buzzer",
+   "url": "/lessons/stage-1a/quiz-buzzer/",
+   "symptom": "Red pressed first, but blue can still steal the win.",
+   "answer": "Blue’s <b>if</b> only checks its button. It must also check <b>winner = 0</b>, joined with <b>and</b>."
+  },
+  {
+   "slug": "siren-machine",
+   "title": "Stage 1A · Inputs and outputs · Siren Machine",
+   "url": "/lessons/stage-1a/siren-machine/",
+   "symptom": "The siren goes up, and up, and up, until nobody can hear it.",
+   "answer": "Two things: the second repeat must change pitch by <b>−60</b>, and <b>set pitch to 400</b> is missing at the start of the siren."
+  },
+  {
+   "slug": "treasure-alarm",
+   "title": "Stage 1A · Inputs and outputs · Treasure Alarm",
+   "url": "/lessons/stage-1a/treasure-alarm/",
+   "symptom": "The thief opens the box, takes the sweet and closes it. The alarm stops at once!",
+   "answer": "The <b>if / else</b> sets alarm to 0 when it is dark. Use only <b>if</b>, without else, so that just the button can set alarm to 0."
+  },
+  {
    "slug": "push-button",
    "title": "Stage 1A · Inputs and outputs · Push Button",
    "url": "/lessons/stage-1a/push-button/",

@@ -12,6 +12,7 @@ import { v, op, bool } from './sb3.mjs';
 import { lessonPage, aiSessionPage, roboticsPage, roboticsIndexPage, unpluggedPage } from './lesson-pages.mjs';
 import { stage1aGames } from './stage1a-games.mjs';
 import { stage1aAI } from './stage1a-ai.mjs';
+import { stage1aCircuits } from './stage1a-circuits.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
 import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, waitUntil, eq, lt, gt, and, mul, add, join2, random, face } from './blocks.mjs';
 import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
@@ -43,6 +44,12 @@ const card = (c) => cards.push({ footer: FOOTER, ...c });
 const pressed = (pin) => eq(ard.digitalRead(pin), 0);
 
 // ===== Module 1: inputs and outputs ======================================================
+
+// The five first-circuit projects made for Level 1 (see stage1a-circuits.mjs).
+for (const { card: c, files } of stage1aCircuits(BASE)) {
+  for (const [file, p] of Object.entries(files)) write(c.slug, file, p);
+  card(c);
+}
 
 // ---- Push Button: the first input --------------------------------------------------------
 {
@@ -674,11 +681,7 @@ const reuse = (slug, kicker, title, objective) => ({ href: `../robotics/${slug}/
 const by = (slug) => cards.find((c) => c.slug === slug);
 const strand = [
   { slug: thinking.slug, kicker: 'Stage 1A · Start (unplugged, 2 sessions)', title: thinking.title, objective: thinking.objective },
-  reuse('r1-led-blink', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'LED Blinking', 'Your first real program controlling a physical LED.'),
-  reuse('r2-traffic-light', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'Traffic Light System', 'Control 3 LEDs in the correct real-world sequence.'),
-  by('push-button'), by('digital-dice'), by('colour-mixer'), by('buzzer-piano'),
-  reuse('r7-street-light', 'Stage 1A · Inputs and outputs · from Fundamental Robotics', 'Night Lamp (Automatic Street Light)', 'Use a light sensor to switch a light on in darkness.'),
-  by('knob-dimmer'),
+  by('sos-lamp'), by('crossroads'), by('quiz-buzzer'), by('digital-dice'), by('colour-mixer'), by('siren-machine'), by('treasure-alarm'), by('knob-dimmer'),
   reuse('r4-servo', 'Stage 1A · Moving parts · from Fundamental Robotics', 'Servo Motor', 'Control precise motor movement between 0–180°.'),
   by('robot-claw'), by('waving-robot'), by('animatronic-face'), by('railway-crossing'), by('weather-dial'),
   by('smile-light'), by('voice-light'), by('mimic-face'), by('hand-flag'),
@@ -689,7 +692,7 @@ ${games.map(({ card: c }) => `<li><a href="${c.slug}/"><b>${c.title}</b></a>: ${
 ${ai.map(({ card: c }) => `<li><a href="${c.slug}/"><b>${c.title}</b></a>: ${c.objective}</li>`).join('\n')}</ul></section>
 <section><h2>Stage 1A robotics: a start and three modules</h2><ul>
 <li><b>Start: Thinking Like a Robot</b> (2 sessions, unplugged): sense, think and act; exact steps, bugs, loops and flowcharts, with no computer.</li>
-<li><b>Inputs and outputs</b> (9 sessions): lights, a button, a digital dice, colours, music, a light sensor and a knob.</li>
+<li><b>Inputs and outputs</b>: an SOS lamp, a crossroads, a quiz buzzer, a digital dice, colours, a siren, a treasure alarm and a knob. New to circuits? Warm up with <a href="../robotics/r1-led-blink/">LED Blinking</a>, the <a href="../robotics/r2-traffic-light/">Traffic Light</a>, the <a href="push-button/">Push Button</a>, the <a href="buzzer-piano/">Buzzer Piano</a> or the <a href="../robotics/r7-street-light/">Night Lamp</a>.</li>
 <li><b>Moving parts</b> (6 sessions): servos and cardboard mechanisms: a robot claw, a waving robot, a face with feelings, a lever gate, a weather dial.</li>
 <li><b>AI + robot</b> (5 sessions): the AI from the games controls real parts: a smile, a voice, a face the robot copies and a raised hand. The last session is your own AI robot: plan, build, test, show.</li></ul>
 <p class="small">No board? Every project runs on the virtual board in the Arduino panel. With a board: Arduino Uno on USB, Chrome or Edge, <b>Connect Arduino board</b> (the first time: <b>Prepare board</b>). Safety: unplug USB before changing wires; every LED gets a 220 Ω resistor.</p></section>`;

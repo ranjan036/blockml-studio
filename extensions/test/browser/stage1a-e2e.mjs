@@ -119,6 +119,43 @@ try {
   await cdp('Runtime.enable');
   await cdp('Page.enable');
 
+  // The first-circuit projects on the virtual board (their timing and bugs: test/stage1a-circuits.test.js).
+  await open('sos-lamp');
+  await flagRun();
+  await expectPanel('sos lamp: the light goes on', /pin 8 · LED HIGH/, 4000);
+  await stop();
+  await open('crossroads');
+  await flagRun();
+  await expectPanel('crossroads: A green while B is red', /(?=.*pin 7 · red LED HIGH)(?=.*pin 8 · green LED HIGH)/, 5000);
+  await expectPanel('crossroads: then B green while A is red', /(?=.*pin 5 · green LED HIGH)(?=.*pin 10 · red LED HIGH)/, 10000);
+  await stop();
+  await open('quiz-buzzer');
+  await flagRun();
+  await js(clickSwitch('pin 2'));
+  await expectPanel('quiz buzzer: red was first', /pin 8 · red LED HIGH/, 3000);
+  await js(clickSwitch('pin 2'));
+  await js(clickSwitch('pin 3'));
+  await sleep(900);
+  await expectPanel('quiz buzzer: blue is locked out', /(?=.*pin 8 · red LED HIGH)(?=.*pin 9 · blue LED LOW)/, 1000);
+  await shot('quiz-buzzer.png');
+  await stop();
+  await open('siren-machine');
+  await flagRun();
+  await expectPanel('siren: slides up past 700 Hz', /♪ (7|8|9)\d\d Hz/, 4000);
+  await stop();
+  await open('treasure-alarm');
+  await flagRun();
+  await until('light slider', slider('light sensor', 60));
+  await sleep(400);
+  await expectPanel('treasure alarm: quiet in a closed box', /pin 9 · LED LOW/, 3000);
+  await js(slider('light sensor', 800));
+  await expectPanel('treasure alarm: rings when the lid opens', /♪ (600|900) Hz/, 3000);
+  await js(slider('light sensor', 60));
+  await sleep(1200);
+  await expectPanel('treasure alarm: still rings when the box is closed again', /♪ (600|900) Hz/, 1500);
+  await shot('treasure-alarm.png');
+  await stop();
+
   // Push button: not pressed → LED LOW; pressed → HIGH. The bug version is the other way round.
   await open('push-button');
   await flagRun();
@@ -241,7 +278,7 @@ try {
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-1a/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
-  check('index: 19 lessons, the unplugged start first, 4 from Fundamental Robotics', links.length === 19 && ['digital-dice/', 'robot-claw/', 'mimic-face/'].every((h) => links.includes(h)) && links[0] === 'thinking-like-a-robot/' && links.filter((h) => h.startsWith('../robotics/')).length === 4, links.join(' '));
+  check('index: 19 lessons, the unplugged start first, 1 from Fundamental Robotics', links.length === 19 && ['sos-lamp/', 'crossroads/', 'quiz-buzzer/', 'siren-machine/', 'treasure-alarm/', 'digital-dice/', 'robot-claw/', 'mimic-face/'].every((h) => links.includes(h)) && links[0] === 'thinking-like-a-robot/' && links.filter((h) => h.startsWith('../robotics/')).length === 1, links.join(' '));
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-1a/thinking-like-a-robot/` });
   await until('unplugged lesson', `return document.querySelector('h1') && document.querySelector('h1').textContent === 'Thinking Like a Robot'`);
   const un = await js(`return { svg: !!document.querySelector('svg[aria-label="Flowchart of a night lamp"]'), cards: (document.body.innerText.match(/FORWARD 1 step|TURN LEFT|REPEAT/g) || []).length, sessions: [...document.querySelectorAll('h2')].filter(h => /^Session [12]:/.test(h.textContent)).length }`);
