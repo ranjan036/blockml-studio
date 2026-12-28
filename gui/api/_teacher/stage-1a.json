@@ -17,6 +17,27 @@
    "answer": "<code>kind</code> was made <b>for all sprites</b>, so every new clone changes it for all the others. Delete it and make it again <b>for this sprite only</b>."
   },
   {
+   "slug": "ai-shop",
+   "title": "Stage 1A · AI around us · What is AI? AI Shop",
+   "url": "/lessons/stage-1a/ai-shop/",
+   "symptom": "In <b>Fix the bug</b>, the first bill is right, but every later customer pays too much.",
+   "answer": "The total is never put back to 0 for a new bill. Add <b>set total to 0</b> under <b>when space key pressed</b>."
+  },
+  {
+   "slug": "ticket-gate",
+   "title": "Stage 1A · AI around us · Ticket Gate",
+   "url": "/lessons/stage-1a/ticket-gate/",
+   "symptom": "In <b>Fix the bug</b>, one ticket lets the whole class in.",
+   "answer": "The ticket is never added to the list. Put <b>add ticket to used</b> before <b>change people by 1</b>."
+  },
+  {
+   "slug": "match-day-planner",
+   "title": "Stage 1A · AI around us · Match Day Planner",
+   "url": "/lessons/stage-1a/match-day-planner/",
+   "symptom": "In <b>Fix the bug</b>, the coach always says “No dry hour”, even on a sunny day.",
+   "answer": "<b>best temperature</b> starts at 0, and no hour is colder than 0. Start it at 100, so the first dry hour always beats it."
+  },
+  {
    "slug": "push-button",
    "title": "Stage 1A · Inputs and outputs · Push Button",
    "url": "/lessons/stage-1a/push-button/",

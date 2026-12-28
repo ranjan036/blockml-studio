@@ -9,8 +9,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { v, op, bool } from './sb3.mjs';
-import { lessonPage, roboticsPage, roboticsIndexPage, unpluggedPage } from './lesson-pages.mjs';
+import { lessonPage, aiSessionPage, roboticsPage, roboticsIndexPage, unpluggedPage } from './lesson-pages.mjs';
 import { stage1aGames } from './stage1a-games.mjs';
+import { stage1aAI } from './stage1a-ai.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
 import { flag, forever, ifThen, ifElse, set, change, say, wait, whenKey, waitUntil, eq, lt, gt, and, mul, add, join2, random, face } from './blocks.mjs';
 import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
@@ -661,6 +662,13 @@ for (const { card: c, files } of games) {
   write(c.slug, 'index.html', lessonPage(c).replace("'../../editor?project_url='", "'../../../editor?project_url='").replace('<a href="../">All lessons</a>', '<a href="../">Stage 1A</a> · <a href="../../">All lessons</a>'));
 }
 
+// The three AI projects made for Level 1 (Class 5 already has the ones they replace).
+const ai = stage1aAI(BASE);
+for (const { card: c, files } of ai) {
+  for (const [file, p] of Object.entries(files)) write(c.slug, file, p);
+  write(c.slug, 'index.html', aiSessionPage(c).replace('<a href="../">AI sessions</a>', '<a href="../">Stage 1A</a>'));
+}
+
 // The Stage 1A robotics strand in teaching order, with the Fundamental Robotics lessons it reuses.
 const reuse = (slug, kicker, title, objective) => ({ href: `../robotics/${slug}/`, kicker, title, objective });
 const by = (slug) => cards.find((c) => c.slug === slug);
@@ -677,6 +685,8 @@ const strand = [
 ];
 const intro = `<section><h2>Stage 1A games</h2><p>Before the circuits: two games, each with an AI version and a bug to fix.</p><ul>
 ${games.map(({ card: c }) => `<li><a href="${c.slug}/"><b>${c.title}</b></a>: ${c.objective}</li>`).join('\n')}</ul></section>
+<section><h2>Stage 1A AI</h2><ul>
+${ai.map(({ card: c }) => `<li><a href="${c.slug}/"><b>${c.title}</b></a>: ${c.objective}</li>`).join('\n')}</ul></section>
 <section><h2>Stage 1A robotics: a start and three modules</h2><ul>
 <li><b>Start: Thinking Like a Robot</b> (2 sessions, unplugged): sense, think and act; exact steps, bugs, loops and flowcharts, with no computer.</li>
 <li><b>Inputs and outputs</b> (9 sessions): lights, a button, a digital dice, colours, music, a light sensor and a knob.</li>
@@ -689,4 +699,4 @@ fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(strand, intro, 
 }));
 console.log('stage-1a: index.html');
 
-saveAnswers({ id: 'stage-1a', name: 'Stage 1A robotics (Level 1)', order: 2.5 }, [...games.map((g) => g.card), ...cards], (c) => `/lessons/stage-1a/${c.slug}/`);
+saveAnswers({ id: 'stage-1a', name: 'Stage 1A robotics (Level 1)', order: 2.5 }, [...games.map((g) => g.card), ...ai.map((a) => a.card), ...cards], (c) => `/lessons/stage-1a/${c.slug}/`);

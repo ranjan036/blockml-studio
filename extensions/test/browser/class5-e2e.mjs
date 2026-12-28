@@ -27,16 +27,22 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-await new Promise((r) => server.listen(PORT, r));
+// The whole test takes several minutes. To run it in parts side by side: ONLY=serve keeps the site up
+// (stop it when done), then ONLY=motion, camera, apps, games, ai or robots, each with its own DEBUG_PORT.
+const ONLY = process.env.ONLY || '';
+const part = (name) => !ONLY || ONLY === name;
+await new Promise((ok, no) => { server.once('error', (e) => (ONLY && e.code === 'EADDRINUSE' ? ok() : no(e))); server.listen(PORT, ok); });
+if (ONLY === 'serve') await new Promise(() => {});
+const DEBUG_PORT = Number(process.env.DEBUG_PORT || 9336);
 
 
 // ---- Chrome over the DevTools protocol -----------------------------------------------
 const profile = fs.mkdtempSync(path.join(process.env.TEMP || '/tmp', 'c5-e2e-'));
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=9336', `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1400,900', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1400,900', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', 'about:blank'], { stdio: 'ignore' });
 let ws;
 for (let i = 0; i < 50 && !ws; i++) {
   try {
-    const list = await (await fetch('http://127.0.0.1:9336/json')).json();
+    const list = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json`)).json();
     const page = list.find((t) => t.type === 'page');
     ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((ok, no) => { ws.once('open', ok); ws.once('error', no); });
@@ -117,10 +123,15 @@ const flagRun = async () => { await js('vm.greenFlag(); return true;'); await sl
 const stop = () => js('vm.stopAll(); return true;');
 const within = async (name, ms, test) => { const end = Date.now() + ms; let last; while (Date.now() < end) { last = await test(); if (last === true) break; await sleep(150); } check(name, last === true, last === true ? '' : JSON.stringify(last)); };
 
+const typeAnswer = async (text) => { await js(`vm.runtime.emit('ANSWER', ${JSON.stringify(String(text))}); return true;`); await sleep(250); };
+const click = (name) => js(`const t = ${T(name)}; vm.runtime.startHats('event_whenthisspriteclicked', null, t); return true;`);
+const hold = (k, down) => js(`vm.postIOData('keyboard', { key: ${JSON.stringify(k)}, isDown: ${down} }); return true;`);
+
 try {
   await cdp('Runtime.enable');
   await cdp('Page.enable');
 
+  if (part('motion')) {
   // Walking Cat: walks and turns round at the edge; the bug version gets stuck at the edge.
   await open('walking-cat');
   await flagRun();
@@ -151,8 +162,10 @@ try {
   await within('cat and mouse: the cat chases and catches you', 15000, async () => { const b = await bubble('Cat'); return /Caught you/.test(b) || b; });
   await open('cat-and-mouse', 'fix-the-bug.sb3');
   await flagRun();
-  await sleep(6000);
-  { const c = await pos('Cat'); const ch = await pos('Cheese'); const b = await bubble('Cat'); check('cat and mouse bug: the cat sits on the cheese, never catches', Math.hypot(c.x - ch.x, c.y - ch.y) < 30 && !/Caught/.test(b), JSON.stringify({ c, ch, b })); }
+  await within('cat and mouse bug: the cat sits on the cheese, never catches', 15000, async () => {
+    const c = await pos('Cat'), ch = await pos('Cheese'), b = await bubble('Cat');
+    return (Math.hypot(c.x - ch.x, c.y - ch.y) < 30 && !/Caught/.test(b)) || { c, ch, b };
+  });
   await stop();
 
   // Birthday Card: walk in, then speak, then the cake; the bug speaks off screen.
@@ -188,6 +201,9 @@ try {
     await stop();
   }
 
+  }
+
+  if (part('camera')) {
   // Emoji Mirror: smile → happy, mouth open → surprised, eyes closed → sleepy; the bug swaps two.
   for (const [file, bug] of [['project.sb3', false], ['fix-the-bug.sb3', true]]) {
     await open('emoji-mirror', file, 'blockmlFace');
@@ -230,6 +246,19 @@ try {
     await sleep(800);
     const b = await pos('Basket');
     check(bug ? 'fruit catcher bug: basket takes the nose y' : 'fruit catcher: basket follows the nose x', bug ? b.x === -30 : b.x === 120, JSON.stringify(b));
+    await stop();
+  }
+
+  // Random costumes really are random: with the highest random number, costume 3 is worn.
+  for (const [slug, sprite, ext] of [['fruit-catcher', 'Fruit', 'blockmlFace'], ['balloon-pop', 'Balloon']]) {
+    await open(slug, 'project.sb3', ext);
+    if (ext) await js(fakeVision);
+    await js('window.__random = Math.random; Math.random = () => 0.999; return true;');
+    await flagRun();
+    await sleep(1500);
+    const n = await js(`const t = vm.runtime.targets.filter(t => t.sprite.name === ${JSON.stringify(sprite)}).pop(); return t.currentCostume + 1;`);
+    check(`${slug}: pick random chooses the costume`, n === 3, String(n));
+    await js('Math.random = window.__random; return true;');
     await stop();
   }
 
@@ -284,9 +313,10 @@ try {
     await stop();
   }
 
+  }
+
+  if (part('apps')) {
   // ---- Unit 4: apps ------------------------------------------------------------------------
-  const typeAnswer = async (text) => { await js(`vm.runtime.emit('ANSWER', ${JSON.stringify(String(text))}); return true;`); await sleep(250); };
-  const click = (name) => js(`const t = ${T(name)}; vm.runtime.startHats('event_whenthisspriteclicked', null, t); return true;`);
   for (const [file, want] of [['project.sb3', 5], ['fix-the-bug.sb3', 13]]) {
     await open('calculator', file);
     await flagRun();
@@ -335,8 +365,10 @@ try {
     await stop();
   }
 
+  }
+
+  if (part('games')) {
   // ---- Unit 5: games ---------------------------------------------------------------------
-  const hold = (k, down) => js(`vm.postIOData('keyboard', { key: ${JSON.stringify(k)}, isDown: ${down} }); return true;`);
   for (const [file, bug] of [['project.sb3', false], ['fix-the-bug.sb3', true]]) {
     await open('maze-runner', file);
     await flagRun();
@@ -396,6 +428,9 @@ try {
     await stop();
   }
 
+  }
+
+  if (part('ai')) {
   // ---- Unit 6: AI ----------------------------------------------------------------------
   for (const [file, bug] of [['project.sb3', false], ['fix-the-bug.sb3', true]]) {
     await open('rock-paper-scissors', file, 'blockmlHands');
@@ -418,6 +453,9 @@ try {
     check(`${slug}: loads with its AI blocks`, true);
   }
 
+  }
+
+  if (part('robots')) {
   // ---- Unit 7: robots on the virtual board -------------------------------------------------
   await open('blink-and-chase', 'project.sb3', 'blockmlArduino');
   await flagRun();
@@ -507,6 +545,7 @@ try {
   const lp = await js(`return { open: !!document.querySelector('a[data-project="project.sb3"]').href.includes('/editor?project_url='), quiz: document.querySelectorAll('section ol li .tag').length }`);
   check('lesson page: opens in Studio, quiz shown', lp.open && lp.quiz >= 8, JSON.stringify(lp));
   await shot('class5-lesson.png');
+  }
 } catch (err) {
   check('test ran to the end', false, err.message);
   await shot('class5-failure.png').catch(() => {});

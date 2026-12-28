@@ -187,6 +187,8 @@ ${section('You need', card.materials && list(card.materials))}
 ${section('Test it: make the AI fail', card.failTests && card.failTests.length && list(card.failTests))}
 ${card.misconceptions && card.misconceptions.length ? `<section><h2>Common misconceptions</h2><table><tr><th>Students may think…</th><th>Help them see…</th></tr>
 ${card.misconceptions.map(([m, h]) => `<tr><td>“${esc(m)}”</td><td>${esc(h)}</td></tr>`).join('')}</table></section>` : ''}
+${section('🐞 Fix the bug', card.bug && `<p>${card.bug.symptom}</p>${list(card.bug.hints)}
+${TEACHER_NOTE(card.slug)}`)}
 ${section('Challenges', card.challenges && card.challenges.length && list(card.challenges))}
 ${section('📱 Make it an Android app', card.app && card.app.length && steps(card.app))}
 ${section('No internet, no camera?', card.offline && card.offline.length && list(card.offline))}

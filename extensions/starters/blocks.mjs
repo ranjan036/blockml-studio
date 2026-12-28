@@ -15,6 +15,8 @@ export const change = (name, by) => ({ op: 'data_changevariableby', fields: { VA
 export const say = (message) => ({ op: 'looks_say', inputs: { MESSAGE: message } });
 export const sayFor = (message, secs) => ({ op: 'looks_sayforsecs', inputs: { MESSAGE: message, SECS: secs } });
 export const costume = (name) => ({ op: 'looks_switchcostumeto', inputs: { COSTUME: { menu: 'looks_costume', field: 'COSTUME', value: name } } });
+/** Switch to a costume given by a block, such as a random costume number (`costume` takes only a name). */
+export const costumeBy = (reporter, fallback) => ({ op: 'looks_switchcostumeto', inputs: { COSTUME: { reporter, shadow: { menu: 'looks_costume', field: 'COSTUME', value: fallback } } } });
 export const costumeFrom = (variable, fallback) => ({ op: 'looks_switchcostumeto', inputs: { COSTUME: { reporter: v(variable), shadow: { menu: 'looks_costume', field: 'COSTUME', value: fallback } } } });
 export const goTo = (x, y) => ({ op: 'motion_gotoxy', inputs: { X: x, Y: y } });
 export const changeX = (dx) => ({ op: 'motion_changexby', inputs: { DX: dx } });

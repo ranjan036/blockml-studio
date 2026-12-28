@@ -15,7 +15,7 @@ import { class5Page, class5IndexPage } from './lesson-pages.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
 import { CLASS5_UNITS, CLASS5_LESSONS } from './class5-plan.mjs';
 import {
-  flag, forever, ifThen, ifElse, waitUntil, set, change, say, sayFor, costume, goTo, random, eq, lt, gt, and, or, not, sub, add, mul, div,
+  flag, forever, ifThen, ifElse, waitUntil, set, change, say, sayFor, costume, costumeBy, goTo, random, eq, lt, gt, and, or, not, sub, add, mul, div,
   join2, repeatUntil, wait, hide, show, setX, setY, xPosition, yPosition, goToSprite, changeX, changeY, stopAll, touching, whenKey,
   whenClicked, broadcast, whenReceive, startSound, sounds, setSize, changeSize, moveSteps, pointIn, pointTowards, glide, glideTo,
   bounceOnEdge, rotationStyle, distanceTo, mouseX, mouseY, loudness, cloneOf, whenClone, deleteClone, timer, resetTimer, think,
@@ -353,7 +353,7 @@ both('fruit-catcher', (buggy) => {
   ], { x: 0, y: -140 });
   p.addSprite('Fruit', costs(p, S.FRUIT_COSTUMES), [
     [flag, set('score', 0), set('missed', 0), repeatUntil(eq(v('missed'), 5),
-      goTo(random(-200, 200), 170), costume(random(1, 3)),
+      goTo(random(-200, 200), 170), costumeBy(random(1, 3), 'apple'),
       repeatUntil(or(touching('Basket'), lt(yPosition(), -170)), changeY(-4)),
       ifElse(touching('Basket'), [change('score', 1), startSound('catch')], [change('missed', 1), startSound('thud')])),
     say(joinAll('Game over! ', v('score'), ' fruits.'))],
@@ -712,7 +712,7 @@ both('balloon-pop', (buggy) => {
   p.addStage([cost(p, 'sky', S.SKY)]);
   p.addSprite('Balloon', [cost(p, 'red', S.BALLOON('#ef4444')), cost(p, 'blue', S.BALLOON('#3b82f6')), cost(p, 'yellow', S.BALLOON('#facc15')), cost(p, 'pop', S.POP)], [
     [flag, hide, set('score', 0), resetTimer, repeatUntil(gt(timer(), 30), cloneOf('_myself_'), wait(0.8)), wait(1), say(joinAll('Time up! You popped ', v('score'))), show, goTo(0, 0), costume('pop')],
-    [whenClone, costume(random(1, 3)), goTo(random(-200, 200), -200), show, repeatUntil(gt(yPosition(), 190), changeY(3)), deleteClone],
+    [whenClone, costumeBy(random(1, 3), 'red'), goTo(random(-200, 200), -200), show, repeatUntil(gt(yPosition(), 190), changeY(3)), deleteClone],
     [whenClicked, ...(buggy ? [set('score', 1)] : [change('score', 1)]), startSound('pop'), costume('pop'), wait(0.15), deleteClone],
   ], { visible: false, sounds: sounds(p, 'pop') });
   return p;
