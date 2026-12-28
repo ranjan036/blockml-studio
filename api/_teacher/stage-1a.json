@@ -3,6 +3,20 @@
  "order": 2.5,
  "items": [
   {
+   "slug": "robot-waiter",
+   "title": "Stage 1A · Games, then AI · Robot Waiter",
+   "url": "/lessons/stage-1a/robot-waiter/",
+   "symptom": "In <b>Fix the bug</b>, the robot gets a point at every customer without ever going to the kitchen.",
+   "answer": "The serving <b>if</b> only checks <code>touching Customer</code>. It must be <code>touching Customer and carrying = 1</code>."
+  },
+  {
+   "slug": "ocean-clean-up",
+   "title": "Stage 1A · Games, then AI · Ocean Clean-Up",
+   "url": "/lessons/stage-1a/ocean-clean-up/",
+   "symptom": "In <b>Fix the bug</b>, clicking a bottle sometimes costs 3 points, and clicking a fish sometimes scores.",
+   "answer": "<code>kind</code> was made <b>for all sprites</b>, so every new clone changes it for all the others. Delete it and make it again <b>for this sprite only</b>."
+  },
+  {
    "slug": "push-button",
    "title": "Stage 1A · Inputs and outputs · Push Button",
    "url": "/lessons/stage-1a/push-button/",
