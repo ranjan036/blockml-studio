@@ -4,6 +4,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { ALL_PYTHON } from '../starters/python-lessons.mjs';
 import { ALL_PYTHON_4B } from '../starters/python-lessons-4b.mjs';
+import { DEEPER_4A, DEEPER_4B } from '../starters/python-lessons-deeper.mjs';
 import { python, runLesson } from './python-run.mjs';
 
 export const bugCode = (lesson) => {
@@ -23,10 +24,10 @@ function checkRun(result, run) {
 
 beforeAll(async () => { await python(); }, 240000);
 
-describe.each([...ALL_PYTHON, ...ALL_PYTHON_4B].map((l) => [l.slug, l]))('%s', (slug, lesson) => {
+describe.each([...ALL_PYTHON, ...ALL_PYTHON_4B, ...DEEPER_4A, ...DEEPER_4B].map((l) => [l.slug, l]))('%s', (slug, lesson) => {
   it('runs as its page says', async () => {
     for (const [i, run] of lesson.runs.entries()) {
-      const result = await runLesson(lesson.code, { ...run, files: lesson.files });
+      const result = await runLesson(lesson.code, { ...run, files: run.fresh === false ? {} : lesson.files });
       checkRun(result, run);
       if (lesson.output && i === (lesson.outputRun || 0)) expect(result.out).toBe(lesson.output);
     }

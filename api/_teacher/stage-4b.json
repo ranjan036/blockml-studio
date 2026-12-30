@@ -141,6 +141,48 @@
    "url": "/lessons/stage-4b/real-world-test/",
    "symptom": "The program says the real-world accuracy is 100% and lists no mistakes, but the table clearly shows some.",
    "answer": "The 🐞 version compares the truth with itself (<code>test[\"truth\"] == test[\"truth\"]</code>), which is always true. Right means the truth equals what the board said: <code>test[\"truth\"] == test[\"board_said\"]</code>. A test that cannot fail tells you nothing."
+  },
+  {
+   "slug": "fair-scores",
+   "title": "Stage 4B · Go deeper (optional) · Fair Scores: Every Row Takes the Test",
+   "url": "/lessons/stage-4b/fair-scores/",
+   "symptom": "Depth 10 wins with 99 % in every exam, and there is no spread at all.",
+   "answer": "The 🐞 version trains on all 120 mangoes and tests on the same 120, five times over: homework marked as an exam. With <code>cv=5</code> the test part is always kept out of the training."
+  },
+  {
+   "slug": "forest-vote",
+   "title": "Stage 4B · Go deeper (optional) · The Forest Votes: Random Forest",
+   "url": "/lessons/stage-4b/forest-vote/",
+   "symptom": "The \"forest\" does no better than one tree. It does worse!",
+   "answer": "The 🐞 version sets <code>n_estimators=1</code>: a forest of one tree. With nobody to vote against it, every mistake counts."
+  },
+  {
+   "slug": "downhill",
+   "title": "Stage 4B · Go deeper (optional) · How a Machine Learns: Downhill in Small Steps",
+   "url": "/lessons/stage-4b/downhill/",
+   "symptom": "Instead of falling, the loss grows to a gigantic number, and so does w.",
+   "answer": "The 🐞 version uses <code>rate = 0.07</code>. Each step jumps over the bottom and lands higher on the other side, so the slope is steeper and the next jump is even bigger. The training <b>diverges</b>. Use a smaller learning rate."
+  },
+  {
+   "slug": "one-neuron",
+   "title": "Stage 4B · Go deeper (optional) · One Neuron Learns",
+   "url": "/lessons/stage-4b/one-neuron/",
+   "symptom": "The neuron gets worse the more it practises. It cannot even learn AND.",
+   "answer": "The 🐞 version subtracts the error for w1, so every correction pushes that weight the wrong way. When the neuron fires too little the weights must go <b>up</b>: <code>w1 + error * a</code>."
+  },
+  {
+   "slug": "digit-reader",
+   "title": "Stage 4B · Go deeper (optional) · Digit Reader: A Neural Network",
+   "url": "/lessons/stage-4b/digit-reader/",
+   "symptom": "The network trains without any error, but on new digits it is wrong most of the time.",
+   "answer": "The 🐞 version has a hidden layer with a single neuron. The 64 pixels must squeeze through one number, and that cannot tell ten digits apart. Give it room: 16 neurons or more."
+  },
+  {
+   "slug": "next-word",
+   "title": "Stage 4B · Go deeper (optional) · The Next-Word Machine",
+   "url": "/lessons/stage-4b/next-word/",
+   "symptom": "After \"the\" the machine always picks the same word, and it writes the same few sentences again and again.",
+   "answer": "The 🐞 version puts a new list with one word in the dictionary every time, so only the <b>last</b> follower is remembered. Use <code>.append</code> to keep them all."
   }
  ]
 }

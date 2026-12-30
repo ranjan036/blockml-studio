@@ -16,6 +16,7 @@ import { ard, repeat, arduinoProject } from './arduino-blocks.mjs';
 import { v } from './sb3.mjs';
 import { labLink } from './python-lab.mjs';
 import { BASICS, DATA_LESSONS, SENSOR_LESSONS, CAPSTONE } from './python-lessons.mjs';
+import { DEEPER_4A } from './python-lessons-deeper.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
 const OUT = path.join('..', 'gui', 'static', 'lessons', 'stage-4a');
@@ -92,21 +93,23 @@ const MODULES = [
   ['Data, charts and the AI project cycle', 'Tables with pandas, honest charts, a model that learns from data and is tested fairly, and data about people handled with care.', DATA_LESSONS.map(py)],
   ['Sensor data into Python', 'The Arduino logs what it senses; Python cleans it, summarises it and draws it.', [{ ...loggerCard, kind: 'studio' }, ...SENSOR_LESSONS.map(py)]],
   ['Capstone: a data story', 'Your question, your sensor log, your analysis, your honest answer.', [py(CAPSTONE)]],
+  // Optional, outside the 30 sessions: no session numbers.
+  ['Go deeper (optional)', 'Programs that survive wrong input and test themselves, chance and simulation, and joining two tables.', DEEPER_4A.map((l) => ({ ...py(l), deeper: true }))],
 ];
 let n = 0;
 const entries = [];
 const cards = [];
 for (const [i, [name, about, lessons]] of MODULES.entries()) {
   for (const l of lessons) {
-    const k = l.sessions || 1;
+    const k = l.deeper ? 0 : l.sessions || 1;
     const first = n + 1;
     const s = k > 1 ? `Sessions ${first}–${n + k}` : `Session ${first}`;
     n += k;
-    const kicker = `Stage 4A · ${s} · Module ${i + 1}: ${name}`;
+    const kicker = l.deeper ? `Stage 4A · ${name}` : `Stage 4A · ${s} · Module ${i + 1}: ${name}`;
     // The lesson's own session headings must match the plan.
     const titles = (l.plan || []).map((p) => p.title);
     titles.forEach((t, j) => {
-      if (!t.startsWith(`Session ${first + j}`)) throw new Error(`${l.slug}: heading "${t}" should be Session ${first + j}`);
+      if (!l.deeper && !t.startsWith(`Session ${first + j}`)) throw new Error(`${l.slug}: heading "${t}" should be Session ${first + j}`);
     });
     const card = { ...l, kicker, footer: FOOTER };
     if (l.kind === 'python') {
@@ -133,7 +136,7 @@ if (n !== 30) throw new Error(`Stage 4A plan has ${n} sessions, expected 30 (+2 
 
 const intro = `<section><h2>Stage 4A: 32 sessions, one school year</h2>
 <p>In Level 3 you wrote Python to drive a robot. Level 4 turns Python on <b>data</b>: the readings, tables and pictures behind every AI. Every program opens in the <b>BlockML Python Lab</b> with its data: nothing to install, free, and it works offline once opened. A quick Python refresher comes first (new students start here too); then tables, charts and the AI project cycle; then the Arduino logs sensor data for Python to study. It ends with a data story from your own sensors.</p>
-<ul><li><b>Sessions 1–30:</b> the lessons below, in order.</li><li><b>Plus one catch-up session</b> after Module 2 (finish programs, portfolio).</li><li><b>Plus the Stage 4A check</b> before the capstone presentations: write a short program from a description, and explain a chart.</li></ul>
+<ul><li><b>Sessions 1–30:</b> the lessons below, in order.</li><li><b>Plus one catch-up session</b> after Module 2 (finish programs, portfolio).</li><li><b>Plus the Stage 4A check</b> before the capstone presentations: write a short program from a description, and explain a chart.</li><li><b>Go deeper (optional):</b> five more programs at the end of the list, for home, clubs and fast finishers.</li></ul>
 <p class="small">Data files in the lessons are practice data invented for teaching, and each page says so. Students replace them with their own data whenever they can. No Arduino? The logger lessons run on Studio's virtual board.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
   title: 'Stage 4A', kicker: 'BlockML Studio · CODE AI Level 4 (Innovator) · Stage 4A (Class 10)', h1: 'Stage 4A: Python and data',

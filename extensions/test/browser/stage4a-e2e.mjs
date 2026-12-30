@@ -191,12 +191,12 @@ try {
   check('station: soil and water are logged every 2 seconds', /time_s, soil, water/.test(await js(logInfo)) && (await rows()) >= 2, await js(logInfo));
   await stop();
 
-  // The Stage 4A plan: 23 lessons in 30 sessions; every page opens; Lab links carry the lesson.
+  // The Stage 4A plan: 23 lessons in 30 sessions, then 5 optional ones; every page opens; Lab links carry the lesson.
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-4a/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
   const kickers = await js(`return [...document.querySelectorAll('main section .kicker')].map(k => k.textContent)`);
-  check('index: 23 lessons in 30 sessions', links.length === 23 && /Sessions 28–30 /.test(kickers.at(-1)), `${links.length}: ${kickers.at(-1)}`);
+  check('index: 23 lessons in 30 sessions, then 5 optional "Go deeper" lessons', links.length === 28 && /Sessions 28–30 /.test(kickers.at(-6)) && kickers.slice(-5).every((k) => /Go deeper \(optional\)/.test(k)), `${links.length}: ${kickers.at(-6)} | ${kickers.at(-1)}`);
   const bad = [];
   const labs = {};
   for (const h of links) {
@@ -206,12 +206,16 @@ try {
     if (m) labs[h] = m.map((x) => x.slice(6, -1));
   }
   check('index: every lesson page opens', !bad.length, bad.join(' '));
-  check('22 lessons open the Python Lab (21 with a fix-the-bug link too)', Object.keys(labs).length === 22 && Object.values(labs).filter((l) => l.length === 2).length === 21, Object.keys(labs).length);
+  check('27 lessons open the Python Lab (26 with a fix-the-bug link too)', Object.keys(labs).length === 27 && Object.values(labs).filter((l) => l.length === 2).length === 26, Object.keys(labs).length);
 
   const river = await runInLab(labs['river-watch/'][0], ['8.5']);
   check('a lesson link runs in the Lab: River Watch, 8.5 m → DANGER', /River level today \(metres\): 8\.5\nDANGER/.test(river.out), river.out);
   const marks = await runInLab(labs['class-marks/'][1]);
   check('its fix-the-bug link runs the bug: Class Marks average 87.8', /average is 87\.8/.test(marks.out), marks.out.slice(0, 200));
+  const mark = await runInLab(labs['unbreakable-input/'][0], ['72', 'eighty', '80', '105', '95']);
+  check('go deeper: a wrong answer does not stop the program', /Please type a whole number[\s\S]*from 0 to 100[\s\S]*Average: 82\.3/.test(mark.out), mark.out);
+  const join = await runInLab(labs['joining-tables/'][0]);
+  check('go deeper: two tables are joined', /in the register: \[51\]/.test(join.out) && /Never borrowed: \['Jyoti'/.test(join.out), join.out);
   const rain = await runInLab(labs['will-it-rain/'][0]);
   check('a data lesson runs with its CSV: Will It Rain (93 % training, 85 % test)', /training days: 93 %\nRight on the test days: 85 %/.test(rain.out), rain.out.slice(-120));
 

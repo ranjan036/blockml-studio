@@ -32,7 +32,7 @@ describe('teacher answers', () => {
     const r = await call('POST', JSON.stringify({ password: 'right horse' }));
     expect(r.status).toBe(200);
     expect(r.headers['Cache-Control']).toBe('no-store');
-    expect(r.body.groups.map((g) => g.items.length)).toEqual([48, 8, 8, 24, 16, 4, 4, 28, 28, 22, 20]);
+    expect(r.body.groups.map((g) => g.items.length)).toEqual([48, 8, 8, 24, 16, 4, 4, 28, 28, 27, 26]);
     expect(r.body.notes.join(' ')).toMatch(/TEACHER_DATA_KEY is not set up/); // no key here: the reference code stays locked
     expect(r.body.groups[2].items[0]).toMatchObject({ slug: 'r1-led-blink', url: '/lessons/robotics/r1-led-blink/' });
   });

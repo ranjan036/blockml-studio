@@ -42,6 +42,7 @@ export async function runLesson(code, { inputs = [], files = {}, setup = '', fre
   p.globals.set('_answers', p.toPy([...inputs]));
   p.runPython(`
 import builtins, random
+random.randint = random._inst.randint  # a lesson's setup may have replaced it
 random.seed(1)
 _charts[0] = 0
 def _input(prompt=''):

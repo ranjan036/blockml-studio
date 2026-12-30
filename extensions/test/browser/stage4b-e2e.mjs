@@ -208,12 +208,12 @@ try {
   await expectPanel('board model bug: dark (light 200) shows green "cosy"', /green LED HIGH[\s\S]*yellow LED LOW/, 4000);
   await stop();
 
-  // The Stage 4B plan: 21 lessons in 30 sessions; every page opens; Lab links carry the lesson.
+  // The Stage 4B plan: 21 lessons in 30 sessions, then 6 optional ones; every page opens; Lab links carry the lesson.
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-4b/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
   const kickers = await js(`return [...document.querySelectorAll('main section .kicker')].map(k => k.textContent)`);
-  check('index: 21 lessons in 30 sessions', links.length === 21 && /Sessions 27–30 /.test(kickers.at(-1)), `${links.length}: ${kickers.at(-1)}`);
+  check('index: 21 lessons in 30 sessions, then 6 optional "Go deeper" lessons', links.length === 27 && /Sessions 27–30 /.test(kickers.at(-7)) && kickers.slice(-6).every((k) => /Go deeper \(optional\)/.test(k)), `${links.length}: ${kickers.at(-7)} | ${kickers.at(-1)}`);
   const bad = [];
   const labs = {};
   for (const h of links) {
@@ -223,7 +223,7 @@ try {
     if (m) labs[h] = m.map((x) => x.slice(6, -1));
   }
   check('index: every lesson page opens', !bad.length, bad.join(' '));
-  check('19 lessons open the Python Lab (18 with a fix-the-bug link too)', Object.keys(labs).length === 19 && Object.values(labs).filter((l) => l.length === 2).length === 18, Object.keys(labs).length);
+  check('25 lessons open the Python Lab (24 with a fix-the-bug link too)', Object.keys(labs).length === 25 && Object.values(labs).filter((l) => l.length === 2).length === 24, Object.keys(labs).length);
 
   const fruit = await runInLab(labs['first-classifier/'][0]);
   check('scikit-learn runs in the Lab: first classifier 80 %, a chart, "orange"', /Accuracy on the test fruit: 80 %/.test(fruit.out) && /probably an orange/.test(fruit.out) && fruit.charts === 1, fruit.out.slice(0, 200));
@@ -231,6 +231,10 @@ try {
   check('train the room model: 89 %, rules temp <= 540.50 and light <= 379.00', /Test accuracy: 89 %/.test(room.out) && /temp <= 540\.50/.test(room.out) && /light <= 379\.00/.test(room.out), room.out.slice(0, 300));
   const leak = await runInLab(labs['train-room-model/'][1]);
   check('its fix-the-bug link shows the leak: 96 % with a time_s rule', /Test accuracy: 96 %/.test(leak.out) && /time_s <= 14\.50/.test(leak.out), leak.out.slice(0, 300));
+  const forest = await runInLab(labs['forest-vote/'][0]);
+  check('go deeper: the forest (88 %) beats one tree (81.5 %)', /one tree -> 81\.5 %\s+forest -> 88\.0 %/.test(forest.out) && forest.charts === 1, forest.out);
+  const reader = await runInLab(labs['digit-reader/'][0]);
+  check('go deeper: the network reads real digits', /never saw: 9\d %/.test(reader.out) && reader.charts === 1, reader.out);
   const spam = await runInLab(labs['spam-filter/'][0]);
   check('spam filter runs: the "win a free phone" message is SPAM', /SPAM  Click now to win a free phone/.test(spam.out), spam.out);
 

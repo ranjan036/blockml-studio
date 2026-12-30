@@ -16,6 +16,7 @@ import { ard, arduinoProject, cppFor } from './arduino-blocks.mjs';
 import { v } from './sb3.mjs';
 import { labLink } from './python-lab.mjs';
 import { LIBRARIES, ML, SENSOR_ML, CAPSTONE_4B } from './python-lessons-4b.mjs';
+import { DEEPER_4B } from './python-lessons-deeper.mjs';
 
 const BASE = process.env.STARTER_BASE || 'https://studio.blockml.codeai.ltd/extensions/';
 const OUT = path.join('..', 'gui', 'static', 'lessons', 'stage-4b');
@@ -131,20 +132,22 @@ const MODULES = [
   ['Machine learning and honest evaluation', 'scikit-learn: classifiers, decision trees, a flood alarm\'s two kinds of mistake, regression, overfitting, clustering, a spam filter and biased data.', ML.map(py)],
   ['A model trained on sensor data drives the Arduino', 'Collect labelled sensor data, train a tree in Python, run its rules on the board, and test it in real rooms.', [{ ...loggerCard, kind: 'studio' }, py(trainRoom), { ...modelCard, kind: 'studio' }, py(realWorld)]],
   ['Capstone: a machine learning project, honestly evaluated', 'Your data, your model, a baseline, a fair test, a real-world test and a model card.', [py(CAPSTONE_4B)]],
+  // Optional, outside the 30 sessions: no session numbers.
+  ['Go deeper (optional)', 'Fairer scores with cross-validation, a random forest, how training works inside, neurons and a network that reads digits, and a tiny language model.', DEEPER_4B.map((l) => ({ ...py(l), deeper: true }))],
 ];
 let n = 0;
 const entries = [];
 const cards = [];
 for (const [i, [name, about, lessons]] of MODULES.entries()) {
   for (const l of lessons) {
-    const k = l.sessions || 1;
+    const k = l.deeper ? 0 : l.sessions || 1;
     const first = n + 1;
     const s = k > 1 ? `Sessions ${first}–${n + k}` : `Session ${first}`;
     n += k;
-    const kicker = `Stage 4B · ${s} · Module ${i + 1}: ${name}`;
+    const kicker = l.deeper ? `Stage 4B · ${name}` : `Stage 4B · ${s} · Module ${i + 1}: ${name}`;
     const titles = (l.plan || []).map((p) => p.title);
     titles.forEach((t, j) => {
-      if (!t.startsWith(`Session ${first + j}`)) throw new Error(`${l.slug}: heading "${t}" should be Session ${first + j}`);
+      if (!l.deeper && !t.startsWith(`Session ${first + j}`)) throw new Error(`${l.slug}: heading "${t}" should be Session ${first + j}`);
     });
     const card = { ...l, kicker, footer: FOOTER };
     if (l.kind === 'python') {
@@ -170,7 +173,7 @@ if (n !== 30) throw new Error(`Stage 4B plan has ${n} sessions, expected 30 (+2 
 
 const intro = `<section><h2>Stage 4B: 32 sessions, one school year</h2>
 <p>Stage 4B carries on from Stage 4A in the <b>BlockML Python Lab</b>: Python's libraries first, then machine learning with scikit-learn (free, in the browser, offline once opened), always tested honestly. Then the three strands meet: the Arduino collects labelled sensor data, Python trains a small model, and the model's rules run on the Arduino by themselves. It ends with your own machine learning project and its model card.</p>
-<ul><li><b>Sessions 1–30:</b> the lessons below, in order.</li><li><b>Plus one catch-up session</b> after Module 2 (finish programs, portfolio).</li><li><b>Plus the Stage 4B check</b> before the capstone presentations: train and evaluate a model from a description, and explain a confusion table.</li></ul>
+<ul><li><b>Sessions 1–30:</b> the lessons below, in order.</li><li><b>Plus one catch-up session</b> after Module 2 (finish programs, portfolio).</li><li><b>Plus the Stage 4B check</b> before the capstone presentations: train and evaluate a model from a description, and explain a confusion table.</li><li><b>Go deeper (optional):</b> six more programs at the end of the list, for home, clubs and fast finishers.</li></ul>
 <p class="small">Data files in the lessons are practice data invented for teaching, and each page says so. Students replace them with their own data whenever they can. No Arduino? The Studio projects run on the virtual board.</p></section>`;
 fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(entries, intro, {
   title: 'Stage 4B', kicker: 'BlockML Studio · CODE AI Level 4 (Innovator) · Stage 4B (Class 11)', h1: 'Stage 4B: machine learning, honestly',

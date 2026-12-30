@@ -155,6 +155,41 @@
    "url": "/lessons/stage-4a/soil-rain-station/",
    "symptom": "The per-minute table has 120 rows, one for every reading, instead of 10.",
    "answer": "The 🐞 version uses <code>/</code>, so 125 s becomes minute 2.08333…, a different \"minute\" for every reading. <code>//</code> drops the remainder: 125 // 60 = 2, so readings 120–179 s share minute 2. (<code>.astype(int)</code> then makes 2.0 a whole number.)"
+  },
+  {
+   "slug": "unbreakable-input",
+   "title": "Stage 4A · Go deeper (optional) · Unbreakable Programs: try and except",
+   "url": "/lessons/stage-4a/unbreakable-input/",
+   "symptom": "The program accepts a mark of 105, and even 5000, without a word.",
+   "answer": "The 🐞 version tests <code>0 &lt;= mark or mark &lt;= 100</code>. Every number passes at least one of the two tests, so the test is always True. Both must hold: use <code>and</code>, or Python's short form <code>0 &lt;= mark &lt;= 100</code>."
+  },
+  {
+   "slug": "test-your-code",
+   "title": "Stage 4A · Go deeper (optional) · Tests: Programs That Check Programs",
+   "url": "/lessons/stage-4a/test-your-code/",
+   "symptom": "One student with exactly 75 marks complains about a wrong grade. Everybody else is happy.",
+   "answer": "The 🐞 version tests <code>mark &gt; 75</code>, so 75 itself falls through to C. It must be <code>&gt;=</code>. Mistakes like to hide at the edges, so test there."
+  },
+  {
+   "slug": "dice-lab",
+   "title": "Stage 4A · Go deeper (optional) · Chance Lab: Ten Thousand Dice",
+   "url": "/lessons/stage-4a/dice-lab/",
+   "symptom": "The chart is flat: every total from 2 to 12 comes up equally often. Real dice do not do that.",
+   "answer": "The 🐞 version picks one random number from 2 to 12, so each total is equally likely. Two dice need two random numbers added together: six pairs make 7, only one makes 2."
+  },
+  {
+   "slug": "same-birthday",
+   "title": "Stage 4A · Go deeper (optional) · The Birthday Surprise",
+   "url": "/lessons/stage-4a/same-birthday/",
+   "symptom": "The curve goes down: the more people in the room, the smaller the chance of a shared birthday.",
+   "answer": "The 🐞 version returns True when the set is as long as the list, which means that <b>nobody</b> shares a birthday. A repeat makes the set shorter: use <code>&lt;</code>."
+  },
+  {
+   "slug": "joining-tables",
+   "title": "Stage 4A · Go deeper (optional) · Joining Tables: The Library Detective",
+   "url": "/lessons/stage-4a/joining-tables/",
+   "symptom": "The report says nobody has never borrowed a book, and the section averages look too good.",
+   "answer": "The 🐞 version uses <code>how=\"inner\"</code>, which keeps only students found in <b>both</b> tables. Students with no loans vanish, and the averages count borrowers only. Use <code>how=\"left\"</code> and count the rows after every join."
   }
  ]
 }
