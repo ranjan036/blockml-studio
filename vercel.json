@@ -11,6 +11,16 @@
       "permanent": false
     },
     {
+      "source": "/lessons",
+      "destination": "/editor",
+      "permanent": false
+    },
+    {
+      "source": "/lessons/:path((?!printables/(?:cards|tags|qr)(?:\\.html)?$).*)",
+      "destination": "/editor",
+      "permanent": false
+    },
+    {
       "source": "/lessons/stage-3a/:slug(asking-questions|best-fit|class-marks|data-logger|data-story|first-charts|guess-the-number|hello-python|honest-charts|name-card|pandas-tables|plot-sensor-log|privacy-fairness|quiz-master|river-watch|robot-grid|score-keeper|secret-code|soil-rain-station|times-tables|unit-converter|will-it-rain|word-book)/:path*",
       "destination": "/lessons/stage-4a/:slug/:path*",
       "permanent": true

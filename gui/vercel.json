@@ -9,6 +9,16 @@
       "source": "/",
       "destination": "/editor",
       "permanent": false
+    },
+    {
+      "source": "/lessons",
+      "destination": "/editor",
+      "permanent": false
+    },
+    {
+      "source": "/lessons/:path((?!printables/(?:cards|tags|qr)(?:\\.html)?$).*)",
+      "destination": "/editor",
+      "permanent": false
     }
   ],
   "headers": [

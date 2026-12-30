@@ -12,6 +12,16 @@ const postcssVars = require('postcss-simple-vars');
 const postcssImport = require('postcss-import');
 
 const STATIC_PATH = process.env.STATIC_PATH || '/static';
+
+// blockml: the lessons are hidden from the website (2026-12-30). They are still built into
+// static/lessons for the local tests; SHOW_LESSONS=1 also puts them in the build. To show them
+// again online, set SHOW_LESSONS=1 in the build and remove the /lessons redirects in vercel.json.
+// The printable cards, tags and QR codes stay: the Codes & Cards blocks need them.
+const HIDDEN_LESSONS = process.env.SHOW_LESSONS ? [] : [
+    '**/static/lessons/!(printables)/**',
+    '**/static/lessons/index.html',
+    '**/static/lessons/printables/vocabulary.html'
+];
 const {APP_NAME} = require('./src/lib/brand');
 
 const root = process.env.ROOT || '';
@@ -232,7 +242,7 @@ module.exports = [
                         from: 'static',
                         to: '',
                         // blockml: the text reader's files are already minified (and huge)
-                        globOptions: {ignore: ['**/extensions/ocr/**', '**/extensions/chat-engine.js']}
+                        globOptions: {ignore: ['**/extensions/ocr/**', '**/extensions/chat-engine.js', ...HIDDEN_LESSONS]}
                     },
                     {
                         from: 'static/extensions/ocr',
