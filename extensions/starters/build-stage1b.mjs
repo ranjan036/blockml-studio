@@ -14,7 +14,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { v, op, bool } from './sb3.mjs';
-import { roboticsPage, roboticsIndexPage } from './lesson-pages.mjs';
+import { lessonPage, roboticsPage, roboticsIndexPage } from './lesson-pages.mjs';
+import { stage1bGames } from './stage1b-games.mjs';
+import { stage1bAI } from './stage1b-ai.mjs';
 import { saveAnswers } from './teacher-answers.mjs';
 import { flag, forever, ifThen, ifElse, set, change, say, wait, waitUntil, eq, lt, gt, and, or, not, sub, keyPressed, join2, img } from './blocks.mjs';
 import { ard, repeat, define, call, arg, arduinoProject } from './arduino-blocks.mjs';
@@ -520,9 +522,20 @@ const stopCar = call(STOP);
 // ---- Pages -------------------------------------------------------------------------------
 for (const c of cards) write(c.slug, 'index.html', roboticsPage(c));
 
+// The games and AI apps made for Level 1 (Class 5 already has a catching game, a race car, voice commands and a hand-up game).
+const apps = stage1bAI(BASE);
+const games = [...stage1bGames(BASE), ...apps];
+for (const { card: c, files } of games) {
+  for (const [file, p] of Object.entries(files)) write(c.slug, file, p);
+  // These pages are one folder deeper than the /lessons/ games the template was made for.
+  write(c.slug, 'index.html', lessonPage(c).replace("'../../editor?project_url='", "'../../../editor?project_url='").replace('<a href="../">All lessons</a>', '<a href="../">Stage 1B</a> · <a href="../../">All lessons</a>')
+    .replace('▶ Basic game', apps.some((a) => a.card === c) ? '▶ Basic version' : '▶ Basic game'));
+}
+
 const reuse = (slug, kicker, title, objective) => ({ href: `../robotics/${slug}/`, kicker, title, objective });
 const by = (slug) => cards.find((c) => c.slug === slug);
 const strand = [
+  ...games.map((g) => g.card),
   reuse('r5-ultrasonic', 'Stage 1B · Sensing · from Fundamental Robotics', 'Ultrasonic Distance Sensor', 'Measure real-world distance using sound waves.'),
   reuse('r5b-obstacle-alarm', 'Stage 1B · Sensing · from Fundamental Robotics', 'Obstacle Alarm', 'Closer than 20 cm: light and buzzer on; further than 25: off.'),
   reuse('r3-fire-alarm', 'Stage 1B · Sensing · from Fundamental Robotics', 'Buzzer + Fire Alarm', 'A flame sensor switches on an alarm.'),
@@ -531,7 +544,9 @@ const strand = [
   by('motor-driver'), by('robot-car'), by('robot-dance'), by('remote-control'), by('line-follower'), by('obstacle-car'),
   by('hand-sign-driver'), by('face-lock'), by('robot-pet'), by('sorter-arm'),
 ];
-const intro = `<section><h2>Stage 1B robotics: three modules</h2><ul>
+const intro = `<section><h2>Stage 1B: games and AI apps, then three robotics modules</h2><ul>
+<li><b>Games that learn</b>: Apple Factory (train and test your own AI inspector) and Ski Slalom (lean to steer).</li>
+<li><b>AI you teach</b>: Voice Notebook (a helper that listens, understands and writes) and Drone Delivery (fly with your hand, safely).</li>
 <li><b>Sensing</b> (6 sessions): distance, flame, soil and the smart dustbin: robots that notice the world.</li>
 <li><b>Robots that move</b> (8 sessions): a motor driver, then your own two-wheel robot car: squares, a dance, remote control, a line follower and an obstacle-avoiding car that runs without the laptop.</li>
 <li><b>AI + robot</b> (7 sessions): hand signs drive the car; an AI you train opens a face-lock door; a robot pet with moods; an AI you train sorts apples with a servo arm.</li></ul>
@@ -542,4 +557,4 @@ fs.writeFileSync(path.join(OUT, 'index.html'), roboticsIndexPage(strand, intro, 
 }));
 console.log('stage-1b: index.html');
 
-saveAnswers({ id: 'stage-1b', name: 'Stage 1B robotics (Level 1)', order: 2.6 }, cards, (c) => `/lessons/stage-1b/${c.slug}/`);
+saveAnswers({ id: 'stage-1b', name: 'Stage 1B robotics (Level 1)', order: 2.6 }, [...games.map((g) => g.card), ...cards], (c) => `/lessons/stage-1b/${c.slug}/`);

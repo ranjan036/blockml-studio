@@ -305,11 +305,11 @@ try {
   await expectPanel('sorter arm: arm parked at 0°, both lights set up', /red LED.*green LED.*pin 9 · servo 0°/);
   await stop();
 
-  // The index lists all 14 lessons, reused ones linking to Fundamental Robotics.
+  // The index lists all 20 lessons (4 games and AI apps, 16 robotics), reused ones linking to Fundamental Robotics.
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/stage-1b/` });
   await until('index', `return document.querySelectorAll('main section h2 a').length`);
   const links = await js(`return [...document.querySelectorAll('main section h2 a')].map(a => a.getAttribute('href'))`);
-  check('index: 16 lessons, 4 from Fundamental Robotics', links.length === 16 && ['face-lock/', 'robot-pet/'].every((h) => links.includes(h)) && links.filter((h) => h.startsWith('../robotics/')).length === 4, links.join(' '));
+  check('index: 20 lessons, 4 from Fundamental Robotics', links.length === 20 && ['apple-factory/', 'ski-slalom/', 'voice-notebook/', 'drone-delivery/', 'face-lock/', 'robot-pet/'].every((h) => links.includes(h)) && links.filter((h) => h.startsWith('../robotics/')).length === 4, links.join(' '));
   await cdp('Page.navigate', { url: `http://localhost:${PORT}/lessons/` });
   await until('lessons index', `return document.body.innerText.includes('Stage 1B robotics')`);
   check('the lessons page links to Stage 1B', true);

@@ -3,6 +3,34 @@
  "order": 2.6,
  "items": [
   {
+   "slug": "apple-factory",
+   "title": "Stage 1B · Games that learn · Apple Factory",
+   "url": "/lessons/stage-1b/apple-factory/",
+   "symptom": "In <b>Fix the bug</b>, one press of space sends <b>every</b> apple on the belt into the juice.",
+   "answer": "The check says <b>x > 30 or x < 90</b>, and that is true everywhere. It must be <b>and</b>: over the plate only when both are true."
+  },
+  {
+   "slug": "ski-slalom",
+   "title": "Stage 1B · Games that learn · Ski Slalom",
+   "url": "/lessons/stage-1b/ski-slalom/",
+   "symptom": "In <b>Fix the bug</b>, you tap an arrow once and the skier slides and slides, and never stops by itself.",
+   "answer": "The friction is missing: the block says <b>set slide to slide</b>, which changes nothing. It must be <b>set slide to slide × 0.92</b>."
+  },
+  {
+   "slug": "voice-notebook",
+   "title": "Stage 1B · AI you teach · Voice Notebook",
+   "url": "/lessons/stage-1b/voice-notebook/",
+   "symptom": "In <b>Fix the bug</b>, remember milk, bread and eggs. Then type <code>remove eggs</code>. Tiger says “I took off eggs”, but the milk is gone!",
+   "answer": "It always deletes item <b>1</b>. It must delete the <b>item # of details in notes</b>."
+  },
+  {
+   "slug": "drone-delivery",
+   "title": "Stage 1B · AI you teach · Drone Delivery",
+   "url": "/lessons/stage-1b/drone-delivery/",
+   "symptom": "In <b>Fix the bug</b> (it uses the camera), hide your hand while you fly. The drone races to the middle of the stage by itself!",
+   "answer": "The hand is read without asking <b>number of hands > 0</b> first. With no hand, x and y are 0, so the drone flies to the middle. Put the reading inside <b>if number of hands > 0 … else set seen to no</b>."
+  },
+  {
    "slug": "plant-alarm",
    "title": "Stage 1B · Sensing · Plant-Thirst Alarm",
    "url": "/lessons/stage-1b/plant-alarm/",
